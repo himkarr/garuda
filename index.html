@@ -64,6 +64,7 @@
       <button class="nav-item active" data-view="flash"><svg class="ico"><use href="#i-bolt"/></svg><span>Flash</span></button>
       <button class="nav-item" data-view="console"><svg class="ico"><use href="#i-term"/></svg><span>Console</span></button>
       <button class="nav-item" data-view="live"><svg class="ico"><use href="#i-activity"/></svg><span>Live</span></button>
+      <button class="nav-item" data-view="marauder"><svg class="ico"><use href="#i-chip"/></svg><span>Marauder</span></button>
       <div class="nav-label">Configure</div>
       <button class="nav-item" data-view="customize"><svg class="ico"><use href="#i-sliders"/></svg><span>Customize</span></button>
       <button class="nav-item" data-view="payloads"><svg class="ico"><use href="#i-script"/></svg><span>Payloads</span></button>
@@ -379,6 +380,86 @@
           </table>
         </div>
         <p class="mini-note">Flash the <b>Open-Wi-Fi demo</b> build. The open AP serves an honest guestbook page — one demo-message field, stored on the board only. Wi-Fi scans and the entry list also show on the board's own dashboard at <code>http://192.168.4.1/dash</code>.</p>
+      </div>
+    </section>
+
+    <!-- ---------- MARAUDER ---------- -->
+    <section class="view" id="view-marauder">
+
+      <div class="steps">
+        <span class="step"><span class="step-n">01</span><b>Connect USB</b></span>
+        <span class="step"><span class="step-n">02</span><b>Flash Marauder</b></span>
+        <span class="step"><span class="step-n">03</span><b>Operate</b></span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h2>Target</h2><span class="tag">ESP32-WROOM-32</span></div>
+
+          <label class="field">
+            <span>Baud rate</span>
+            <select id="marBaud">
+              <option value="115200">115200</option>
+              <option value="230400">230400</option>
+              <option value="460800" selected>460800</option>
+              <option value="921600">921600</option>
+            </select>
+          </label>
+
+          <label class="check">
+            <input type="checkbox" id="marEraseCheck">
+            <span>Full flash erase <em>clean Marauder install, wipes saved settings</em></span>
+          </label>
+
+          <div class="offsets" id="marOffsetBox"></div>
+
+          <p class="mini-note">
+            Built for the classic <b>ESP32-WROOM-32</b> (internal antenna, no SD card).
+            SD-only Marauder features (pcap saving, Evil Portal pages, file lists)
+            are not available without a card; everything else runs from serial.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>Flash Marauder</h2><span class="tag tag-accent">USB</span></div>
+
+          <div class="notice" id="marUnsupportedWarning" style="display:none">
+            <svg class="ico"><use href="#i-alert"/></svg>
+            <div>Web Serial is unavailable here. Use Chrome, Edge or Brave, and serve the site over HTTPS or localhost.</div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary btn-lg" id="marFlashBtn" onclick="startMarauderFlash()">
+              <svg class="ico"><use href="#i-bolt"/></svg> Connect &amp; flash
+            </button>
+            <button class="btn btn-ghost" id="marDisconnectBtn" onclick="disconnectMarauder()" disabled>Disconnect</button>
+          </div>
+
+          <div class="progress-card">
+            <div class="progress-top"><span id="marProgressStatus">Idle</span><span id="marProgressPercent">0%</span></div>
+            <div class="progress-track"><div class="progress-bar" id="marProgressBar"></div></div>
+          </div>
+
+          <p class="mini-note">Stuck? Hold <b>BOOT</b>, tap <b>RESET</b>, release BOOT, then flash again.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Marauder commands</h2>
+          <input id="marCmdFilter" class="term-input" placeholder="Filter commands…" style="max-width:240px" oninput="renderMarauderCommands()" autocomplete="off" spellcheck="false">
+        </div>
+        <div id="marCmdList"></div>
+        <p class="mini-note">
+          Click a command to send it to the Serial Console. If the console is not
+          connected it is copied to the clipboard instead. Run <b>help</b> on the
+          device for the live list.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Log</h2><button class="link-btn" onclick="clearMarLog()">clear</button></div>
+        <pre class="terminal small" id="marLog">Ready.</pre>
       </div>
     </section>
 

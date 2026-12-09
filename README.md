@@ -126,21 +126,44 @@ simpler serial commands.
 ## Open-Wi-Fi demo
 
 Flash the **Open-Wi-Fi demo** build (classic ESP32 / UART). It creates an
-**open** AP (default `Free-WiFi-Setup`) and serves a captive portal for any
-request.
+**open** AP (default `Free-WiFi-Setup`) and serves an honest captive guestbook:
+the page says it is a Garuda demo device, has **one demo-message field**, and
+stores whatever is typed **on the board only** (16-entry ring buffer, never
+transmitted off the device).
 
 | Command | Effect |
 | --- | --- |
 | `portal ssid <name>` | rename the open AP (1–31 chars) |
-| `portal status` | AP name/IP + number of demo entries |
+| `portal status` | AP name/IP + clients + number of entries |
 | `portal clear` | clear the entries |
-| `json status` | telemetry for the Live tab |
+| `entries` | print the stored entries |
+| `json status` / `json entries` | telemetry for the Live tab |
+| `scan wifi` | 2.4 GHz scan |
 
-When a visitor submits the portal form, the page sends only the **network name**
-and the **password length**; the password field is cleared in the browser and is
-never transmitted. The firmware prints `JSON_PORTAL:{ssid,pwlen,ms}` and the
-Live tab renders it as `8 chars · discarded`. Rename the AP from the Live panel
-(`Set open AP`), connect a device to the open network, then open any site.
+The board also serves its own dashboard at `http://192.168.4.1/dash` with the
+entry table, connected-client count, channel-congestion bars and the AP table.
+Each submitted message is pushed over serial as `JSON_ENTRIES:{entries:[…]}` and
+appears in the Studio Live tab.
+
+## Marauder
+
+The **Marauder** page (Operate → Marauder) flashes
+[ESP32 Marauder](https://github.com/justcallmekoko/ESP32Marauder) by Just Call Me
+Koko (MIT licence) to a classic **ESP32-WROOM-32** over Web Serial, and lists its
+ESP32 CLI commands.
+
+| Part | Offset | File |
+| --- | --- | --- |
+| bootloader | `0x1000` | `firmware/marauder/esp32-wroom-32/bootloader.bin` |
+| partition table | `0x8000` | `firmware/marauder/esp32-wroom-32/partition-table.bin` |
+| boot_app0 | `0xE000` | `firmware/marauder/esp32-wroom-32/boot_app0.bin` |
+| application | `0x10000` | `firmware/marauder/esp32-wroom-32/app.bin` (v1.21.1, OG Marauder) |
+
+Only the ESP32 files are bundled (no other boards, no SD-card HTML). Without an
+SD card the SD-dependent Marauder features (pcap saving, Evil Portal pages, file
+lists) are unavailable. Clicking a command sends it to the Serial Console, or
+copies it when the console is not connected. Use it only on devices and
+networks you own or are authorized to test.
 
 ## Build a firmware bundle
 
