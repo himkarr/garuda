@@ -173,7 +173,7 @@ code {
 .ver { font-family: var(--mono); font-size: 9px; color: var(--dim); letter-spacing: .06em; }
 
 /* ==================== MAIN ==================== */
-.main { flex: 1; min-width: 0; width: 100%; max-width: 1080px; padding: 0 34px 48px; }
+.main { flex: 1; min-width: 0; width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 34px 48px; }
 
 .topbar {
   display: flex; justify-content: space-between; align-items: flex-end;

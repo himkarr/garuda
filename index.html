@@ -148,7 +148,7 @@
             <label class="field">
               <span>Firmware source</span>
               <select id="sourceSelect" onchange="toggleSourceMode()">
-                <option value="garuda">Garuda · Himkar build (BLE + HID)</option>
+                <option value="garuda">Garuda Build (BLE + HID)</option>
                 <option value="maricha">Maricha (original)</option>
                 <option value="suite">Garuda Suite · web dashboard + Live</option>
                 <option value="wifi">Garuda Wi-Fi Analyzer</option>
@@ -167,40 +167,42 @@
           <div class="offsets" id="offsetBox"></div>
         </div>
 
-        <div class="card">
-          <div class="card-head"><h2>Flash</h2><span class="tag tag-accent">USB</span></div>
+        <div>
+          <div class="card">
+            <div class="card-head"><h2>Flash</h2><span class="tag tag-accent">USB</span></div>
 
-          <div id="customFileBox" class="custom-files" style="display:none">
-            <label class="field"><span>Bootloader .bin</span><input type="file" id="customBoot" accept=".bin"></label>
-            <label class="field"><span>Partition table .bin</span><input type="file" id="customPart" accept=".bin"></label>
-            <label class="field"><span>Application .bin</span><input type="file" id="customApp" accept=".bin"></label>
-            <p class="mini-note">Offsets follow the selected chip. Use this for Marauder, Ghost ESP or your own build.</p>
+            <div id="customFileBox" class="custom-files" style="display:none">
+              <label class="field"><span>Bootloader .bin</span><input type="file" id="customBoot" accept=".bin"></label>
+              <label class="field"><span>Partition table .bin</span><input type="file" id="customPart" accept=".bin"></label>
+              <label class="field"><span>Application .bin</span><input type="file" id="customApp" accept=".bin"></label>
+              <p class="mini-note">Offsets follow the selected chip. Use this for Marauder, Ghost ESP or your own build.</p>
+            </div>
+
+            <div class="notice" id="unsupportedWarning" style="display:none">
+              <svg class="ico"><use href="#i-alert"/></svg>
+              <div>Web Serial is unavailable here. Use Chrome, Edge or Brave, and serve the site over HTTPS or localhost.</div>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn btn-primary btn-lg" id="flashBtn" onclick="startFlashing()">
+                <svg class="ico"><use href="#i-bolt"/></svg> Connect &amp; flash
+              </button>
+              <button class="btn btn-ghost" id="disconnectBtn" onclick="disconnectDevice()" disabled>Disconnect</button>
+            </div>
+
+            <div class="progress-card">
+              <div class="progress-top"><span id="progressStatus">Idle</span><span id="progressPercent">0%</span></div>
+              <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+            </div>
+
+            <p class="mini-note">Stuck? Hold <b>BOOT</b>, tap <b>RESET</b>, release BOOT, then flash again.</p>
           </div>
 
-          <div class="notice" id="unsupportedWarning" style="display:none">
-            <svg class="ico"><use href="#i-alert"/></svg>
-            <div>Web Serial is unavailable here. Use Chrome, Edge or Brave, and serve the site over HTTPS or localhost.</div>
+          <div class="card">
+            <div class="card-head"><h2>Log</h2><button class="link-btn" onclick="clearFlashLog()">clear</button></div>
+            <pre class="terminal small" id="flashLog">Ready.</pre>
           </div>
-
-          <div class="btn-row">
-            <button class="btn btn-primary btn-lg" id="flashBtn" onclick="startFlashing()">
-              <svg class="ico"><use href="#i-bolt"/></svg> Connect &amp; flash
-            </button>
-            <button class="btn btn-ghost" id="disconnectBtn" onclick="disconnectDevice()" disabled>Disconnect</button>
-          </div>
-
-          <div class="progress-card">
-            <div class="progress-top"><span id="progressStatus">Idle</span><span id="progressPercent">0%</span></div>
-            <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
-          </div>
-
-          <p class="mini-note">Stuck? Hold <b>BOOT</b>, tap <b>RESET</b>, release BOOT, then flash again.</p>
         </div>
-      </div>
-
-      <div class="card">
-        <div class="card-head"><h2>Log</h2><button class="link-btn" onclick="clearFlashLog()">clear</button></div>
-        <pre class="terminal small" id="flashLog">Ready.</pre>
       </div>
     </section>
 
