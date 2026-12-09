@@ -696,6 +696,47 @@
           <li>Use a <b>data</b> USB cable. Charge-only cables are the usual cause of “no port”.</li>
         </ul>
       </div>
+
+      <div class="card">
+        <div class="card-head"><h2>USB driver · CP210x</h2><span class="tag tag-accent">required to connect</span></div>
+        <p class="prose">
+          The ESP32 dev board talks over a <b>Silicon Labs CP210x</b> USB-to-UART bridge
+          (shown as <code>CP2102 USB to UART Bridge</code>, USB vendor ID <code>0x10C4</code>).
+          Without its driver the board never appears as a serial port, so neither the
+          flasher nor the console can connect. Install it first, before flashing anything.
+        </p>
+        <ul class="bullets">
+          <li><b>Windows 10/11</b> — Windows usually installs it automatically. If it does not,
+            get the <b>CP210x Universal Windows Driver</b> from
+            <a href="https://www.silabs.com/developer-tools/usb-to-uart-bridge-vcp-drivers" target="_blank" rel="noopener">silabs.com</a>,
+            then in Device Manager right-click the device with the yellow mark under
+            <em>Ports (COM &amp; LPT)</em> → Update driver → search your PC for the unzipped folder.</li>
+          <li><b>macOS</b> — built in since macOS 10.15 (Catalina); older versions need the
+            Silicon Labs CP210x driver from the same page. The port appears as
+            <code>/dev/cu.SLAB_USBtoUART</code> or <code>/dev/cu.usbserial-*</code>.</li>
+          <li><b>Linux</b> — the <code>cp210x</code> module ships with the kernel. Grant yourself
+            access once: <code>sudo usermod -aG dialout $USER</code>, then log out and back in.
+            The port appears as <code>/dev/ttyUSB0</code>.</li>
+        </ul>
+        <p class="mini-note">
+          Check it worked: on Windows the board shows a COM port in Device Manager; on
+          macOS/Linux it appears in <code>ls /dev/cu.*</code> / <code>ls /dev/ttyUSB*</code>
+          as soon as it is plugged in.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>If no port appears</h2><span class="tag">troubleshooting</span></div>
+        <ul class="bullets">
+          <li><b>Use a data USB cable.</b> Charge-only cables power the board but carry no serial data.</li>
+          <li>Try another USB port and another cable, then reconnect the board.</li>
+          <li>Close anything else using the port: Arduino IDE monitor, PlatformIO monitor, PuTTY.</li>
+          <li>Use <b>Chrome, Edge or Brave</b> over <b>HTTPS or localhost</b> — Firefox and Safari have no Web Serial.</li>
+          <li>Device Manager shows the board under “Other devices” with a yellow mark → install the CP210x driver above.</li>
+          <li>Flashing fails with packet errors → hold <b>BOOT</b>, tap <b>RESET</b>, release <b>BOOT</b>, then retry at <b>115200</b> baud.</li>
+          <li>Linux says <code>Permission denied</code> → the <code>dialout</code> step above was missed (or you have not logged in again).</li>
+        </ul>
+      </div>
     </section>
 
     <footer class="foot">
