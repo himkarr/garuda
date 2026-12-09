@@ -1,0 +1,13 @@
+# build artifacts
+firmware/.pio/
+.pio/
+*.pio
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+# deps
+node_modules/
+__pycache__/
+*.pyc

