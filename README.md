@@ -1,18 +1,22 @@
 # GARUDA · ESP32 Control Center
 
-A rebranded, extended control center for the Maricha firmware, built for the
-**ESP32-WROOM-32U** (classic ESP32) and compatible with ESP32-S3 / ESP32-C5 builds.
+A browser control center for ESP32 boards: flash firmware over Web Serial, drive
+the serial console, live-scan Wi-Fi/BLE, customize the BLE identity, run keystroke
+payloads, and flash ESP32 Marauder. Built for the **ESP32-WROOM-32** (classic
+ESP32) and compatible with ESP32-S3 / ESP32-C5 builds.
 
 > Educational / authorized security testing only. Only test devices you own or
 > have written permission to test.
 
 ## Highlights
 
-- **Web Serial flasher** — chip/console/baud selection, the **Garuda · Himkar
-  build** (full BLE + HID firmware, built from `firmware/src/suite_main.cpp`),
-  **Maricha (original)** stock image, the **Suite family** (Suite,
-  Wi-Fi Analyzer, GPIO tester, Open-Wi-Fi demo) for classic ESP32, custom `.bin`,
-  offset preview, chip-mismatch guard, live progress and log.
+- **Web Serial flasher** — chip/console/baud selection, the **Garuda Build
+  (BLE + HID)** (full firmware, built from `firmware/src/suite_main.cpp`), the
+  **Suite family** (Suite, Wi-Fi Analyzer, GPIO tester, Open-Wi-Fi demo) for
+  classic ESP32, custom `.bin`, offset preview, chip-mismatch guard, live progress
+  and log.
+- **Marauder page** — flash ESP32 Marauder (ESP32-WROOM-32 image) and browse its
+  ESP32 CLI commands from the dashboard.
 - **BLE identity** — advertised name, appearance profile, **Swift Pair** and
   **beacon** broadcast modes, discovery window, bond reset.
 - **HID typing** — the Garuda build pairs as a Bluetooth keyboard and types the
@@ -27,9 +31,8 @@ A rebranded, extended control center for the Maricha firmware, built for the
   safe GPIO pins, and runs passive 2.4 GHz Wi-Fi and BLE scans with a channel
   chart and result tables. It reads the firmware's `JSON_STATUS` / `JSON_WIFI` /
   `JSON_BLE` serial protocol over the same port.
-- **Open-Wi-Fi demo** — a separate safe build that creates an open AP with a
-  captive portal. The portal reports the network name and password length only;
-  the password itself is never stored or sent to the dashboard.
+- **Open-Wi-Fi demo** — a safe build that creates an open AP with an honest
+  captive guestbook: one demo-message field, stored on the board only.
 - **Customize** — BLE name, appearance, Swift Pair/beacon mode, discovery window,
   and a Wi-Fi access point panel that can **read the current SSID/password from
   the device**, edit them, and apply them (`wifi set`), with the board's own
@@ -46,8 +49,10 @@ A rebranded, extended control center for the Maricha firmware, built for the
 | Piece | What it does |
 | --- | --- |
 | `index.html` | Sleek web app: flash firmware, serial console, device customization, payload studio |
-| `firmware/*.js` | Bundled images: Garuda/Maricha classic ESP32, plus the Garuda Suite family (Suite, Wi-Fi Analyzer, GPIO tester, Open-Wi-Fi demo) |
-| `firmware/src/*.cpp` | PlatformIO sketches for the Suite family and the open-Wi-Fi demo |
+| `firmware/*.js` | Bundled images: Garuda classic ESP32 plus the Garuda Suite family (Suite, Wi-Fi Analyzer, GPIO tester, Open-Wi-Fi demo) |
+| `firmware/src/*.cpp` | PlatformIO sketches for the Garuda, Suite family and Open-Wi-Fi demo builds |
+| `firmware/marauder/esp32-wroom-32/` | ESP32 Marauder images used by the Marauder updater |
+| `payloads/` | Ready-to-run payload scripts |
 | `build_bundles.ps1` | Windows build → bundle script (writes the app's `GARUDA_FIRMWARE` format) |
 | `esptool-bundle.js` | esptool-js, used by the browser flasher |
 | `flash.sh` | Linux/macOS CLI flasher (`esptool` required) |
@@ -78,7 +83,8 @@ netlify deploy --dir .
 ```
 
 Note that the ESP32's own dashboard is separate: after flashing, join the
-`Garuda-XXXX` Wi-Fi AP and open `http://192.168.4.1`.
+`Garuda-XXXX` Wi-Fi AP (default password `garuda1234`) and open
+`http://192.168.4.1`.
 
 ### Serial port selection
 
@@ -118,8 +124,8 @@ serial port and speaks the firmware's JSON CLI:
 
 JSON replies are intercepted and kept out of the console log, then rendered in
 the Live panels. Telemetry is requested automatically when the console connects.
-The plain Garuda/Maricha image has no JSON protocol, so the Live tab stays empty
-with it — use the console instead. The bundled **Wi-Fi Analyzer** and **GPIO
+The Live tab is built around the Garuda Suite JSON protocol; builds without it
+simply leave the panels empty. The bundled **Wi-Fi Analyzer** and **GPIO
 tester** are standalone builds with their own `192.168.4.1` dashboards and
 simpler serial commands.
 
@@ -167,7 +173,7 @@ networks you own or are authorized to test.
 
 ## Build a firmware bundle
 
-The suite sketches live in `firmware/src/` with one env each in
+The sketches live in `firmware/src/` with one env each in
 `firmware/platformio.ini`. On Windows (where `uvx` + PlatformIO is installed):
 
 ```powershell
@@ -193,14 +199,21 @@ an `<option>` in `index.html`.
 
 Only one firmware runs per board — flashing replaces the installed one.
 
-## Flash your WROOM-32U
+## Flash your ESP32
 
-1. Plug the board in with a **data** USB cable (CP2102 or CH340 bridge).
-2. Open the app → **Flash**.
-3. Board: `ESP32-WROOM-32U / ESP32 (classic)`, console: `UART`, baud `460800`,
-   firmware source: `Garuda built-in (patched)`, `Maricha (original)`, or a
-   `Garuda Suite` build (Suite / Wi-Fi Analyzer / GPIO tester / Open-Wi-Fi demo).
-4. Pick the port in the top bar, then click **Connect & flash** and confirm.
+1. Plug the board in with a **data** USB cable.
+2. **USB driver:** the board's USB-UART bridge is **CP210x** (Silicon Labs, USB
+   vendor ID `0x10C4`). Windows 10/11 usually installs it automatically; if no
+   port appears, install the *CP210x Universal Windows Driver* from
+   [silabs.com](https://www.silabs.com/developer-tools/usb-to-uart-bridge-vcp-drivers).
+   macOS has it built in since 10.15, and Linux ships the `cp210x` kernel module
+   (add yourself to the `dialout` group). The **Guide** tab has the full steps.
+3. Open the app → **Flash**.
+4. Board: `ESP32-WROOM-32U / ESP32 (classic)`, console: `UART`, baud `115200`
+   (raise it only if your cable handles it), firmware source: `Garuda Build
+   (BLE + HID)` or a `Garuda Suite` build (Suite / Wi-Fi Analyzer / GPIO tester /
+   Open-Wi-Fi demo).
+5. Pick the port in the top bar, then click **Connect & flash** and confirm.
 
 CLI alternative:
 
@@ -211,18 +224,10 @@ CLI alternative:
 If the board won't enter download mode: hold **BOOT** (IO0), tap **RESET** (EN),
 release BOOT, then flash.
 
-## Reverse engineering
-
-See [`REVERSE-ENGINEERING.md`](REVERSE-ENGINEERING.md) for the full analysis
-(partition map, embedded web dashboard, BLE profile table, CLI map, security
-notes). The WROOM-32U firmware bundled here is a binary-patched Garuda image
-(branding only, pointers untouched) that `esptool` still validates.
-`tools/patch_firmware.py` reproduces it byte-for-byte.
-
 ## BLE identity, advertising and HID
 
-The Garuda · Himkar build runs three advertising profiles, selected with
-`mode` or the Customize tab:
+The Garuda build runs three advertising profiles, selected with `mode` or the
+Customize tab:
 
 | Command | Effect |
 | --- | --- |
@@ -246,6 +251,9 @@ Himkar | advertising | appearance 0x03C1 | 30s | hid | sessions 0 | HID ready | 
 
 ### Keystroke engine
 
+Payloads are typed at runtime over BLE HID after pairing with a host (Bluetooth
+keyboard) — nothing in the Payload Studio is flashed.
+
 `payload begin` puts the firmware in script-capture mode; every following line is
 buffered until `END` (or `payload run`). `payload run` compiles the block into a
 step queue that the main loop drains one key at a time on the BLE HID connection:
@@ -262,12 +270,11 @@ connection and is cleared on disconnect.
 
 ## Rebranding notes
 
-- The web app, sketches and CLI are **Garuda**; the firmware identifies itself as
-  **Himkar** (advertised name, HID manufacturer, dashboard title). Change the
-  `BRAND` constant in `firmware/src/suite_main.cpp` to rename it.
-- The stock **Maricha** image is still a pre-compiled binary, so its internal
-  strings can't be renamed — only its runtime BLE name (`name …`). The Garuda
-  build is compiled from source, so its branding is fully controlled.
+- The web app, sketches and CLI are **Garuda**; the firmware's default advertised
+  name and HID manufacturer are **Himkar** (advertised name, HID manufacturer,
+  dashboard title). Change the `BRAND` constant in
+  `firmware/src/suite_main.cpp` to rename it, or set it at runtime with
+  `name <text>` / Customize.
 - Wi-Fi AP name/password are runtime settings (`wifi set <ssid> <pass>`).
 
 ## What you can and cannot combine
@@ -276,20 +283,11 @@ connection and is cleared on disconnect.
   firmware (custom .bin upload), including Ghost ESP.
 - ❌ One firmware image combining Garuda + Ghost ESP: they are separate
   firmware applications and the ESP32 runs one at a time.
-- ⚠️ The stock Maricha image is closed (binaries only) — its internals can't be
-  rebuilt or renamed. The Garuda build replaces it with equivalent open source
-  (`firmware/src/suite_main.cpp`).
-
-## Payloads
-
-Payloads are typed at runtime over BLE HID after pairing with a host
-(Bluetooth keyboard). Nothing in the Payload Studio is flashed.
-
-Supported syntax: `STRING`, `DELAY`, `ENTER`, `GUI`, `CTRL`, `ALT`, `TAB`,
-`ESC`, `BACKSPACE`, arrows, `LEFT/RIGHT/UP/DOWN`, `REM`.
 
 ## Hardware notes
 
-- WROOM-32U has **no PCB antenna** — connect the U.FL antenna.
+- **ESP32-WROOM-32** has a PCB antenna; the **WROOM-32U** variant has none and
+  needs a U.FL antenna.
 - Classic ESP32 shares its radio between Wi-Fi and BLE.
-- No native USB: flashing goes through the UART bridge.
+- No native USB: flashing goes through the UART bridge (CP210x on these boards).
+- Use a **data** USB cable, not a charge-only one.
