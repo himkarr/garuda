@@ -69,24 +69,7 @@ cd garuda
 # or: python3 -m http.server 8010
 ```
 
-## Host it (Vercel / Netlify / GitHub Pages)
-
-The site is 100% static, so it can live anywhere. Web Serial requires HTTPS or
-localhost, which all of these provide.
-
-```bash
-# Vercel (vercel.json is included)
-vercel            # or: npx vercel
-# Netlify
-netlify deploy --dir .
-# GitHub Pages / Cloudflare Pages: push the folder and serve the root
-```
-
-Note that the ESP32's own dashboard is separate: after flashing, join the
-`Garuda-XXXX` Wi-Fi AP (default password `garuda1234`) and open
-`http://192.168.4.1`.
-
-### Serial port selection
+## Serial port selection
 
 Chrome deliberately does not expose a full list of serial ports. The **Port**
 selector in the top bar lists every port you have already granted; the `+`
