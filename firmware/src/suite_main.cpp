@@ -68,6 +68,18 @@ static const uint8_t HID_REPORT_MAP[] = {
   0xC0
 };
 
+/* rolling event log shown on the device dashboard */
+static const int EVENT_RING = 12;
+static String eventRing[EVENT_RING];
+static int eventCount = 0;
+static int eventHead = 0;
+
+static void pushEvent(const String& msg) {
+  eventRing[eventHead] = msg;
+  eventHead = (eventHead + 1) % EVENT_RING;
+  if (eventCount < EVENT_RING) eventCount++;
+}
+
 static bool isSafeGpio(int pin) {
   for (size_t i = 0; i < sizeof(SAFE_GPIOS) / sizeof(SAFE_GPIOS[0]); i++) {
     if (SAFE_GPIOS[i] == pin) return true;
@@ -255,6 +267,7 @@ class HimkarServerCallbacks : public BLEServerCallbacks {
     bleConnected = true;
     bleSessions++;
     Serial.println("OK: BLE host connected");
+    pushEvent("PC connected");
   }
   void onDisconnect(BLEServer* s);
 };
@@ -267,6 +280,7 @@ void HimkarServerCallbacks::onDisconnect(BLEServer* s) {
   hidStepIdx = 0;
   hidKeyDown = false;
   Serial.println("OK: BLE host disconnected");
+  pushEvent("PC disconnected");
   if (bleAdvActive) {
     delay(120);
     bleApplyAdv();
@@ -347,7 +361,7 @@ static void bleApplyAdv() {
     for (int i = 0; i < 4; i++) mfr += (char)random(0, 256);
     mfr += name;
     advData += adField(0xFF, mfr);
-    adv->setAdvertisementType(ADV_TYPE_NONCONN_IND);
+    adv->setAdvertisementType(ADV_TYPE_IND);   // connectable: the dashboard pairs HID in any mode
   } else if (bleMode.equalsIgnoreCase("beacon")) {
     std::string mfr;
     mfr += (char)0x4C; mfr += (char)0x00;   // company
@@ -358,7 +372,7 @@ static void bleApplyAdv() {
     mfr += (char)0x00; mfr += (char)0x02;   // minor
     mfr += (char)0xC5;                      // tx power
     advData += adField(0xFF, mfr);
-    adv->setAdvertisementType(ADV_TYPE_NONCONN_IND);
+    adv->setAdvertisementType(ADV_TYPE_IND);   // connectable: the dashboard pairs HID in any mode
   } else {
     advData += adField(0x03, std::string("\x12\x18", 2));  // HID service 0x1812
     std::string app;
@@ -389,6 +403,7 @@ static void bleForgetBonds() {
     }
   }
   Serial.printf("OK: cleared %d bond(s)\n", count);
+  pushEvent("Bonds cleared: " + String(count));
 }
 
 static void payloadCompile();
@@ -449,6 +464,7 @@ static void bleSetMode(const String& raw) {
   bleAdvActive = true;
   bleApplyAdv();
   Serial.println("OK: mode -> " + bleMode);
+  pushEvent("Discovery type: " + bleMode);
 }
 
 static void bleStartAdv() {
@@ -536,6 +552,7 @@ static void payloadCompile() {
 
   Serial.printf("OK: payload queued (%u step(s)%s)\n",
                 (unsigned)hidSteps.size(), unknown ? ", some lines skipped" : "");
+  pushEvent("Payload queued: " + String((unsigned)hidSteps.size()) + " steps");
   if (!bleConnected) Serial.println("NOTE: pair a host first — typing starts once a connection is up.");
 }
 
@@ -561,209 +578,1115 @@ static void hidTick() {
   hidDueMs = now + 12;
 }
 
-static const char DASHBOARD_HTML[] PROGMEM = R"rawliteral(<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HIMKAR OS — ESP32 Control</title>
+static const char DASHBOARD_HTML[] PROGMEM = R"rawliteral(<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<title>GARUDA · Powered By: Himkar</title>
 <style>
-:root{--bg:#090d16;--card:#111827;--border:#1f2937;--text:#f3f4f6;--muted:#9ca3af;--gold:#f59e0b;--cyan:#38bdf8;--green:#22c55e;--red:#ef4444}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;padding:14px}
-.wrap{max-width:980px;margin:0 auto}
-.header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:16px;background:linear-gradient(135deg,#111827,#172033);border:1px solid var(--border);border-radius:14px;margin-bottom:14px}
-.title{font-size:20px;font-weight:800;letter-spacing:.5px;color:var(--gold)}
-.sub{font-size:12px;color:var(--muted)}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.tab{background:#161e2e;color:var(--muted);border:1px solid var(--border);padding:8px 14px;border-radius:10px;cursor:pointer;font-weight:600;font-size:13px}
-.tab.active{background:var(--gold);color:#111827;border-color:var(--gold)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:14px}
-.stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px}
-.k{font-size:11px;color:var(--muted);text-transform:uppercase}.v{font-size:18px;font-weight:700;margin-top:4px;color:var(--cyan)}
-.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:14px}
-.panel{display:none}.panel.active{display:block}
-.btnRow{display:flex;gap:8px;flex-wrap:wrap}
-button.act{background:#1e293b;color:var(--text);border:1px solid #334155;border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:600;font-size:13px}
-button.act.on{background:var(--gold);color:#111827;border-color:var(--gold)}
-button.primary{background:var(--cyan);color:#090d16;border:0;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer}
-input,select{background:#0b1120;color:var(--text);border:1px solid #334155;border-radius:8px;padding:8px 10px;font-size:13px}
-.bars{display:grid;grid-template-columns:repeat(13,1fr);gap:5px;align-items:end;height:105px;padding-top:10px}
-.bCol{display:flex;flex-direction:column;align-items:center;height:100%;justify-content:end}
-.bar{width:100%;background:linear-gradient(180deg,var(--cyan),#0284c7);border-radius:4px 4px 0 0;min-height:3px}
-.blbl{font-size:10px;color:var(--muted);margin-top:4px}
-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
-th,td{padding:8px 6px;border-bottom:1px solid var(--border);text-align:left}th{color:var(--muted);font-size:12px}
-.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;background:#1e293b;color:var(--cyan)}
-</style></head><body><div class="wrap">
-<div class="header">
-  <div><div class="title">HIMKAR OS v2.0</div><div class="sub">ESP32-WROOM-32 Wireless Control · BLE identity · HID</div></div>
-  <div class="pill" id="hdrStat">Connecting...</div>
+:root {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --surface-raised: #21262d;
+  --surface-hover: #30363d;
+  --border: #30363d;
+  --border-subtle: #21262d;
+  --text: #e6edf3;
+  --text-muted: #8b949e;
+  --text-dim: #6e7681;
+  --accent: #238636;
+  --accent-hover: #2ea043;
+  --accent-text: #ffffff;
+  --danger: #cf222e;
+  --danger-surface: #241416;
+  --danger-border: #4d1f22;
+  --danger-hover: #a40e26;
+  --warning: #d29922;
+  --warning-surface: #251e12;
+  --warning-border: #4e3c1a;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --radius: 6px;
+  --radius-sm: 4px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.5 var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+button:hover:not(:disabled) {
+  background: var(--surface-raised);
+  border-color: var(--text-dim);
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+button:focus-visible, input:focus, select:focus, textarea:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+input, select, textarea {
+  width: 100%;
+  background: #090d13;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+  font-size: 13px;
+}
+input:disabled, select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+textarea {
+  min-height: 180px;
+  resize: vertical;
+  font: 12px/1.6 var(--font-mono);
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text-muted);
+  font: 12px/1.6 var(--font-mono);
+  background: #090d13;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  margin: 8px 0 0;
+}
+label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin: 14px 0 5px;
+}
+p { margin: 0; color: var(--text-muted); }
+h1, h2, h3 {
+  margin: 0;
+  font-weight: 600;
+  color: var(--text);
+}
+h2 { font-size: 18px; }
+h3 { font-size: 13px; }
+
+.shell {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 20px 16px 130px;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 16px;
+}
+.logo {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.brand {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.tagline {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.version {
+  font: 11px var(--font-mono);
+  color: var(--text-dim);
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+}
+
+.board {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  margin-bottom: 16px;
+}
+.board strong {
+  font-weight: 500;
+  color: #3fb950;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.board.offline strong {
+  color: #f0883e;
+}
+#peerMini {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  gap: 20px;
+  margin-bottom: 20px;
+}
+.tab {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 8px 2px 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.tab:hover:not(:disabled) {
+  background: transparent;
+  color: var(--text);
+  border-color: transparent;
+}
+.tab[aria-selected="true"] {
+  color: var(--text);
+  border-bottom-color: #f78166;
+}
+
+.screen[hidden] { display: none; }
+.heading {
+  margin-bottom: 14px;
+}
+.heading h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+.heading p {
+  font-size: 12px;
+  margin-top: 2px;
+  color: var(--text-dim);
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.device {
+  padding: 16px;
+}
+.device-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.device-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.device-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.device-icon {
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #58a6ff;
+  flex-shrink: 0;
+}
+.device-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.device-meta h2 {
+  font-size: 17px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.device-meta p {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.device-body {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 16px;
+  align-items: center;
+  padding-top: 14px;
+}
+.timer {
+  font: 26px/1 var(--font-mono);
+  font-weight: 600;
+  color: var(--text);
+  background: #090d13;
+  border: 1px solid var(--border-subtle);
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  letter-spacing: -0.02em;
+}
+#phaseHelp {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.steps {
+  display: grid;
+  gap: 10px;
+}
+.step {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: #090d13;
+}
+.step .number {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font: 11px/1 var(--font-mono);
+  color: var(--text-dim);
+}
+.step.active {
+  border-color: var(--border);
+  background: var(--surface);
+}
+.step.active .number {
+  color: var(--text);
+  background: var(--surface-raised);
+  border-color: var(--text-dim);
+}
+.step h3 {
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+.step p {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-dim);
+}
+.hint {
+  font-size: 12px;
+  color: var(--text-dim);
+  padding: 8px 12px;
+  background: #090d13;
+  border-left: 2px solid var(--border);
+  margin: 12px 0 14px;
+}
+.link-button {
+  width: 100%;
+  padding: 9px 14px;
+}
+
+.hid-state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.hid-state.ready {
+  color: #3fb950;
+  border-color: #238636;
+  background: #0d1a12;
+}
+
+.preset-group {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.preset {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.preset .radio {
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--text-dim);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.preset.active {
+  border-color: #58a6ff;
+  background: var(--surface-raised);
+}
+.preset.active .radio {
+  border: 4px solid #58a6ff;
+}
+.preset strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+}
+.preset small {
+  display: block;
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-top: 1px;
+}
+.summary {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+.progress {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--text-dim);
+  margin-top: 12px;
+}
+progress {
+  width: 100%;
+  height: 4px;
+  accent-color: #238636;
+  margin-top: 6px;
+  display: block;
+}
+.custom-panel[hidden] { display: none; }
+.run {
+  width: 100%;
+  background: var(--accent);
+  border-color: #2ea043;
+  color: var(--accent-text);
+  font-weight: 500;
+  padding: 10px 14px;
+  margin-top: 10px;
+}
+.run:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: #3fb950;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.save {
+  width: 100%;
+  margin-top: 16px;
+  padding: 9px 14px;
+}
+.banner {
+  font-size: 12px;
+  background: var(--warning-surface);
+  border: 1px solid var(--warning-border);
+  color: #e3b341;
+  padding: 9px 12px;
+  border-radius: var(--radius);
+  margin-bottom: 12px;
+}
+details {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 12px;
+  margin-top: 14px;
+}
+summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  user-select: none;
+}
+summary:hover {
+  color: var(--text);
+}
+.events {
+  max-height: 180px;
+  overflow: auto;
+  font: 11px/1.7 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text-muted);
+  background: #090d13;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  margin-top: 8px;
+}
+.network {
+  font: 12px/1.6 var(--font-mono);
+  color: var(--text-muted);
+  background: #090d13;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  margin-top: 6px;
+}
+.footer {
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 11px;
+  margin-top: 24px;
+  line-height: 1.6;
+}
+
+.dock-wrap {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  z-index: 10;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+}
+.dock {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 10px;
+  max-width: 680px;
+  margin: 0 auto;
+}
+.dock button {
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.primary {
+  background: var(--accent);
+  border-color: #2ea043;
+  color: var(--accent-text);
+}
+.primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: #3fb950;
+}
+.danger {
+  background: var(--danger-surface);
+  border-color: var(--danger-border);
+  color: #ff7b72;
+}
+.danger:hover:not(:disabled) {
+  background: #381a1d;
+  border-color: #6e272b;
+}
+
+.toast {
+  position: fixed;
+  bottom: calc(66px + env(safe-area-inset-bottom));
+  left: 16px;
+  right: 16px;
+  max-width: 680px;
+  margin: 0 auto;
+  background: #0d1a12;
+  border: 1px solid #238636;
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  font-size: 12px;
+  color: #3fb950;
+  z-index: 20;
+}
+.toast.error {
+  background: var(--danger-surface);
+  border-color: var(--danger-border);
+  color: #ff7b72;
+}
+.toast[hidden] { display: none; }
+
+.helper {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-top: 5px;
+}
+
+@media (max-width: 480px) {
+  .row { grid-template-columns: 1fr; }
+  .device-body { grid-template-columns: 1fr; }
+  .tabs { gap: 14px; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+  <div class="logo">
+    <span class="brand">GARUDA</span>
+    <span class="tagline">Powered By: Himkar</span>
+  </div>
+  <span class="version" id="headerVersion">GARUDA · v1.2.0</span>
+</header>
+
+<div class="board offline" id="board">
+  <strong id="boardText">● Connecting to GARUDA…</strong>
+  <span id="peerMini">PC not connected</span>
 </div>
 
-<div class="tabs">
-  <button class="tab active" onclick="showTab('overview',this)">Overview &amp; GPIO</button>
-  <button class="tab" onclick="showTab('wifi',this)">Wi-Fi Analyzer</button>
-  <button class="tab" onclick="showTab('ble',this)">BLE Scanner</button>
-  <button class="tab" onclick="showTab('bt',this)">Bluetooth</button>
-  <button class="tab" onclick="showTab('settings',this)">Settings</button>
+<nav class="tabs" role="tablist" aria-label="GARUDA navigation">
+  <button class="tab" id="tab-connect" role="tab" aria-selected="true" aria-controls="connect">Connect</button>
+  <button class="tab" id="tab-payloads" role="tab" aria-selected="false" aria-controls="payloads">Payloads</button>
+  <button class="tab" id="tab-settings" role="tab" aria-selected="false" aria-controls="settings">Settings</button>
+</nav>
+
+<main>
+<section class="screen" id="connect" role="tabpanel" aria-labelledby="tab-connect">
+  <div class="heading">
+    <h2>Connect test PC</h2>
+    <p>Discovery advertisement runs automatically on boot.</p>
+  </div>
+  
+  <div class="panel device">
+    <div class="device-header">
+      <div class="device-meta">
+        <div class="device-title-row">
+          <span class="device-icon" id="deviceIcon" aria-hidden="true"></span>
+          <h2 id="deviceName">Android TV</h2>
+        </div>
+        <p id="deviceSubtext">Android TV profile · BLE keyboard service</p>
+      </div>
+      <span class="pill" id="phaseBadge">STARTING</span>
+    </div>
+    <div class="device-body">
+      <div class="timer" id="remaining">--:--</div>
+      <p id="phaseHelp">Waiting for the board…</p>
+    </div>
+  </div>
+
+  <div class="panel steps">
+    <div class="step" id="stepDiscover">
+      <span class="number">1</span>
+      <div>
+        <h3>Discover device</h3>
+        <p>Timed Swift Pair advertisement broadcast. Tap Start discovery to restart window.</p>
+      </div>
+    </div>
+    <div class="step" id="stepPair">
+      <span class="number">2</span>
+      <div>
+        <h3>Pair on Windows</h3>
+        <p>Accept prompt on PC, or pair manually via Settings → Bluetooth → Add device.</p>
+      </div>
+    </div>
+    <div class="step" id="stepHid">
+      <span class="number">3</span>
+      <div>
+        <h3>Encrypted HID connection</h3>
+        <p>Once keyboard service is bound, choose payload. No automated typing on connect.</p>
+      </div>
+    </div>
+  </div>
+
+  <p class="hint">Swift Pair prompts require Bluetooth support and notifications enabled on the target Windows PC.</p>
+  <button class="link-button" id="openPayloads">Open payload menu →</button>
+</section>
+
+<section class="screen" id="payloads" role="tabpanel" aria-labelledby="tab-payloads" hidden>
+  <div class="heading">
+    <h2>Select payload</h2>
+    <p>Pre-configured key sequences and custom scripts.</p>
+  </div>
+  
+  <div class="hid-state" id="hidStatus" role="status">● Pair your PC to enable keyboard input</div>
+  
+  <div class="preset-group" role="group" aria-label="Payload presets">
+    <button class="preset active" data-preset="notepad" aria-pressed="true">
+      <span class="radio" aria-hidden="true"></span>
+      <span>
+        <strong>Notepad + Hello</strong>
+        <small>Opens blank Notepad editor and types greeting sequence.</small>
+      </span>
+    </button>
+    <button class="preset" data-preset="ps" aria-pressed="false">
+      <span class="radio" aria-hidden="true"></span>
+      <span>
+        <strong>Custom PowerShell</strong>
+        <small>Types your custom powershell commands.</small>
+      </span>
+    </button>
+    <button class="preset" data-preset="custom" aria-pressed="false">
+      <span class="radio" aria-hidden="true"></span>
+      <span>
+        <strong>Custom payload</strong>
+        <small>Send custom commands or load text script file.</small>
+      </span>
+    </button>
+  </div>
+
+  <div class="panel" id="payloadCard">
+    <p class="summary" id="presetSummary">Opens Notepad, creates a new document and types “Hello From GARUDA”.</p>
+    
+    <div class="custom-panel" id="psPanel" hidden>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <label for="psText" style="margin-bottom:0;">PowerShell commands</label>
+        <select id="psTarget" style="width:auto;padding:3px 8px;font-size:12px;margin:0;">
+          <option value="powershell">powershell.exe (Universal)</option>
+          <option value="wt">wt.exe powershell (Terminal)</option>
+        </select>
+      </div>
+      <textarea id="psText" maxlength="400" spellcheck="false" placeholder="Enter text or commands to write into Windows PowerShell / Terminal..." style="min-height:90px;">Get-StartApps | Where-Object { $_.Name -match "Chrome|VS Code|Notepad|Spotify" } | ForEach-Object { Start-Process "shell:AppsFolder\$($_.AppID)" }</textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;flex-wrap:wrap;gap:6px;">
+        <p class="helper" style="margin:0;">Types commands directly into selected Windows shell.</p>
+        <label style="font-size:11px;color:var(--text-dim);display:flex;align-items:center;gap:4px;cursor:pointer;">
+          <input type="checkbox" id="psAdmin" style="width:auto;margin:0;"> Run as admin (UAC)
+        </label>
+      </div>
+    </div>
+
+    <div class="custom-panel" id="customPanel" hidden>
+      <label for="script">Keyboard script</label>
+      <textarea id="script" maxlength="512" spellcheck="false" aria-label="Custom HID payload">REM Focus a blank text editor first
+STRING Hello From GARUDA
+ENTER
+DELAY 500
+STRING My GARUDA demo.</textarea>
+      <p class="helper">Limit: 512 ASCII bytes · up to 64 lines.</p>
+      
+      <label for="payloadFile">Load script file (.txt)</label>
+      <input type="file" id="payloadFile" accept=".txt,text/plain">
+      
+      <details>
+        <summary>Supported commands syntax</summary>
+        <pre>STRING &lt;text&gt;
+DELAY &lt;ms&gt;
+ENTER / TAB / ESC / BACKSPACE
+GUI r / CTRL a / SHIFT TAB
+ALT F4 / UP / DOWN / LEFT / RIGHT
+REM &lt;comment&gt;</pre>
+      </details>
+    </div>
+
+    <button class="run" id="run" disabled>Run Notepad + Hello →</button>
+    
+    <div class="progress">
+      <span id="payloadStatus">Payload idle</span>
+      <span id="payloadSteps">0 / 0</span>
+    </div>
+    <progress id="progress" max="1" value="0" aria-label="Payload progress"></progress>
+    <p class="helper">Each run initiates with a 3-second delay. US English layout required.</p>
+  </div>
+</section>
+
+<section class="screen" id="settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+  <div class="heading">
+    <h2>Configuration</h2>
+    <p>Device identity, appearance, and discovery timers.</p>
+  </div>
+  
+  <div class="banner" id="settingsNotice">Waiting for board status…</div>
+  
+  <form id="configForm" class="panel">
+    <label for="identity">Preset identity</label>
+    <select id="identity">
+      <option value="tv">Android TV</option>
+      <option value="appletv">Apple TV</option>
+      <option value="keyboard">Keyboard</option>
+      <option value="mouse">Mouse</option>
+      <option value="gamepad">Gamepad</option>
+      <option value="joystick">Joystick</option>
+      <option value="pen">Digital Pen</option>
+      <option value="airtag">AirTag</option>
+      <option value="jiotag">JioTag</option>
+      <option value="heart">Heart Rate Sensor</option>
+      <option value="custom">Custom device</option>
+    </select>
+
+    <label for="name">Bluetooth advertised name</label>
+    <input id="name" value="Android TV" maxlength="25" required pattern="[A-Za-z0-9 _\-]{1,25}" autocomplete="off">
+    <p class="helper">1–25 characters (alphanumeric, spaces, hyphens, underscores).</p>
+
+    <label for="profile">Device category / appearance</label>
+    <select id="profile"></select>
+
+    <div class="row">
+      <div>
+        <label for="mode">Discovery type</label>
+        <select id="mode">
+          <option value="swift">Windows Swift Pair</option>
+          <option value="beacon">Standard BLE Beacon</option>
+        </select>
+      </div>
+      <div>
+        <label for="duration">Advertisement timeout (seconds)</label>
+        <input id="duration" type="number" min="5" max="60" step="1" value="30" required>
+      </div>
+    </div>
+
+    <details>
+      <summary>Advanced appearance hex</summary>
+      <label for="hex">Appearance hex code</label>
+      <input id="hex" value="0x0140" required pattern="(0[xX])?[0-9a-fA-F]{1,4}" autocomplete="off">
+      <p class="helper">Sets device class/icon in OS pairing dialogs (e.g. 0x0140 or 0140). Firmware still operates as HID keyboard.</p>
+    </details>
+
+    <button class="save" id="save" type="submit" disabled>Settings saved</button>
+  </form>
+
+  <form id="wifiForm" class="panel">
+    <div class="heading">
+      <h2>Wi-Fi Access Point</h2>
+      <p>Configure board Wi-Fi SSID and password.</p>
+    </div>
+    <label for="wifiSsid">Wi-Fi network name (SSID)</label>
+    <input id="wifiSsid" maxlength="31" required autocomplete="off">
+    <label for="wifiPass">Wi-Fi password (WPA2)</label>
+    <input id="wifiPass" type="text" minlength="8" maxlength="63" required autocomplete="off">
+    <p class="helper">Password must be at least 8 characters. Board softAP will update immediately.</p>
+    <button class="save" id="saveWifi" type="submit" style="margin-top:14px;">Update Wi-Fi credentials</button>
+  </form>
+
+  <div class="panel">
+    <h3>Access point details</h3>
+    <div class="network" id="network">Wi-Fi · http://192.168.4.1</div>
+    <p class="helper">Wi-Fi credentials can be changed above or viewed via USB serial ('wifi').</p>
+    
+    <details>
+      <summary>Session parameters</summary>
+      <p class="helper">Power-on triggers a single 30s Swift Pair window and 30s cooldown. Active connections persist up to 5 minutes before automatic disconnect.</p>
+    </details>
+
+    <button type="button" class="danger" id="forgetBonds" style="width:100%;margin-top:14px;padding:9px 14px;">Reset Bluetooth bonds</button>
+  </div>
+</section>
+</main>
+
+<details class="panel" style="margin-top:20px;">
+  <summary>Activity log <span id="sessionCount">· 0 sessions</span></summary>
+  <div class="events" id="logs" role="log" aria-label="Firmware events">Waiting for board…</div>
+</details>
+
+<div class="footer">
+  <div style="font-weight:600;letter-spacing:0.5px;color:var(--text-muted);margin-bottom:2px;">GARUDA</div>
+  <div>Powered By: Himkar</div>
+  <div style="margin-top:4px;color:var(--text-dim);" id="footerVersion">v1.2.0 · 115200 baud</div>
 </div>
 
-<div id="overview" class="panel active">
-  <div class="grid">
-    <div class="stat"><div class="k">Chip</div><div class="v" id="sChip">--</div></div>
-    <div class="stat"><div class="k">Free Heap</div><div class="v" id="sHeap">--</div></div>
-    <div class="stat"><div class="k">Uptime</div><div class="v" id="sUp">--</div></div>
-    <div class="stat"><div class="k">AP Clients</div><div class="v" id="sCli">--</div></div>
-  </div>
-  <div class="card">
-    <div style="font-weight:700;margin-bottom:8px">Onboard Blue LED (GPIO 2)</div>
-    <div class="btnRow" id="ledBtns">
-      <button class="act" onclick="setLed(0)">Off</button>
-      <button class="act" onclick="setLed(1)">Solid On</button>
-      <button class="act" onclick="setLed(2)">Slow Blink</button>
-      <button class="act" onclick="setLed(3)">Fast Blink</button>
-      <button class="act" onclick="setLed(4)">Heartbeat Pulse</button>
-    </div>
-  </div>
-  <div class="card">
-    <div style="font-weight:700;margin-bottom:8px">Safe GPIO Tester</div>
-    <div class="btnRow">
-      <select id="gpioPin">
-        <option>2</option><option>4</option><option>5</option><option>12</option><option>13</option><option>14</option>
-        <option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>21</option>
-        <option>22</option><option>23</option><option>25</option><option>26</option><option>27</option><option>32</option><option>33</option>
-      </select>
-      <button class="act" onclick="gpioAct('read')">Read</button>
-      <button class="act" onclick="gpioAct('high')">Set HIGH</button>
-      <button class="act" onclick="gpioAct('low')">Set LOW</button>
-      <span id="gpioRes" class="pill">Ready</span>
-    </div>
-  </div>
 </div>
 
-<div id="wifi" class="panel">
-  <div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <div><strong>2.4 GHz Channel Congestion</strong><div class="sub">Passive scan across channels 1–13</div></div>
-      <button class="primary" onclick="scanWifi()">Scan Wi-Fi</button>
-    </div>
-    <div class="bars" id="wifiBars"></div>
-  </div>
-  <div class="card">
-    <table><thead><tr><th>SSID</th><th>CH</th><th>RSSI</th><th>Security</th><th>BSSID</th></tr></thead><tbody id="wifiRows"><tr><td colspan="5">Click "Scan Wi-Fi" to start.</td></tr></tbody></table>
-  </div>
-</div>
+<div id="feedback" class="toast" role="status" aria-live="polite" hidden></div>
 
-<div id="ble" class="panel">
-  <div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <div><strong>Nearby BLE Devices</strong><div class="sub">3-second passive Bluetooth Low Energy scan</div></div>
-      <button class="primary" onclick="scanBle()">Scan BLE (3s)</button>
-    </div>
-    <table><thead><tr><th>Name</th><th>Address</th><th>RSSI</th><th>Mfg Data</th></tr></thead><tbody id="bleRows"><tr><td colspan="4">Click "Scan BLE" to discover nearby devices.</td></tr></tbody></table>
+<div class="dock-wrap">
+  <div class="dock">
+    <button class="primary" id="sessionAction" disabled>Start discovery</button>
+    <button class="danger" id="abort" disabled>Stop payload</button>
   </div>
-</div>
-
-<div id="bt" class="panel">
-  <div class="card">
-    <div style="font-weight:700;margin-bottom:10px">Bluetooth identity &amp; advertising</div>
-    <div class="btnRow">
-      <input id="btName" placeholder="Advertised name">
-      <input id="btApp" placeholder="Appearance (0x03C1)">
-      <button class="act" onclick="btApply()">Apply</button>
-    </div>
-    <div class="btnRow" style="margin-top:8px">
-      <button class="act" onclick="btMode('hid')">HID keyboard</button>
-      <button class="act" onclick="btMode('swift')">Swift Pair</button>
-      <button class="act" onclick="btMode('beacon')">Beacon</button>
-      <button class="act" onclick="btStop()">Stop advertising</button>
-    </div>
-    <div class="sub" id="btStat" style="margin-top:8px">--</div>
-  </div>
-  <div class="card">
-    <div style="font-weight:700;margin-bottom:8px">Keystroke injection</div>
-    <div class="btnRow">
-      <input id="btText" placeholder="Text to type" value="Hello from Himkar">
-      <button class="primary" onclick="btType()">Type text</button>
-    </div>
-    <div class="sub" style="margin-top:8px">Pair the board as a Bluetooth keyboard, then send text.</div>
-  </div>
-</div>
-
-<div id="settings" class="panel">
-  <div class="card">
-    <div style="font-weight:700;margin-bottom:10px">Garuda Wi-Fi Access Point</div>
-    <div class="btnRow">
-      <input id="cfgSsid" placeholder="SSID (e.g. Garuda-Lab)">
-      <input id="cfgPass" placeholder="Password (min 8 chars)">
-      <button class="primary" onclick="saveCfg()">Save &amp; Reboot</button>
-    </div>
-    <div class="sub" style="margin-top:8px" id="cfgMsg">Current AP MAC: --</div>
-  </div>
-</div>
 </div>
 
 <script>
-function showTab(id,el){
-  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
-  document.getElementById(id).classList.add('active'); el.classList.add('active');
+'use strict';
+const $=id=>document.getElementById(id);
+let online=false,last=null,dirty=false,dirtyWifi=false,initialized=false,inflight=false,preset='notepad',previousHid=false,toastTimer;
+const hex=n=>'0x'+n.toString(16).toUpperCase().padStart(4,'0');
+const parseHex=v=>{if(!v)return NaN;const c=v.trim().replace(/^(0x|#)/i,'');return /^[0-9a-fA-F]{1,4}$/.test(c)?parseInt(c,16):NaN;};
+
+const ICONS = {
+  tv: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
+  keyboard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M8 16h8"/></svg>',
+  mouse: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 3v5"/></svg>',
+  gamepad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/><rect x="2" y="6" width="20" height="12" rx="6"/></svg>',
+  joystick: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 17a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2z"/><path d="M6 15v-2"/><path d="M12 15V9"/><circle cx="12" cy="6" r="3"/></svg>',
+  pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18"/></svg>',
+  tag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3a9 9 0 0 1 9 9"/></svg>',
+  heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+  generic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5l11 11L12 23V1l5.5 5.5-11 11"/></svg>'
+};
+
+const PRESETS = {
+  tv: { name: 'Android TV', appearance: 0x0140, profile: '320' },
+  appletv: { name: 'Apple TV', appearance: 0x0280, profile: '640' },
+  keyboard: { name: 'Keyboard', appearance: 0x03C1, profile: '961' },
+  mouse: { name: 'Mouse', appearance: 0x03C2, profile: '962' },
+  gamepad: { name: 'Gamepad', appearance: 0x03C4, profile: '964' },
+  joystick: { name: 'Joystick', appearance: 0x03C3, profile: '963' },
+  pen: { name: 'Digital Pen', appearance: 0x03C7, profile: '967' },
+  airtag: { name: 'AirTag', appearance: 0x0200, profile: '512' },
+  jiotag: { name: 'JioTag', appearance: 0x0200, profile: '512' },
+  heart: { name: 'Heart Rate', appearance: 0x0340, profile: '832' }
+};
+
+function getDeviceIcon(appearance, name) {
+  const n = (name || '').toLowerCase();
+  if (appearance === 0x0140 || n.includes('tv')) return ICONS.tv;
+  if (appearance === 0x0280) return ICONS.tv;
+  if (appearance === 0x03C1 || n.includes('keyboard')) return ICONS.keyboard;
+  if (appearance === 0x03C2 || n.includes('mouse')) return ICONS.mouse;
+  if (appearance === 0x03C4 || n.includes('gamepad')) return ICONS.gamepad;
+  if (appearance === 0x03C3 || n.includes('joystick')) return ICONS.joystick;
+  if (appearance === 0x03C7 || n.includes('pen')) return ICONS.pen;
+  if (appearance === 0x0200 || appearance === 0x0240 || n.includes('tag')) return ICONS.tag;
+  if (appearance === 0x0340 || n.includes('heart')) return ICONS.heart;
+  return ICONS.generic;
 }
-async function refreshStatus(){
+
+function tab(name){for(const id of ['connect','payloads','settings']){$(id).hidden=id!==name;$('tab-'+id).setAttribute('aria-selected',String(id===name));}window.scrollTo(0,0);}
+for(const id of ['connect','payloads','settings'])$('tab-'+id).onclick=()=>tab(id);
+$('openPayloads').onclick=()=>tab('payloads');
+function announce(text,error=false){clearTimeout(toastTimer);$('feedback').textContent=text;$('feedback').classList.toggle('error',error);$('feedback').hidden=false;toastTimer=setTimeout(()=>$('feedback').hidden=true,error?10000:4500);}
+function config(){const appVal=parseHex($('hex').value);return {action:'configure',name:$('name').value,appearance:isNaN(appVal)?0x0140:appVal,duration:Number($('duration').value),swift:$('mode').value==='swift'};}
+function changed(){dirty=true;buttons();}
+function choosePreset(value){
+  preset=value;
+  for(const el of document.querySelectorAll('[data-preset]')){
+    const yes=el.dataset.preset===preset;
+    el.classList.toggle('active',yes);
+    el.setAttribute('aria-pressed',String(yes));
+  }
+  $('psPanel').hidden=preset!=='ps';
+  $('customPanel').hidden=preset!=='custom';
+  $('presetSummary').textContent=preset==='notepad'?'Opens Notepad, creates a new document and types “Hello From GARUDA”.':preset==='ps'?'Opens PowerShell / Windows Terminal and automatically types the custom commands entered below.':'Review your script, then choose Run. Loading a file does not execute it.';
+  $('run').textContent=preset==='notepad'?'Run Notepad + Hello →':preset==='ps'?'Run Custom PS →':'Run custom payload →';
+  buttons();
+}
+for(const el of document.querySelectorAll('[data-preset]'))el.onclick=()=>choosePreset(el.dataset.preset);
+function buttons(){const idle=online&&last&&last.ready&&last.phase==='idle';const hid=online&&last&&last.hidReady&&!last.payloadActive&&!inflight;$('run').disabled=!hid;$('abort').disabled=!online||!last||!last.payloadActive||inflight;for(const id of ['identity','name','mode','duration','profile','hex'])$(id).disabled=!idle||inflight;$('save').disabled=!idle||!dirty||inflight;$('save').textContent=dirty?'Save device settings':'Settings saved';$('settingsNotice').textContent=!online?'Connect to GARUDA Wi-Fi to edit settings.':idle?'Ready to edit. Changes apply to this session.':'Use the bottom button to stop discovery or disconnect first.';$('sessionAction').textContent=!last||last.phase==='idle'?'Start discovery':last.phase==='connected'?'Disconnect PC':last.phase==='disconnecting'?'Disconnecting…':'Stop discovery';$('sessionAction').className=last&&last.phase!=='idle'?'danger':'primary';$('sessionAction').disabled=!online||!last||!last.ready||inflight||dirty||['starting','recovering','disconnecting'].includes(last.phase);for(const el of document.querySelectorAll('[data-preset]'))el.disabled=Boolean(last&&last.payloadActive);}
+
+$('identity').onchange=()=>{
+  const val=$('identity').value;
+  if(PRESETS[val]){
+    $('name').value=PRESETS[val].name;
+    $('hex').value=hex(PRESETS[val].appearance);
+    $('profile').value=PRESETS[val].profile;
+  }
+  changed();
+};
+
+$('profile').onchange=()=>{
+  if($('profile').value!=='custom'){
+    $('hex').value=hex(Number($('profile').value));
+  }
+  changed();
+};
+
+$('hex').oninput=()=>{
+  const n=parseHex($('hex').value);
+  if(!isNaN(n)){
+    $('profile').value=[...$('profile').options].some(o=>Number(o.value)===n)?String(n):'custom';
+  }else{
+    $('profile').value='custom';
+  }
+  changed();
+};
+
+$('name').oninput=()=>{
+  const match=Object.keys(PRESETS).find(k=>PRESETS[k].name===$('name').value);
+  $('identity').value=match||'custom';
+  changed();
+};
+for(const id of ['duration','mode'])$(id).oninput=changed;
+
+async function command(body){if(inflight)return;inflight=true;buttons();try{const r=await fetch('/api/control',{method:'POST',headers:{'Content-Type':'application/json','X-Demo-Control':'1'},body:JSON.stringify(body),signal:AbortSignal.timeout(5000)});const text=await r.text();if(!r.ok)throw new Error(text);if(body.action==='configure')dirty=false;if(body.action==='wifi_config')dirtyWifi=false;announce('Request sent. Watch live status and activity log.');}catch(e){announce('Request not confirmed: '+e.message,true);}finally{inflight=false;buttons();}}
+
+$('configForm').onsubmit=e=>{e.preventDefault();if($('configForm').reportValidity())command(config());};
+$('sessionAction').onclick=()=>command({action:last&&last.phase==='idle'?'start':'stop'});
+$('abort').onclick=()=>command({action:'abort'});
+$('forgetBonds').onclick=()=>command({action:'forget'});
+
+const checkWifiDirty=()=>{const curSsid=$('wifiSsid').value.trim();const curPass=$('wifiPass').value;const origSsid=(last&&last.ssid)||'';const origPass=(last&&last.password)||'';return (curSsid!==origSsid)||(origPass&&curPass!==origPass);};
+$('wifiSsid').oninput=()=>{dirtyWifi=checkWifiDirty();};
+$('wifiPass').oninput=()=>{dirtyWifi=checkWifiDirty();};
+$('wifiForm').onsubmit=e=>{
+  e.preventDefault();
+  const ssid=$('wifiSsid').value.trim();
+  const password=$('wifiPass').value;
+  if(!ssid||ssid.length>31){announce('SSID must be 1-31 characters.',true);return;}
+  if(!password||password.length<8||password.length>63){announce('Password must be 8-63 characters.',true);return;}
+  command({action:'wifi_config',ssid,password});
+};
+
+$('run').onclick=()=>{
+  const body={action:'run',preset};
+  if(preset==='custom'){
+    const script=$('script').value;
+    if(!script.trim()||script.length>512||/[^\x09\x0A\x0D\x20-\x7E]/.test(script)){
+      announce('Use a non-empty ASCII script, maximum 512 bytes.',true);
+      return;
+    }
+    body.script=script;
+  } else if(preset==='ps'){
+    const text=$('psText').value;
+    if(!text.trim()||/[^\x09\x0A\x0D\x20-\x7E]/.test(text)){
+      announce('Enter printable ASCII text to type.',true);
+      return;
+    }
+    const lines=text.split(/\r?\n/).filter(l=>l.length>0);
+    const target=$('psTarget')?$('psTarget').value:'powershell';
+    const asAdmin=$('psAdmin')&&$('psAdmin').checked;
+    let script='GUI r\nDELAY 700\n';
+    if(target==='wt'){
+      script+='STRING wt powershell\n';
+    } else {
+      script+='STRING powershell\n';
+    }
+    script+='DELAY 300\n';
+    if(asAdmin){
+      script+='CTRL SHIFT ENTER\nDELAY 800\nLEFT\nDELAY 300\nENTER\nDELAY 2500\n';
+    } else {
+      script+='ENTER\nDELAY 1800\n';
+    }
+    for(const l of lines){
+      script+='STRING '+l+'\nENTER\n';
+    }
+    if(script.length>512){
+      announce('Payload exceeds 512 bytes limit. Please reduce text length.',true);
+      return;
+    }
+    body.preset='custom';
+    body.script=script;
+  }
+  command(body);
+};
+$('payloadFile').onchange=async()=>{const file=$('payloadFile').files[0];if(!file)return;if(file.size>512){announce('File exceeds 512 bytes.',true);return;}const text=await file.text();if(/[^\x09\x0A\x0D\x20-\x7E]/.test(text)){announce('Use an ASCII .txt payload.',true);return;}$('script').value=text;announce('File loaded. Choose Run when you are ready.');};
+
+function render(){
+  const s=last;
+  $('board').classList.remove('offline');
+  $('boardText').textContent='● Connected to GARUDA';
+  $('peerMini').textContent=s.hidReady?'PC · HID ready':s.phase==='connected'?'PC · pairing':'PC not connected';
+  if(s.version){
+    const chip=(s.chip||'').toUpperCase().replace('ESP32S3','ESP32-S3').replace('ESP32C5','ESP32-C5');
+    const label=chip?chip+' · v'+s.version:'GARUDA · v'+s.version;
+    $('headerVersion').textContent=label;
+    $('footerVersion').textContent='v'+s.version+(chip?' · '+chip:'')+' · 115200 baud';
+  }
+  $('deviceName').textContent=s.name;
+  $('deviceIcon').innerHTML=getDeviceIcon(s.appearance,s.name);
+  $('deviceSubtext').textContent=s.name+' profile · BLE keyboard service';
+  $('phaseBadge').textContent=s.phase==='advertising'?'DISCOVERABLE':s.phase.toUpperCase();
+  $('remaining').textContent=String(Math.floor(s.remaining/60)).padStart(2,'0')+':'+String(s.remaining%60).padStart(2,'0');
+  $('phaseHelp').textContent=s.phase==='advertising'?'Broadcasting Swift Pair beacon. Check Windows action center.':s.phase==='cooldown'?'Discovery window closed. Pairing available during cooldown.':s.phase==='connected'?(s.hidReady?'Keyboard connection active. Ready to trigger payload.':'PC connected. Completing HID handshake.'):s.phase==='idle'?'Discovery inactive. Tap Start discovery to broadcast.':'Waiting for board…';
+  $('stepDiscover').classList.toggle('active',['advertising','cooldown'].includes(s.phase));
+  $('stepPair').classList.toggle('active',s.phase==='connected'&&!s.hidReady);
+  $('stepHid').classList.toggle('active',Boolean(s.hidReady));
+  $('hidStatus').classList.toggle('ready',Boolean(s.hidReady));
+  $('hidStatus').textContent=s.hidReady?'● HID ready · encrypted keyboard active':s.phase==='connected'?'● Connected · awaiting keyboard handshake':'● Pair PC to enable keyboard controls';
+  $('payloadStatus').textContent='Payload '+s.payloadPhase;
+  $('payloadSteps').textContent=s.payloadProgress+' / '+s.payloadTotal;
+  $('progress').max=Math.max(1,s.payloadTotal);
+  $('progress').value=s.payloadProgress;
+  $('sessionCount').textContent='· '+s.sessions+' sessions';
+  $('logs').textContent=s.logs.join('\n')||'No events logged.';
+  $('network').textContent=s.ssid+'\nhttp://192.168.4.1';
+  if(s.hidReady&&!previousHid)tab('payloads');
+  previousHid=Boolean(s.hidReady);
+}
+
+async function poll(){
   try{
-    const d=await (await fetch('/api/status')).json();
-    document.getElementById('hdrStat').textContent=`${d.apSsid} • ${d.apIp}`;
-    document.getElementById('sChip').textContent=`${d.chip} r${d.rev}`;
-    document.getElementById('sHeap').textContent=`${(d.freeHeap/1024).toFixed(1)} KB`;
-    document.getElementById('sUp').textContent=`${d.uptimeSec}s`;
-    document.getElementById('sCli').textContent=d.stations;
-    document.getElementById('cfgMsg').textContent=`Current AP: ${d.apSsid} | MAC: ${d.mac}`;
-    document.getElementById('btStat').textContent=`${d.bleName} · ${d.bleMode} · appearance 0x${d.appearance.toString(16).toUpperCase().padStart(4,'0')} · ${d.bleConnected?'connected':(d.bleMode==='hid'?'advertising':'broadcasting')} · sessions ${d.sessions} · ${d.payloadSteps} steps`;
-    const bn=document.getElementById('btName'), ba=document.getElementById('btApp');
-    if(document.activeElement!==bn) bn.value=d.bleName;
-    if(document.activeElement!==ba) ba.value='0x'+d.appearance.toString(16).toUpperCase().padStart(4,'0');
-    const btns=document.getElementById('ledBtns').children;
-    for(let i=0;i<btns.length;i++) btns[i].classList.toggle('on', i===d.ledMode);
-  }catch(e){}
+    const r=await fetch('/api/status',{cache:'no-store',signal:AbortSignal.timeout(4000)});
+    if(!r.ok)throw new Error('Status unavailable');
+    last=await r.json();
+    online=true;
+    if(!initialized){
+      $('profile').replaceChildren();
+      for(const p of last.profiles){
+        const o=document.createElement('option');
+        o.value=p.value;
+        o.textContent=p.label+' · '+hex(p.value);
+        $('profile').append(o);
+      }
+      const custom=document.createElement('option');
+      custom.value='custom';
+      custom.textContent='Custom hex';
+      $('profile').append(custom);
+      initialized=true;
+    }
+    if(!dirty){
+      $('name').value=last.name;
+      const match=Object.keys(PRESETS).find(k=>PRESETS[k].name===last.name);
+      $('identity').value=match||'custom';
+      $('mode').value=last.swift?'swift':'beacon';
+      $('duration').value=last.duration;
+      $('hex').value=hex(last.appearance);
+      $('profile').value=last.profiles.some(p=>p.value===last.appearance)?String(last.appearance):'custom';
+    }
+    if(!dirtyWifi&&last.ssid){
+      $('wifiSsid').value=last.ssid;
+      if(last.password)$('wifiPass').value=last.password;
+    }
+    render();
+  }catch(e){
+    online=false;
+    $('board').classList.add('offline');
+    $('boardText').textContent='● GARUDA offline';
+    $('peerMini').textContent='Reconnect GARUDA Wi-Fi';
+    $('hidStatus').classList.remove('ready');
+    $('hidStatus').textContent='● Board offline · keyboard actions unavailable';
+    $('phaseBadge').textContent='OFFLINE';
+    $('remaining').textContent='--:--';
+    $('phaseHelp').textContent='Connect to board Wi-Fi access point and reload.';
+  }finally{
+    buttons();
+    setTimeout(poll,1000);
+  }
 }
-async function setLed(m){ await fetch('/api/led?mode='+m); refreshStatus(); }
-async function gpioAct(a){
-  const p=document.getElementById('gpioPin').value;
-  const d=await (await fetch(`/api/gpio?pin=${p}&action=${a}`)).json();
-  document.getElementById('gpioRes').textContent=`GPIO ${d.pin}: ${d.result}`;
-}
-async function scanWifi(){
-  document.getElementById('wifiRows').innerHTML='<tr><td colspan="5">Scanning 2.4 GHz...</td></tr>';
-  const d=await (await fetch('/api/wifi/scan')).json();
-  const mx=Math.max(1,...d.channels);
-  document.getElementById('wifiBars').innerHTML=d.channels.map((c,i)=>
-    `<div class="bCol"><div class="bar" style="height:${Math.max(4,Math.round(c/mx*80))}px" title="${c} APs"></div><div class="blbl">${i+1}</div></div>`
-  ).join('');
-  document.getElementById('wifiRows').innerHTML=d.networks.sort((a,b)=>b.rssi-a.rssi).map(n=>
-    `<tr><td>${n.ssid||'<i>(hidden)</i>'}</td><td>${n.ch}</td><td>${n.rssi} dBm</td><td>${n.enc}</td><td>${n.bssid}</td></tr>`
-  ).join('')||'<tr><td colspan="5">No networks found.</td></tr>';
-}
-async function scanBle(){
-  document.getElementById('bleRows').innerHTML='<tr><td colspan="4">Scanning BLE (3s)...</td></tr>';
-  const d=await (await fetch('/api/ble/scan')).json();
-  document.getElementById('bleRows').innerHTML=d.devices.sort((a,b)=>b.rssi-a.rssi).map(x=>
-    `<tr><td>${x.name||'<i>(unnamed)</i>'}</td><td>${x.addr}</td><td>${x.rssi} dBm</td><td>${x.mfg?'Yes':'No'}</td></tr>`
-  ).join('')||'<tr><td colspan="4">No BLE devices found.</td></tr>';
-}
-async function saveCfg(){
-  const s=encodeURIComponent(document.getElementById('cfgSsid').value.trim());
-  const p=encodeURIComponent(document.getElementById('cfgPass').value.trim());
-  const r=await (await fetch(`/api/config?ssid=${s}&pass=${p}`)).json();
-  document.getElementById('cfgMsg').textContent=r.message;
-}
-async function btApply(){
-  const n=encodeURIComponent(document.getElementById('btName').value.trim());
-  const a=encodeURIComponent(document.getElementById('btApp').value.trim());
-  await fetch(`/api/ble/set?name=${n}&appearance=${a}`);
-  refreshStatus();
-}
-async function btMode(m){ await fetch('/api/ble/set?mode='+m); refreshStatus(); }
-async function btStop(){ await fetch('/api/ble/set?stop=1'); refreshStatus(); }
-async function btType(){ await fetch('/api/hid/type?text='+encodeURIComponent(document.getElementById('btText').value)); }
-refreshStatus(); setInterval(refreshStatus, 4000);
-</script></body></html>)rawliteral";
+choosePreset('notepad');poll();
+</script>
+</body>
+</html>)rawliteral";
 
 static void printMenu() {
   Serial.println("\n+--------------------------------------+");
@@ -931,6 +1854,181 @@ static void handleSerialCmd(String cmd) {
   }
 }
 
+/* ============================================================
+   Device dashboard API (Maricha-style web UI)
+   GET  /api/status   -> JSON state
+   POST /api/control  -> configure | start | stop | abort | forget | wifi_config | run
+   ============================================================ */
+
+static int jsonValuePos(const String& body, const String& key) {
+  int k = body.indexOf("\"" + key + "\"");
+  if (k < 0) return -1;
+  int c = body.indexOf(':', k + key.length() + 2);
+  if (c < 0) return -1;
+  int v = c + 1;
+  while (v < (int)body.length() && (body[v] == ' ' || body[v] == '\t')) v++;
+  return v;
+}
+
+static String jsonGetStr(const String& body, const String& key, const String& def = "") {
+  int v = jsonValuePos(body, key);
+  if (v < 0 || body[v] != '"') return def;
+  String out;
+  v++;
+  while (v < (int)body.length()) {
+    char ch = body[v++];
+    if (ch == '"') break;
+    if (ch == '\\' && v < (int)body.length()) {
+      char e = body[v++];
+      if (e == 'n') out += '\n';
+      else if (e == 'r') out += '\r';
+      else if (e == 't') out += '\t';
+      else if (e == 'u' && v + 4 <= (int)body.length()) {
+        long cp = strtol(body.substring(v, v + 4).c_str(), nullptr, 16);
+        v += 4;
+        out += (cp > 0 && cp < 0x80) ? (char)cp : '?';
+      } else out += e;
+    } else out += ch;
+  }
+  return out;
+}
+
+static long jsonGetNum(const String& body, const String& key, long def) {
+  int v = jsonValuePos(body, key);
+  if (v < 0) return def;
+  return body.substring(v).toInt();
+}
+
+static bool jsonGetBool(const String& body, const String& key, bool def) {
+  int v = jsonValuePos(body, key);
+  if (v < 0) return def;
+  if (body.startsWith("true", v)) return true;
+  if (body.startsWith("false", v)) return false;
+  return def;
+}
+
+static long bleRemainingSec() {
+  if (!bleAdvActive || bleDurationSec <= 0) return 0;
+  long elapsed = (long)((millis() - bleAdvStartMs) / 1000UL);
+  long left = bleDurationSec - elapsed;
+  return left > 0 ? left : 0;
+}
+
+static String buildDashStatusJson() {
+  static const struct { const char* label; uint16_t value; } PROFILES[] = {
+    { "Android TV", 0x0140 }, { "Apple TV", 0x0280 }, { "Keyboard", 0x03C1 },
+    { "Mouse", 0x03C2 }, { "Gamepad", 0x03C4 }, { "Joystick", 0x03C3 },
+    { "Digital Pen", 0x03C7 }, { "AirTag", 0x0200 }, { "Heart Rate", 0x0340 },
+  };
+  String j = "{";
+  j += "\"version\":\"2.0\",";
+  j += "\"chip\":\"" + String(ESP.getChipModel()) + "\",";
+  j += "\"name\":\"" + jsonEscape(bleName) + "\",";
+  j += "\"appearance\":" + String(bleAppearance) + ",";
+  j += "\"profiles\":[";
+  for (size_t i = 0; i < sizeof(PROFILES) / sizeof(PROFILES[0]); i++) {
+    if (i) j += ",";
+    j += "{\"label\":\"" + String(PROFILES[i].label) + "\",\"value\":" + String(PROFILES[i].value) + "}";
+  }
+  j += "],";
+  j += "\"phase\":\"" + blePhase() + "\",";
+  j += "\"ready\":true,";
+  j += "\"hidReady\":" + String(bleConnected && hidInput ? "true" : "false") + ",";
+  bool running = hidStepIdx < hidSteps.size();
+  j += "\"payloadActive\":" + String(running ? "true" : "false") + ",";
+  j += "\"payloadPhase\":\"" + String(running ? "running" : "idle") + "\",";
+  j += "\"payloadProgress\":" + String((unsigned)hidStepIdx) + ",";
+  j += "\"payloadTotal\":" + String((unsigned)hidSteps.size()) + ",";
+  j += "\"remaining\":" + String(bleRemainingSec()) + ",";
+  j += "\"sessions\":" + String(bleSessions) + ",";
+  j += "\"logs\":[";
+  for (int i = 0; i < eventCount; i++) {
+    int idx = (eventHead - eventCount + i + EVENT_RING) % EVENT_RING;
+    if (i) j += ",";
+    j += "\"" + jsonEscape(eventRing[idx]) + "\"";
+  }
+  j += "],";
+  j += "\"ssid\":\"" + jsonEscape(apSsid) + "\",";
+  j += "\"password\":\"" + jsonEscape(apPass) + "\",";
+  j += "\"swift\":" + String(bleMode.equalsIgnoreCase("swift") ? "true" : "false") + ",";
+  j += "\"duration\":" + String(bleDurationSec);
+  j += "}";
+  return j;
+}
+
+static void dashRunScript(const String& script) {
+  payloadLines.clear();
+  int start = 0;
+  while (start <= (int)script.length()) {
+    int nl = script.indexOf('\n', start);
+    if (nl < 0) { payloadLines.push_back(script.substring(start)); break; }
+    payloadLines.push_back(script.substring(start, nl));
+    start = nl + 1;
+  }
+  payloadCompile();
+}
+
+static void dashConfigure(const String& body) {
+  String nm = jsonGetStr(body, "name");
+  nm.trim();
+  if (nm.length()) {
+    bleName = nm.substring(0, 24);
+    prefs.putString("bleName", bleName);
+    if (bleStackUp) esp_ble_gap_set_device_name(bleName.c_str());
+  }
+  long ap = jsonGetNum(body, "appearance", -1);
+  if (ap > 0 && ap <= 0xFFFF) { bleAppearance = (uint16_t)ap; prefs.putInt("appearance", bleAppearance); }
+  long dur = jsonGetNum(body, "duration", -1);
+  if (dur >= 0) { bleDurationSec = dur > 3600 ? 3600 : dur; prefs.putLong("duration", bleDurationSec); }
+  bleMode = jsonGetBool(body, "swift", true) ? "swift" : "beacon";
+  prefs.putString("bleMode", bleMode);
+  pushEvent("Identity saved: " + bleName);
+  if (bleAdvActive) bleApplyAdv();
+}
+
+static void handleControl(const String& body) {
+  String action = jsonGetStr(body, "action");
+  action.toLowerCase();
+  if (action == "configure") {
+    dashConfigure(body);
+  } else if (action == "start") {
+    bleStartHid();
+    bleAdvActive = true;
+    bleApplyAdv();
+    pushEvent("Discovery started");
+  } else if (action == "stop") {
+    bleStopAdv();
+    pushEvent("Discovery stopped");
+  } else if (action == "abort") {
+    hidSteps.clear();
+    hidStepIdx = 0;
+    hidKeyDown = false;
+    pushEvent("Payload stopped");
+  } else if (action == "forget") {
+    bleForgetBonds();
+  } else if (action == "wifi_config") {
+    String ssid = jsonGetStr(body, "ssid");
+    String pass = jsonGetStr(body, "password");
+    ssid.trim();
+    if (ssid.length() >= 1 && ssid.length() <= 31 && pass.length() >= 8 && pass.length() <= 63) {
+      apSsid = ssid;
+      apPass = pass;
+      prefs.putString("ssid", apSsid);
+      prefs.putString("pass", apPass);
+      WiFi.softAPdisconnect(true);
+      WiFi.softAP(apSsid.c_str(), apPass.c_str());
+      pushEvent("Wi-Fi AP updated: " + apSsid);
+    }
+  } else if (action == "run") {
+    String preset = jsonGetStr(body, "preset");
+    String script = jsonGetStr(body, "script");
+    if (preset == "notepad") {
+      script = "GUI r\nDELAY 700\nSTRING notepad\nENTER\nDELAY 900\nSTRING Hello From GARUDA\nENTER";
+    }
+    if (script.length()) dashRunScript(script);
+  }
+}
+
 void setup() {
   pinMode(LED_PIN, OUTPUT);
   Serial.begin(115200);
@@ -971,7 +2069,11 @@ void setup() {
   pBLEScan->setWindow(99);
 
   server.on("/", HTTP_GET, []() { server.send_P(200, "text/html", DASHBOARD_HTML); });
-  server.on("/api/status", HTTP_GET, []() { server.send(200, "application/json", buildStatusJson()); });
+  server.on("/api/status", HTTP_GET, []() { server.send(200, "application/json", buildDashStatusJson()); });
+  server.on("/api/control", HTTP_POST, []() {
+    handleControl(server.arg("plain"));
+    server.send(200, "text/plain", "OK");
+  });
   server.on("/api/led", HTTP_GET, []() {
     if (server.hasArg("mode")) setLedMode(server.arg("mode").toInt());
     server.send(200, "application/json", buildStatusJson());

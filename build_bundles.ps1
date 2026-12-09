@@ -27,7 +27,7 @@ $envs = @(
 New-Item -ItemType Directory -Force -Path $binRoot | Out-Null
 
 if (-not $SkipCompile) {
-    $env:PLATFORMIO_CORE_DIR = 'd:\CTF\.pio'
+    # Use the default PlatformIO core (%USERPROFILE%\.platformio)
     foreach ($e in $envs) {
         Write-Host "=== Building $e ===" -ForegroundColor Cyan
         & uvx --offline --from platformio pio run -d $fwDir -e $e
