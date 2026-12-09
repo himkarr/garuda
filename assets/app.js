@@ -223,6 +223,15 @@ function readFileAsBinaryString(file) {
   });
 }
 
+
+/* common Web Serial failure: garbled stub replies at high baud rates */
+function flashErrorHint(msg) {
+  if (/Invalid head of packet|serial noise|corruption|Failed to connect|Timed out waiting/i.test(msg || '')) {
+    return 'Hint: this is usually a flaky baud rate or USB cable. Hold BOOT, tap RESET, release BOOT, then retry at 115200 baud (or 230400). A short, good-quality cable also helps.';
+  }
+  return '';
+}
+
 /* ---------------- flash flow ---------------- */
 let activePort = null;
 let transportInstance = null;
@@ -291,6 +300,8 @@ async function startFlashing() {
     showConfirmModal(pendingFlashParams);
   } catch (err) {
     flashLog('❌ ERROR: ' + err.message);
+    const hint = flashErrorHint(err.message);
+    if (hint) flashLog(hint);
     setProgress(0, 'Failed: ' + err.message);
     setConn('● Error', 'err');
     byId('flashBtn').disabled = false;
@@ -399,6 +410,8 @@ async function proceedFlashing() {
     setConn('● Flashed successfully', 'ok');
   } catch (err) {
     flashLog('❌ ERROR: ' + err.message);
+    const hint = flashErrorHint(err.message);
+    if (hint) flashLog(hint);
     setProgress(0, 'Failed: ' + err.message);
     setConn('● Error', 'err');
   } finally {
@@ -1439,6 +1452,8 @@ async function startMarauderFlash() {
     marLog('Open the Serial Console at 115200 baud and press Enter for the Marauder CLI.');
   } catch (err) {
     marLog('❌ ERROR: ' + err.message);
+    const hint = flashErrorHint(err.message);
+    if (hint) marLog(hint);
     marSetProgress(0, 'Failed: ' + err.message);
   } finally {
     byId('marFlashBtn').disabled = false;
