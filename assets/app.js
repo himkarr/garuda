@@ -47,7 +47,7 @@ function applyTheme(theme) {
   const use = byId('themeIcon');
   if (use) use.setAttribute('href', theme === 'light' ? '#i-sun' : '#i-moon');
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', theme === 'light' ? '#f4f5f7' : '#0e1116');
+  if (meta) meta.setAttribute('content', theme === 'light' ? '#f1eee6' : '#0b0b0c');
 }
 
 function toggleTheme() {
