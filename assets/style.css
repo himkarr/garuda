@@ -287,6 +287,10 @@ code {
 }
 
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.grid-live { align-items: stretch; margin-bottom: 16px; }
+.grid-live > .card { margin-bottom: 0; display: flex; flex-direction: column; }
+.grid-live > .card .mini-note { margin-top: auto; padding-top: 11px; }
+.portal-controls .term-input { flex: 1; min-width: 150px; }
 .grid-payload { display: grid; grid-template-columns: 300px 1fr; gap: 16px; }
 
 .tag {
@@ -504,10 +508,77 @@ input[type=file]::file-selector-button:hover { border-color: var(--accent); colo
 .live-stats .stat + .stat { border-left: 0; }
 
 .gpio-row {
-  display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
-  margin-top: 13px; padding-top: 13px; border-top: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 10px;
+  margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line);
 }
-.gpio-row select { width: auto; min-width: 140px; height: 28px; padding: 0 26px 0 9px; font-size: 11px; }
+.gpio-select-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.gpio-select-bar select { width: auto; min-width: 150px; height: 30px; padding: 0 26px 0 10px; font-size: 11.5px; }
+
+.card-head-tile { align-items: center; margin-bottom: 12px; padding-bottom: 11px; }
+.card-sub {
+  display: block; margin-top: 3px;
+  font-size: 10.5px; color: var(--dim);
+}
+
+.tile-section { margin-bottom: 10px; }
+.tile-section:last-child { margin-bottom: 0; }
+.tile-group-label {
+  font-family: var(--mono); font-size: 8.5px; font-weight: 500;
+  letter-spacing: .12em; text-transform: uppercase;
+  color: var(--dim); margin-bottom: 7px;
+}
+.tile-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+  gap: 8px;
+}
+.tile-grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.tile-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tile-group-inline { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+
+.tile {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 5px; height: 58px; padding: 6px 6px;
+  background: #121214; border: 1px solid #2a2a2d; border-radius: 10px;
+  color: #b8b4aa; font-family: var(--sans); font-size: 11px; font-weight: 500; line-height: 1.1;
+  white-space: nowrap; cursor: pointer; user-select: none;
+  transition: border-color .15s var(--ease), background .15s var(--ease), transform .15s var(--ease), color .15s var(--ease);
+}
+.tile-compact {
+  flex-direction: row;
+  height: 34px; min-width: 0; padding: 0 12px; gap: 7px;
+  border-radius: 9px; font-size: 11.5px;
+}
+[data-theme="light"] .tile {
+  background: var(--panel-2); border-color: var(--line); color: var(--text-2);
+}
+.tile svg {
+  width: 17px; height: 17px; flex: 0 0 17px;
+  fill: none; stroke: currentColor; stroke-width: 1.65;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.tile-compact svg { width: 15px; height: 15px; flex: 0 0 15px; }
+.tile .tile-spin { display: none; }
+.tile.busy .tile-ico { display: none; }
+.tile.busy .tile-spin { display: block; animation: tile-spin .7s linear infinite; }
+@keyframes tile-spin { to { transform: rotate(360deg); } }
+
+.tile:hover:not(:disabled) { border-color: #4a4a4f; color: #e4dfd3; }
+[data-theme="light"] .tile:hover:not(:disabled) { border-color: var(--line-2); color: var(--text); }
+.tile:active:not(:disabled) { transform: scale(.97); }
+.tile[aria-checked="true"],
+[data-theme="light"] .tile[aria-checked="true"] {
+  border-color: var(--accent);
+  background: rgba(255,90,31,.08);
+  color: var(--accent);
+}
+.tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tile:disabled { opacity: .4; cursor: not-allowed; }
+.tile.busy { pointer-events: none; opacity: .7; }
+@media (prefers-reduced-motion: reduce) {
+  .tile { transition: none; }
+  .tile.busy .tile-spin { animation: none; }
+}
 
 .pill {
   font-family: var(--mono); font-size: 10px; letter-spacing: .02em;
@@ -750,5 +821,6 @@ input[type=file]::file-selector-button:hover { border-color: var(--accent); colo
   .field-row { grid-template-columns: 1fr; }
   .btn-row .btn { flex: 1 1 auto; }
   .live-stats { grid-template-columns: 1fr 1fr; }
-  .gpio-row select { flex: 1; min-width: 0; }
+  .gpio-select-bar select { flex: 1; min-width: 0; }
+  .tile-grid-5 { grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); }
 }

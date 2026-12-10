@@ -156,6 +156,7 @@
         autoSpin: true,
         onPartSelect: syncStageUi
       });
+      hero3d.focusPart('all', true);
 
       toolChips.forEach((chip) => {
         chip.addEventListener('click', () => {
@@ -444,7 +445,7 @@
     }
   }
 
-  function renderCap(key, animate) {
+  function renderCap(key, animate, sync3d) {
     const data = CAPABILITIES[key];
     if (!data || key === activeCapKey) return;
     activeCapKey = key;
@@ -455,7 +456,7 @@
       row.setAttribute('aria-selected', String(active));
     });
 
-    if (hero3d && data.partFocus) {
+    if (sync3d && hero3d && data.partFocus) {
       hero3d.focusPart(data.partFocus, false);
     }
 
@@ -474,8 +475,103 @@
     }, 110);
   }
 
-  renderCap('hid', false);
+  renderCap('hid', false, false);
   buildRows.forEach((row) => {
-    row.addEventListener('click', () => renderCap(row.dataset.cap, true));
+    row.addEventListener('click', () => renderCap(row.dataset.cap, true, true));
   });
+
+  /* ---------------- 7. Lazy Footer Cropped Wordmark Fluid Ripple ---------------- */
+  const footerEl = byId('footer');
+  const wordmarkWrap = byId('footerWordmarkWrap');
+  const wordmarkEl = byId('footerWordmark');
+  const fluidTurb = byId('fluidTurb');
+  const fluidDisp = byId('fluidDisp');
+
+  if (footerEl && wordmarkEl && fluidTurb && fluidDisp) {
+    if (reducedMotion) {
+      footerEl.classList.add('is-wordmark-in');
+    } else {
+      const isCoarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+      let isInView = false;
+      let pointerActive = false;
+      let rafId = 0;
+      let scale = 0;
+      let targetScale = 0;
+      let lastPointerX = 0;
+      let lastPointerY = 0;
+      let moveDecay = 0;
+
+      function tickFluid(now) {
+        if (!isInView) {
+          rafId = 0;
+          return;
+        }
+        const t = now * 0.001;
+
+        if (isCoarsePointer) {
+          targetScale = 14 + 6 * Math.sin(t * 1.15);
+        } else if (pointerActive) {
+          moveDecay *= 0.94;
+          targetScale = Math.min(42, 16 + moveDecay * 26);
+        } else {
+          targetScale = 0;
+        }
+
+        scale += (targetScale - scale) * 0.1;
+
+        const bfX = (0.011 + 0.003 * Math.sin(t * 0.65)).toFixed(4);
+        const bfY = (0.022 + 0.005 * Math.cos(t * 0.52)).toFixed(4);
+        fluidTurb.setAttribute('baseFrequency', bfX + ' ' + bfY);
+        fluidDisp.setAttribute('scale', scale.toFixed(2));
+        wordmarkEl.classList.toggle('has-fluid', scale > 0.15);
+
+        rafId = requestAnimationFrame(tickFluid);
+      }
+
+      function startFluidLoop() {
+        if (!rafId && isInView) {
+          rafId = requestAnimationFrame(tickFluid);
+        }
+      }
+
+      function stopFluidLoop() {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      }
+
+      const hoverTarget = wordmarkWrap || footerEl;
+      hoverTarget.addEventListener('pointermove', (e) => {
+        if (isCoarsePointer) return;
+        const speed = Math.hypot(e.clientX - lastPointerX, e.clientY - lastPointerY);
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+        pointerActive = true;
+        moveDecay = Math.min(1, Math.max(moveDecay, speed / 28));
+        startFluidLoop();
+      });
+
+      hoverTarget.addEventListener('pointerleave', () => {
+        pointerActive = false;
+      });
+
+      if ('IntersectionObserver' in window) {
+        const footerIo = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            isInView = entry.isIntersecting;
+            if (isInView) {
+              footerEl.classList.add('is-wordmark-in');
+              startFluidLoop();
+            } else {
+              stopFluidLoop();
+            }
+          }
+        }, { threshold: 0.08 });
+        footerIo.observe(footerEl);
+      } else {
+        footerEl.classList.add('is-wordmark-in');
+      }
+    }
+  }
 })();

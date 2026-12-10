@@ -547,6 +547,7 @@ async function toggleMonitor() {
     btn.classList.add('btn-primary');
     monAppend('\n[GARUDA] Disconnected.\n');
     setDeviceBadge('● No device connected', false);
+    setLiveTilesConnected(false);
     return;
   }
 
@@ -564,6 +565,7 @@ async function toggleMonitor() {
     btn.classList.add('btn-danger');
     monAppend(`\n[GARUDA] Connected at ${baud} baud. Press Enter or type 'menu'.\n\n`);
     setDeviceBadge('● Serial connected', true);
+    setLiveTilesConnected(true);
     setConn('● Serial connected', 'ok');
 
     const decoder = new TextDecoderStream();
@@ -637,11 +639,18 @@ function liveLog(msg) {
   el.scrollTop = el.scrollHeight;
 }
 
+function setLiveTilesConnected(on) {
+  document.querySelectorAll('#view-live .tile').forEach((tile) => {
+    tile.disabled = !on;
+    if (!on) tile.classList.remove('busy');
+  });
+}
+
 function setLiveLedActive(name) {
   const map = { 0: 'off', 1: 'on', 2: 'slow', 3: 'fast', 4: 'pulse' };
   const mode = typeof name === 'number' ? map[name] : name;
   document.querySelectorAll('#liveLedBtns [data-led]').forEach((b) => {
-    b.classList.toggle('on', b.dataset.led === mode);
+    b.setAttribute('aria-checked', String(b.dataset.led === mode));
   });
 }
 
@@ -771,14 +780,46 @@ async function setLedLive(mode) {
   if (await liveSend('led ' + mode)) {
     setLiveLedActive(mode);
     setTimeout(() => { if (monitorConnected) writeLine('json status').catch(() => {}); }, 250);
+    return true;
   }
+  return false;
 }
 
 async function gpioLive(action) {
   setPill('liveGpioResult', 'Sending…');
   if (!(await liveSend(`gpio ${byId('liveGpioPin').value} ${action}`))) {
     setPill('liveGpioResult', 'Not connected');
+    return false;
   }
+  return true;
+}
+
+function initLiveTiles() {
+  document.querySelectorAll('#view-live .tile-group').forEach((group) => {
+    const single = group.dataset.mode === 'single';
+    group.addEventListener('click', async (e) => {
+      const tile = e.target.closest('.tile');
+      if (!tile || tile.disabled || tile.classList.contains('busy')) return;
+      if (single) {
+        group.querySelectorAll('.tile').forEach((t) => t.setAttribute('aria-checked', 'false'));
+        tile.setAttribute('aria-checked', 'true');
+      }
+      tile.classList.add('busy');
+      const spinMin = sleep(200);
+      try {
+        const action = tile.dataset.action;
+        if (action === 'led') await setLedLive(tile.dataset.led);
+        else if (action === 'gpio') await gpioLive(tile.dataset.gpio);
+        else if (action === 'wifi-scan') await scanWifiLive();
+        else if (action === 'ble-scan') await scanBleLive();
+        else if (tile.dataset.cmd) await liveSend(tile.dataset.cmd);
+        await spinMin;
+      } finally {
+        tile.classList.remove('busy');
+      }
+    });
+  });
+  setLiveTilesConnected(monitorConnected);
 }
 
 async function portalSetSsid() {
@@ -1323,6 +1364,8 @@ window.addEventListener('DOMContentLoaded', () => {
     byId('marUnsupportedWarning').style.display = 'block';
     byId('marFlashBtn').disabled = true;
   }
+
+  initLiveTiles();
 });
 
 /* ============================================================

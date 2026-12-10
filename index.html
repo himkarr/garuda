@@ -4,11 +4,46 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
-  <title>GARUDA LAB · Flash the ESP32 From Your Browser</title>
-  <meta name="description" content="Garuda Lab: Silicon to Signal. Interactive 3D ESP32-WROOM-32 hardware studio, readable pinout, Web Serial firmware flashing, BLE HID payloads, and live telemetry.">
+  <title>GARUDA LAB · ESP32-WROOM-32 Hardware Studio &amp; Web Serial Flasher</title>
+  <meta name="description" content="Garuda Lab by Himkar — Interactive 3D ESP32-WROOM-32 hardware studio, readable 38-pin GPIO pinout, Web Serial firmware flasher, BLE HID payloads, and live 2.4 GHz telemetry.">
+  <meta name="keywords" content="Garuda Lab, Garuda, Himkar, ESP32-WROOM-32, ESP32 Web Serial Flasher, esptool-js, ESP32 Pinout, CP210x, BLE HID, ESP32 Marauder">
+  <meta name="author" content="Himkar">
+  <meta name="creator" content="Himkar">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://garudalab.cv/">
+  <meta property="og:title" content="GARUDA LAB · Flash the ESP32 From Your Browser">
+  <meta property="og:description" content="Silicon to Signal by Himkar. Interactive 3D ESP32-WROOM-32 hardware studio, readable pinout, Web Serial firmware flashing, BLE HID payloads, and live telemetry.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://garudalab.cv/">
+  <meta property="og:site_name" content="Garuda Lab">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://garudalab.cv/assets/logo.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="GARUDA LAB · Flash the ESP32 From Your Browser">
+  <meta name="twitter:description" content="Interactive 3D ESP32-WROOM-32 hardware studio, readable pinout, and browser Web Serial flasher by Himkar.">
   <meta name="theme-color" content="#0b0b0d">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/lab.css">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Garuda Lab",
+      "alternateName": "Garuda ESP32 Control Center",
+      "url": "https://garudalab.cv/",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Web Browser (Chrome, Edge, Brave via Web Serial)",
+      "description": "Interactive 3D ESP32-WROOM-32 hardware studio, readable pinout, browser Web Serial firmware flasher, BLE HID payload studio, and live Wi-Fi/BLE telemetry.",
+      "author": {
+        "@type": "Person",
+        "name": "Himkar"
+      },
+      "creator": {
+        "@type": "Person",
+        "name": "Himkar"
+      }
+    }
+  </script>
 </head>
 <body>
 
@@ -126,6 +161,8 @@
         <span class="bg-mark bg-mono bg-m10">2.4G_RF</span>
         <svg class="bg-mark bg-m11" width="16" height="40" viewBox="0 0 16 40"><path d="M0 4h8M0 10h4M0 16h10M0 22h4M0 28h7M0 34h4" stroke="currentColor" stroke-width="1"/></svg>
         <span class="bg-mark bg-sq bg-m12"></span>
+        <span class="bg-mark bg-kanji bg-k1">迦楼羅</span>
+        <span class="bg-mark bg-kanji bg-kanji-v bg-k2">迦楼羅</span>
       </div>
 
       <div class="container hero-inner">
@@ -197,6 +234,13 @@
 
     <!-- ================= 02 · BOARD ANATOMY & READABLE PINOUT (ONLY TAN SECTION) ================= -->
     <section class="section-tan hardware-section" id="hardware">
+      <div class="hero-bg-elements section-bg-light" aria-hidden="true">
+        <span class="bg-mark bg-kanji bg-kanji-v bg-s1">迦楼羅</span>
+        <svg class="bg-mark bg-s2" width="24" height="24" viewBox="0 0 24 24"><path d="M12 0v24M0 12h24" stroke="currentColor" stroke-width="1"/></svg>
+        <span class="bg-mark bg-mono bg-s3">GPIO_38 // IO</span>
+        <svg class="bg-mark bg-s4" width="26" height="26" viewBox="0 0 26 26"><path d="M1 10V1h9" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="15" cy="15" r="2.2" fill="#e8501a"/></svg>
+        <svg class="bg-mark bg-s5" width="16" height="36" viewBox="0 0 16 36"><path d="M0 4h8M0 10h4M0 16h11M0 22h5M0 28h8" stroke="currentColor" stroke-width="1"/></svg>
+      </div>
       <div class="container">
         <div class="tan-header-grid reveal-up">
           <div>
@@ -383,6 +427,13 @@
 
     <!-- ================= 03 · WHAT YOU CAN BUILD (MASTER-DETAIL) ================= -->
     <section class="section-dark build-section" id="capabilities">
+      <div class="hero-bg-elements" aria-hidden="true">
+        <span class="bg-mark bg-kanji bg-b1">迦楼羅</span>
+        <svg class="bg-mark bg-b2" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="0.9" stroke-dasharray="3 3"/><circle cx="16" cy="16" r="2" fill="currentColor"/></svg>
+        <span class="bg-mark bg-mono bg-b3">SPI // I2C</span>
+        <svg class="bg-mark bg-b4" width="44" height="16" viewBox="0 0 44 16"><path d="M2 14V6M8 14V2M14 14V8M20 14V4M26 14V10M32 14V3M38 14V7" stroke="currentColor" stroke-width="1.2"/></svg>
+        <span class="bg-mark bg-sq bg-b5"></span>
+      </div>
       <div class="container">
         <div class="build-head-row reveal-up">
           <div>
@@ -494,6 +545,12 @@
 
     <!-- ================= 04 · HOW IT FLASHES (TAN BACKGROUND) ================= -->
     <section class="section-tan flashing-section" id="flashing">
+      <div class="hero-bg-elements section-bg-light" aria-hidden="true">
+        <span class="bg-mark bg-kanji bg-kanji-v bg-f1">迦楼羅</span>
+        <span class="bg-mark bg-mono bg-f2">0x10000 // APP</span>
+        <svg class="bg-mark bg-f3" width="20" height="20" viewBox="0 0 20 20"><path d="M10 3v14M3 10h14" stroke="#e8501a" stroke-width="1.1"/><path d="M19 10v9h-9" fill="none" stroke="currentColor" stroke-width="1"/></svg>
+        <svg class="bg-mark bg-f4" width="22" height="22" viewBox="0 0 22 22"><path d="M11 0v22M0 11h22" stroke="currentColor" stroke-width="1"/></svg>
+      </div>
       <div class="container">
         <div class="tan-header-grid reveal-up">
           <div>
@@ -532,6 +589,12 @@
 
     <!-- ================= 05 · FRAMED BROWSER FLASHER PREVIEW (BONE #F1EEE6) ================= -->
     <section class="section-bone preview-section" id="preview">
+      <div class="hero-bg-elements section-bg-light" aria-hidden="true">
+        <span class="bg-mark bg-kanji bg-p1">迦楼羅</span>
+        <svg class="bg-mark bg-p2" width="38" height="24" viewBox="0 0 38 24"><circle cx="5" cy="5" r="1.4" fill="currentColor"/><circle cx="15" cy="5" r="1.4" fill="currentColor"/><circle cx="25" cy="5" r="1.4" fill="currentColor"/><circle cx="5" cy="14" r="1.4" fill="currentColor"/><circle cx="15" cy="14" r="1.4" fill="currentColor"/><circle cx="25" cy="14" r="1.4" fill="currentColor"/></svg>
+        <span class="bg-mark bg-mono bg-p3">WEB_SERIAL</span>
+        <svg class="bg-mark bg-p4" width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="10" fill="none" stroke="currentColor" stroke-width="0.9" stroke-dasharray="3 3"/><circle cx="14" cy="14" r="2" fill="#e8501a"/></svg>
+      </div>
       <div class="container">
         <div class="section-head-split reveal-up">
           <div>
@@ -609,52 +672,40 @@
 
     <!-- ================= 06 · MATTE BLACK FOOTER ================= -->
     <footer class="lab-footer" id="footer">
-      <div class="container">
+      <svg width="0" height="0" class="sr-sprite" aria-hidden="true">
+        <defs>
+          <filter id="garudaFluidFilter" x="-8%" y="-24%" width="116%" height="148%">
+            <feTurbulence id="fluidTurb" type="fractalNoise" baseFrequency="0.012 0.024" numOctaves="2" seed="3" result="noise"/>
+            <feDisplacementMap id="fluidDisp" in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G"/>
+          </filter>
+        </defs>
+      </svg>
+
+      <div class="footer-container">
         <div class="footer-top">
-          <div>
-            <span class="footer-kicker">READY TO FLASH?</span>
-            <h2 class="footer-title">PLUG IN YOUR ESP32-WROOM-32 AND LAUNCH THE <span class="text-orange">FLASHER.</span></h2>
-          </div>
-          <a href="studio.html" class="btn-solid">
+          <h2 class="footer-title">Plug in your ESP32-WROOM-32<br class="desktop-br"> and launch the <span class="text-orange">flasher.</span></h2>
+          <a href="studio.html" class="btn-solid footer-cta-btn">
             <span>Launch Flasher</span>
             <svg class="ico" aria-hidden="true"><use href="#i-arrow-tr"/></svg>
           </a>
         </div>
 
-        <div class="footer-cols">
-          <div class="footer-col">
-            <h4>GARUDA LAB</h4>
-            <a href="#overview">Overview</a>
-            <a href="#hardware">Board Anatomy &amp; Pinout</a>
-            <a href="#capabilities">What You Can Build</a>
-            <a href="#flashing">How It Flashes</a>
-          </div>
-          <div class="footer-col">
-            <h4>CONTROL CENTER</h4>
-            <a href="studio.html">Web Serial Flasher</a>
-            <a href="studio.html">Serial Console</a>
-            <a href="studio.html">Live Telemetry</a>
-            <a href="studio.html">Marauder Updater</a>
-          </div>
-          <div class="footer-col">
-            <h4>COMPATIBLE CHIPS</h4>
-            <span>ESP32-WROOM-32 / 32U (Primary)</span>
-            <span>ESP32-S3 (UART / USB)</span>
-            <span>ESP32-C5 (UART / USB)</span>
-            <span>Custom ESP-IDF .bin</span>
-          </div>
-          <div class="footer-col">
-            <h4>REQUIREMENTS</h4>
-            <span>Chrome, Edge, or Brave</span>
-            <span>CP210x USB-UART (0x10C4)</span>
-            <span>Data USB Cable</span>
-            <span>Authorized Testing Only</span>
-          </div>
-        </div>
+        <nav class="footer-nav-vertical" aria-label="Footer navigation">
+          <a href="#overview">Overview</a>
+          <a href="#hardware">Anatomy</a>
+          <a href="#capabilities">Build</a>
+          <a href="#flashing">Flashing</a>
+          <a href="studio.html">Control Center</a>
+        </nav>
 
         <div class="footer-bottom">
-          <span>GARUDA LAB · ESP32-WROOM-32 HARDWARE &amp; WEB SERIAL PLATFORM</span>
-          <span>EDUCATIONAL &amp; AUTHORIZED TESTING ONLY</span>
+          <span>&copy; 2026 Garuda Lab</span>
+        </div>
+      </div>
+
+      <div class="footer-wordmark-wrap" id="footerWordmarkWrap" aria-hidden="true">
+        <div class="footer-wordmark" id="footerWordmark">
+          <span class="wordmark-char" data-char-i="0">G</span><span class="wordmark-char" data-char-i="1">A</span><span class="wordmark-char" data-char-i="2">R</span><span class="wordmark-char" data-char-i="3">U</span><span class="wordmark-char" data-char-i="4">D</span><span class="wordmark-char" data-char-i="5">A</span>
         </div>
       </div>
     </footer>
