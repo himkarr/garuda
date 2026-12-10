@@ -382,132 +382,112 @@
       </div>
     </section>
 
-    <!-- ================= 03 · WHAT YOU CAN BUILD (MERGED SECTION) ================= -->
+    <!-- ================= 03 · WHAT YOU CAN BUILD (MASTER-DETAIL) ================= -->
     <section class="section-dark build-section" id="capabilities">
       <div class="container">
-        <div class="section-head-split reveal-up">
+        <div class="build-head-row reveal-up">
           <div>
             <div class="section-index">02 · WHAT YOU CAN BUILD</div>
-            <h2 class="display-xl">BUILT ON <span class="text-orange">ONE CHIP.</span></h2>
+            <h2 class="display-xl build-headline">One chip. <span class="text-orange">Six builds.</span></h2>
           </div>
-          <p class="section-lead">
-            One firmware runs on the ESP32 at a time — swap roles in seconds over Web Serial. Click any build card below to inspect its serial commands and pin setup.
+          <p class="build-intro">
+            Swap firmware over Web Serial — one image runs on the ESP32 at a time.
           </p>
         </div>
 
-        <!-- MERGED 6 INTERACTIVE BUILD CARDS -->
-        <div class="build-grid reveal-up" role="tablist" aria-label="ESP32 build recipes">
-          <button type="button" class="build-card is-active" role="tab" aria-selected="true" data-cap="hid">
-            <div class="build-card-top">
-              <span class="build-ico"><svg class="ico" aria-hidden="true"><use href="#i-bt"/></svg></span>
-              <span class="mono-meta">GARUDA BUILD · 0 PARTS</span>
-            </div>
-            <h3>BLE HID Keystroke Rig</h3>
-            <p>Pairs as a Bluetooth keyboard (0x03C1) and types Payload Studio DuckyScript sequences with no cable.</p>
-            <div class="build-pins">Pins: USB 5V · Shared BLE Radio</div>
-          </button>
+        <div class="build-master-detail">
+          <!-- LEFT: VERTICAL LIST OF 6 BUILDS -->
+          <div class="build-list" role="tablist" aria-label="ESP32 firmware builds">
+            <button type="button" class="build-row is-active reveal-up" data-delay="0" role="tab" aria-selected="true" data-cap="hid">
+              <span class="build-row-num">01</span>
+              <div class="build-row-copy">
+                <strong>BLE HID Keystroke Engine</strong>
+                <span>Pairs as a Bluetooth keyboard and types DuckyScript payloads wirelessly.</span>
+              </div>
+            </button>
 
-          <button type="button" class="build-card" role="tab" aria-selected="false" data-cap="suite">
-            <div class="build-card-top">
-              <span class="build-ico"><svg class="ico" aria-hidden="true"><use href="#i-layers"/></svg></span>
-              <span class="mono-meta">GARUDA SUITE · LIVE</span>
-            </div>
-            <h3>Live Telemetry &amp; GPIO Lab</h3>
-            <p>Streams JSON_STATUS, JSON_WIFI, and JSON_BLE over serial while driving GPIO2 LED and safe GPIOs.</p>
-            <div class="build-pins">Pins: GPIO2 LED · Safe GPIO16–27</div>
-          </button>
+            <button type="button" class="build-row reveal-up" data-delay="45" role="tab" aria-selected="false" data-cap="suite">
+              <span class="build-row-num">02</span>
+              <div class="build-row-copy">
+                <strong>Garuda Suite &amp; Live Control</strong>
+                <span>Streams live Wi-Fi/BLE JSON telemetry and toggles GPIO2 LED and safe pins.</span>
+              </div>
+            </button>
 
-          <button type="button" class="build-card" role="tab" aria-selected="false" data-cap="wifi">
-            <div class="build-card-top">
-              <span class="build-ico"><svg class="ico" aria-hidden="true"><use href="#i-wifi"/></svg></span>
-              <span class="mono-meta">ANALYZER · 2.4 GHZ</span>
-            </div>
-            <h3>2.4 GHz Channel Radar</h3>
-            <p>Passive 2.4 GHz Wi-Fi spectrum scanner with channel bars and onboard web dashboard at 192.168.4.1.</p>
-            <div class="build-pins">Pins: U.FL Antenna · CP210x UART</div>
-          </button>
+            <button type="button" class="build-row reveal-up" data-delay="90" role="tab" aria-selected="false" data-cap="wifi">
+              <span class="build-row-num">03</span>
+              <div class="build-row-copy">
+                <strong>2.4 GHz Wi-Fi Analyzer</strong>
+                <span>Scans channel congestion and RSSI with an onboard dashboard at 192.168.4.1.</span>
+              </div>
+            </button>
 
-          <button type="button" class="build-card" role="tab" aria-selected="false" data-cap="identity">
-            <div class="build-card-top">
-              <span class="build-ico"><svg class="ico" aria-hidden="true"><use href="#i-chip"/></svg></span>
-              <span class="mono-meta">BLE PROFILES · ADV</span>
-            </div>
-            <h3>BLE Identity &amp; Beacons</h3>
-            <p>Switch between HID, Microsoft Swift Pair (0x0006), and MAC-derived iBeacon broadcast modes.</p>
-            <div class="build-pins">Pins: Shared BLE · Custom Appearance</div>
-          </button>
+            <button type="button" class="build-row reveal-up" data-delay="135" role="tab" aria-selected="false" data-cap="identity">
+              <span class="build-row-num">04</span>
+              <div class="build-row-copy">
+                <strong>BLE Identity &amp; Beacons</strong>
+                <span>Switches between HID, Microsoft Swift Pair, and MAC-derived iBeacon frames.</span>
+              </div>
+            </button>
 
-          <button type="button" class="build-card" role="tab" aria-selected="false" data-cap="portal">
-            <div class="build-card-top">
-              <span class="build-ico"><svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg></span>
-              <span class="mono-meta">OPEN-WIFI DEMO · RAM</span>
-            </div>
-            <h3>Captive Portal Sandbox</h3>
-            <p>Open SoftAP (Free-WiFi-Setup) with a 16-entry RAM-only guestbook pushing JSON_ENTRIES to serial.</p>
-            <div class="build-pins">Dashboard: http://192.168.4.1/dash</div>
-          </button>
+            <button type="button" class="build-row reveal-up" data-delay="180" role="tab" aria-selected="false" data-cap="portal">
+              <span class="build-row-num">05</span>
+              <div class="build-row-copy">
+                <strong>Open-Wi-Fi Guestbook Portal</strong>
+                <span>Hosts a local SoftAP guestbook stored strictly in a 16-entry RAM ring.</span>
+              </div>
+            </button>
 
-          <button type="button" class="build-card" role="tab" aria-selected="false" data-cap="marauder">
-            <div class="build-card-top">
-              <span class="build-ico"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg></span>
-              <span class="mono-meta">MARAUDER v1.21.1 · MIT</span>
-            </div>
-            <h3>Marauder &amp; Custom .bin</h3>
-            <p>Flash OG ESP32 Marauder (no SD features) or any custom ESP-IDF / OLED / MQTT .bin via Custom flash.</p>
-            <div class="build-pins">I2C OLED: GPIO21/22 · 4-Part Flash</div>
-          </button>
-        </div>
-
-        <!-- LIVE COMMAND & PIN PREVIEW BAR -->
-        <div class="cap-preview-bar reveal-up" id="capDetailCard">
-          <div class="cap-preview-info">
-            <span class="cap-badge" id="capBadge">PROFILE // GARUDA BUILD (BLE + HID)</span>
-            <h3 id="capTitle">Wireless DuckyScript Execution Over Bluetooth LE</h3>
-            <p id="capBody">
-              Pair the board as a Bluetooth keyboard first; Payload Studio compiles STRING, DELAY, GUI, and ENTER into a runtime step queue cleared on disconnect.
-            </p>
-            <div class="cap-actions">
-              <a href="index.html" class="btn-solid">
-                <span>Flash This Build</span>
-                <svg class="ico" aria-hidden="true"><use href="#i-arrow-r"/></svg>
-              </a>
-              <span class="cap-hardware-req" id="capHwReq">Requires: ESP32-WROOM-32 + Data USB Cable (CP210x)</span>
-            </div>
+            <button type="button" class="build-row reveal-up" data-delay="225" role="tab" aria-selected="false" data-cap="marauder">
+              <span class="build-row-num">06</span>
+              <div class="build-row-copy">
+                <strong>ESP32 Marauder &amp; Custom .bin</strong>
+                <span>Flashes Marauder v1.21.1 or custom ESP-IDF, I2C OLED, and MQTT builds.</span>
+              </div>
+            </button>
           </div>
 
-          <div class="cap-terminal">
-            <div class="cap-term-bar">
-              <span>SERIAL / PAYLOAD PREVIEW</span>
-              <span id="capProtocol">UART 115200</span>
+          <!-- RIGHT: STICKY DETAIL PANEL -->
+          <div class="build-detail-sticky reveal-up" data-delay="100">
+            <div class="build-detail-body" id="capDetailBody">
+              <div class="cap-tags-row" id="capTagsRow">
+                <span class="cap-tag">BLE</span>
+                <span class="cap-tag">UART</span>
+              </div>
+
+              <h3 class="cap-detail-title" id="capTitle">BLE HID Keystroke Engine</h3>
+              <p class="cap-detail-desc" id="capBody">
+                Pair the board as a Bluetooth keyboard first; Payload Studio compiles STRING, DELAY, GUI, and ENTER into a runtime step queue cleared on disconnect.
+              </p>
+
+              <div class="cap-req-row" id="capReqChips"></div>
+
+              <div class="cap-terminal">
+                <div class="cap-term-bar">
+                  <span>SERIAL / PAYLOAD PREVIEW</span>
+                  <span id="capProtocol">UART 115200</span>
+                </div>
+                <div class="cap-code-lines" id="capCodeLines" role="region" aria-label="Firmware command preview"></div>
+              </div>
+
+              <div class="cap-actions">
+                <a href="index.html" class="btn-solid">
+                  <span>Flash this build</span>
+                  <svg class="ico" aria-hidden="true"><use href="#i-arrow-r"/></svg>
+                </a>
+              </div>
             </div>
-            <pre id="capCode">name Garuda
-appearance 0x03C1
-mode hid
-payload begin
-STRING Hello from Garuda Lab
-DELAY 400
-ENTER
-payload run</pre>
           </div>
         </div>
 
-        <!-- COMPACT HARDWARE ESSENTIALS STRIP -->
-        <div class="checklist-strip reveal-up">
-          <div class="check-item">
-            <span>01 · ANTENNA VARIANT</span>
-            <p>ESP32-WROOM-32 has a PCB antenna; WROOM-32U has no PCB antenna and requires a U.FL antenna.</p>
-          </div>
-          <div class="check-item">
-            <span>02 · DATA USB CABLE</span>
-            <p>Charge-only cables carry power only. Use a data cable so the Silicon Labs CP210x (0x10C4) enumerates.</p>
-          </div>
-          <div class="check-item">
-            <span>03 · DOWNLOAD MODE</span>
-            <p>If flashing stalls, hold <b>BOOT (IO0)</b>, tap <b>RESET (EN)</b>, release BOOT, and flash at 115200 baud.</p>
-          </div>
-          <div class="check-item">
-            <span>04 · ONE IMAGE AT A TIME</span>
-            <p>Each flash replaces the active firmware; switch freely between Garuda, Suite, Marauder, or custom .bin.</p>
+        <!-- SLIM PLAIN-TEXT "BEFORE YOU FLASH" STRIP -->
+        <div class="before-flash-strip reveal-up">
+          <span class="before-flash-label">BEFORE YOU FLASH</span>
+          <div class="before-flash-items">
+            <span><b>Antenna:</b> WROOM-32U requires an external U.FL antenna.</span>
+            <span><b>Data cable:</b> Use a data USB cable so CP210x enumerates.</span>
+            <span><b>Boot mode:</b> Hold BOOT, tap RESET, release BOOT if stalled.</span>
+            <span><b>Single image:</b> Each flash replaces the active firmware.</span>
           </div>
         </div>
       </div>

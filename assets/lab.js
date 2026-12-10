@@ -281,96 +281,201 @@
     chip.addEventListener('click', select);
   });
 
-  /* ---------------- 6. Merged "What You Can Build" Selector ---------------- */
+  /* ---------------- 6. Master-Detail "What You Can Build" Selector ---------------- */
   const CAPABILITIES = {
     hid: {
-      badge: 'PROFILE // GARUDA BUILD (BLE + HID)',
-      title: 'Wireless DuckyScript Execution Over Bluetooth LE',
-      body: 'Pair the board as a Bluetooth keyboard first; Payload Studio compiles STRING, DELAY, GUI, and ENTER into a runtime step queue cleared on disconnect.',
+      tags: ['BLE', 'HID', 'UART'],
+      title: 'BLE HID Keystroke Engine',
+      body: 'Pair the board as a Bluetooth keyboard first (default appearance 0x03C1); Payload Studio compiles STRING, DELAY, GUI, and ENTER into a runtime step queue cleared on disconnect.',
+      reqs: ['Shared BLE Radio', 'USB 5V / CP210x', '115200 baud', 'No host driver'],
       protocol: 'UART 115200 · GATT 0x1812',
-      hw: 'Requires: ESP32-WROOM-32 + Data USB Cable (CP210x)',
-      code: 'name Garuda\nappearance 0x03C1\nmode hid\npayload begin\nSTRING Hello from Garuda Lab\nDELAY 400\nENTER\npayload run',
+      lines: [
+        ['name', ' Garuda'],
+        ['appearance', ' 0x03C1'],
+        ['mode', ' hid'],
+        ['payload', ' begin'],
+        ['STRING', ' Hello from Garuda Lab'],
+        ['DELAY', ' 400'],
+        ['ENTER', ''],
+        ['payload', ' run']
+      ],
       partFocus: 'antenna'
     },
     suite: {
-      badge: 'PROFILE // GARUDA SUITE · LIVE TELEMETRY',
-      title: 'Live Serial Telemetry, LED Modes & Safe GPIO Control',
-      body: 'Streams JSON_STATUS, JSON_WIFI, and JSON_BLE packets over the same USB serial port to drive the Control Center Live tab, GPIO pins, and 192.168.4.1 dashboard.',
+      tags: ['UART', 'GPIO', 'Wi-Fi', 'BLE'],
+      title: 'Garuda Suite & Live Control',
+      body: 'Streams JSON_STATUS, JSON_WIFI, and JSON_BLE packets over USB serial to drive the Live telemetry tab, control the onboard GPIO2 LED, and toggle safe GPIOs.',
+      reqs: ['GPIO2 LED', 'Safe GPIO16–27', '192.168.4.1 AP', 'JSON serial'],
       protocol: 'JSON_STATUS / JSON_WIFI / JSON_BLE',
-      hw: 'Requires: ESP32-WROOM-32 + Garuda Suite build',
-      code: 'json status\njson wifi\njson ble\nled pulse\ngpio 2 high',
+      lines: [
+        ['json', ' status'],
+        ['json', ' wifi'],
+        ['json', ' ble'],
+        ['led', ' pulse'],
+        ['gpio', ' 2 high']
+      ],
       partFocus: 'pins'
     },
     wifi: {
-      badge: 'PROFILE // GARUDA WI-FI ANALYZER',
-      title: '2.4 GHz Passive Spectrum Scan & SoftAP Dashboard',
-      body: 'Measures 2.4 GHz AP channel overlap and RSSI with its own dashboard at http://192.168.4.1. Remember to attach a U.FL antenna on WROOM-32U boards.',
+      tags: ['Wi-Fi', 'UART'],
+      title: '2.4 GHz Wi-Fi Analyzer',
+      body: 'Runs passive 2.4 GHz AP scans measuring RSSI and channel congestion across channels 1–13, paired with an onboard SoftAP web dashboard at http://192.168.4.1.',
+      reqs: ['U.FL Antenna (32U)', '2.4 GHz 802.11', 'CP210x UART', 'SoftAP 192.168.4.1'],
       protocol: '2.4 GHz 802.11 · 192.168.4.1',
-      hw: 'Requires: WROOM-32U + 2.4 GHz U.FL Antenna',
-      code: 'wifi set Garuda-Lab 12345678\njson wifi\nstatus',
+      lines: [
+        ['wifi', ' set Garuda-Lab 12345678'],
+        ['json', ' wifi'],
+        ['status', '']
+      ],
       partFocus: 'antenna'
     },
     identity: {
-      badge: 'PROFILE // BLE IDENTITY & BEACONS',
-      title: 'Switchable BLE Identity, Swift Pair & iBeacon Frames',
-      body: 'Switch dynamically between HID keyboard advertising, Microsoft Swift Pair frames (company 0x0006), and MAC-derived iBeacon frames with custom discovery windows.',
+      tags: ['BLE', 'UART'],
+      title: 'BLE Identity & Beacons',
+      body: 'Switch dynamically between HID keyboard advertising, Microsoft Swift Pair (company 0x0006, type 0x03), and MAC-derived iBeacon frames with configurable discovery windows.',
+      reqs: ['Shared BLE Radio', 'Custom Name 1–24ch', 'Appearance Hex', 'Bond Reset'],
       protocol: 'BLE 4.2 Advertising',
-      hw: 'Requires: ESP32-WROOM-32 + Serial Console',
-      code: 'name Lab-Beacon\nappearance 0x0540\nmode swift\nduration 30\nstart',
+      lines: [
+        ['name', ' Lab-Beacon'],
+        ['appearance', ' 0x0540'],
+        ['mode', ' swift'],
+        ['duration', ' 30'],
+        ['start', '']
+      ],
       partFocus: 'shield'
     },
     portal: {
-      badge: 'PROFILE // OPEN-WI-FI DEMO (SAFE)',
-      title: 'Honest Open-Wi-Fi Guestbook & Local Dashboard',
-      body: 'Creates an open SoftAP (default Free-WiFi-Setup) with one demo-message field stored in a 16-entry RAM-only ring buffer, pushing JSON_ENTRIES over serial.',
-      protocol: 'HTTP 192.168.4.1/dash · JSON_ENTRIES',
-      hw: 'Requires: ESP32-WROOM-32 · RAM-only storage',
-      code: 'portal ssid Free-WiFi-Setup\nportal status\nentries\njson entries\nportal clear',
+      tags: ['Wi-Fi', 'SoftAP', 'UART'],
+      title: 'Open-Wi-Fi Guestbook Portal',
+      body: 'Creates an open SoftAP (default Free-WiFi-Setup) serving a transparent guestbook with a 16-entry RAM-only ring buffer and live JSON_ENTRIES serial push.',
+      reqs: ['RAM-only 16 entries', '192.168.4.1/dash', 'Open SoftAP', 'Serial JSON push'],
+      protocol: 'HTTP 192.168.4.1/dash',
+      lines: [
+        ['portal', ' ssid Free-WiFi-Setup'],
+        ['portal', ' status'],
+        ['entries', ''],
+        ['json', ' entries'],
+        ['portal', ' clear']
+      ],
       partFocus: 'shield'
     },
     marauder: {
-      badge: 'PROFILE // ESP32 MARAUDER v1.21.1 & CUSTOM .BIN',
-      title: 'Bundled Marauder Updater & Custom ESP-IDF Builds',
-      body: 'Flashes OG ESP32 Marauder (bootloader/partition/boot_app0/app; SD features omitted without SD hardware) or any custom ESP-IDF, OLED, or MQTT .bin build.',
-      protocol: '0x1000 · 0x8000 · 0xE000 · 0x10000',
-      hw: 'Authorized testing only · Classic ESP32 UART',
-      code: 'scanap\nlist -a\nsniffbeacon\nstopscan',
+      tags: ['Wi-Fi', 'BLE', 'I2C', 'UART'],
+      title: 'ESP32 Marauder & Custom .bin',
+      body: 'Flashes OG ESP32 Marauder v1.21.1 across four offsets (SD-dependent features omitted without SD hardware) or any custom ESP-IDF, I2C OLED (GPIO21/22), or MQTT .bin image.',
+      reqs: ['0x1000 / 0xE000 / 0x10000', 'GPIO21 SDA / GPIO22 SCL', 'Classic ESP32 UART', 'Authorized testing'],
+      protocol: 'esptool-js · 4-Part Flash',
+      lines: [
+        ['scanap', ''],
+        ['list', ' -a'],
+        ['sniffbeacon', ''],
+        ['stopscan', '']
+      ],
       partFocus: 'cp2102'
     }
   };
 
-  const buildCards = document.querySelectorAll('.build-card[data-cap]');
-  const capBadge = byId('capBadge');
+  const buildRows = document.querySelectorAll('.build-row[data-cap]');
+  const capDetailBody = byId('capDetailBody');
+  const capTagsRow = byId('capTagsRow');
   const capTitle = byId('capTitle');
   const capBody = byId('capBody');
-  const capCode = byId('capCode');
+  const capReqChips = byId('capReqChips');
+  const capCodeLines = byId('capCodeLines');
   const capProtocol = byId('capProtocol');
-  const capHwReq = byId('capHwReq');
+  let activeCapKey = null;
+  let switchTimer = null;
 
-  function renderCap(key) {
-    const data = CAPABILITIES[key];
-    if (!data) return;
+  function applyCapContent(data) {
+    if (capTagsRow) {
+      const frag = document.createDocumentFragment();
+      for (const tag of data.tags) {
+        const span = document.createElement('span');
+        span.className = 'cap-tag';
+        span.textContent = tag;
+        frag.appendChild(span);
+      }
+      capTagsRow.replaceChildren(frag);
+    }
 
-    buildCards.forEach((card) => {
-      const active = card.dataset.cap === key;
-      card.classList.toggle('is-active', active);
-      card.setAttribute('aria-selected', String(active));
-    });
-
-    if (capBadge) capBadge.textContent = data.badge;
     if (capTitle) capTitle.textContent = data.title;
     if (capBody) capBody.textContent = data.body;
     if (capProtocol) capProtocol.textContent = data.protocol;
-    if (capHwReq) capHwReq.textContent = data.hw;
-    if (capCode) capCode.textContent = data.code;
+
+    if (capReqChips) {
+      const frag = document.createDocumentFragment();
+      for (const req of data.reqs) {
+        const span = document.createElement('span');
+        span.className = 'req-chip';
+        span.textContent = req;
+        frag.appendChild(span);
+      }
+      capReqChips.replaceChildren(frag);
+    }
+
+    if (capCodeLines) {
+      const frag = document.createDocumentFragment();
+      data.lines.forEach(([kw, arg], idx) => {
+        const row = document.createElement('div');
+        row.className = 'code-line';
+
+        const ln = document.createElement('span');
+        ln.className = 'code-ln';
+        ln.textContent = String(idx + 1).padStart(2, '0');
+
+        const code = document.createElement('span');
+        const kwSpan = document.createElement('span');
+        kwSpan.className = 'code-kw';
+        kwSpan.textContent = kw;
+        code.appendChild(kwSpan);
+
+        if (arg) {
+          const argSpan = document.createElement('span');
+          argSpan.className = 'code-arg';
+          argSpan.textContent = arg;
+          code.appendChild(argSpan);
+        }
+
+        row.appendChild(ln);
+        row.appendChild(code);
+        frag.appendChild(row);
+      });
+      capCodeLines.replaceChildren(frag);
+    }
+  }
+
+  function renderCap(key, animate) {
+    const data = CAPABILITIES[key];
+    if (!data || key === activeCapKey) return;
+    activeCapKey = key;
+
+    buildRows.forEach((row) => {
+      const active = row.dataset.cap === key;
+      row.classList.toggle('is-active', active);
+      row.setAttribute('aria-selected', String(active));
+    });
 
     if (hero3d && data.partFocus) {
       hero3d.focusPart(data.partFocus, false);
     }
+
+    if (!animate || reducedMotion || !capDetailBody) {
+      applyCapContent(data);
+      return;
+    }
+
+    clearTimeout(switchTimer);
+    capDetailBody.classList.add('is-switching');
+    switchTimer = setTimeout(() => {
+      applyCapContent(data);
+      requestAnimationFrame(() => {
+        capDetailBody.classList.remove('is-switching');
+      });
+    }, 110);
   }
 
-  renderCap('hid');
-  buildCards.forEach((card) => {
-    card.addEventListener('click', () => renderCap(card.dataset.cap));
+  renderCap('hid', false);
+  buildRows.forEach((row) => {
+    row.addEventListener('click', () => renderCap(row.dataset.cap, true));
   });
 })();
