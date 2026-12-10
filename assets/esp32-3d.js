@@ -532,8 +532,8 @@
   /* ---------------- Board Assembly (No Bottom Plate) ---------------- */
   function buildEsp32Nodes(textures) {
     const nodes = [];
-    const add = (partId, geomType, pos, size, mat) => {
-      nodes.push({ partId, geomType, pos, size, mat });
+    const add = (partId, geomType, pos, size, mat, explodeVec) => {
+      nodes.push({ partId, geomType, pos, size, mat, explodeVec: explodeVec || [0, 0, 0] });
     };
 
     // 38-Pin Gold ENIG Headers (matte brushed brass/gold)
@@ -541,15 +541,15 @@
     for (const px of pinRowsX) {
       add('pins', 'box', [px, -0.17, 0.05], [0.24, 0.22, 4.38], {
         color: [0.11, 0.11, 0.12], metal: 0.04, rough: 0.78
-      });
+      }, [px > 0 ? 0.16 : -0.16, -0.78, 0]);
       for (let i = 0; i < 19; i++) {
         const pz = -2.0 + i * 0.228;
         add('pins', 'box', [px, -0.46, pz], [0.064, 0.64, 0.064], {
           color: [0.88, 0.70, 0.32], metal: 0.56, rough: 0.44
-        });
+        }, [px > 0 ? 0.16 : -0.16, -0.78, 0]);
         add('pins', 'cyl', [px, 0.092, pz], [0.11, 0.045, 0.11], {
           color: [0.78, 0.80, 0.84], metal: 0.52, rough: 0.46
-        });
+        }, [0, -0.25, 0]);
       }
     }
 
@@ -561,40 +561,40 @@
     // Matte Stainless Micro-USB Port
     add('cp2102', 'box', [0, 0.19, 2.54], [0.78, 0.25, 0.56], {
       color: [0.76, 0.78, 0.82], metal: 0.58, rough: 0.42
-    });
+    }, [0, 0.52, 0.18]);
     add('cp2102', 'box', [0, 0.19, 2.74], [0.62, 0.14, 0.20], {
       color: [0.06, 0.06, 0.07], metal: 0.04, rough: 0.82
-    });
+    }, [0, 0.52, 0.18]);
     add('cp2102', 'box', [-0.43, 0.10, 2.48], [0.10, 0.06, 0.28], {
       color: [0.76, 0.78, 0.82], metal: 0.54, rough: 0.45
-    });
+    }, [0, 0.52, 0.18]);
     add('cp2102', 'box', [0.43, 0.10, 2.48], [0.10, 0.06, 0.28], {
       color: [0.76, 0.78, 0.82], metal: 0.54, rough: 0.45
-    });
+    }, [0, 0.52, 0.18]);
 
     // Matte CP2102 USB-to-UART Bridge QFN-28
     add('cp2102', 'box', [0, 0.125, 1.66], [0.54, 0.10, 0.54], {
       color: [1.0, 1.0, 1.0], metal: 0.06, rough: 0.68, tex: textures.cp2102
-    });
+    }, [0, 0.62, 0]);
     for (let k = -2; k <= 2; k++) {
       add('cp2102', 'box', [-0.29, 0.09, 1.66 + k * 0.09], [0.08, 0.04, 0.045], {
         color: [0.88, 0.72, 0.34], metal: 0.55, rough: 0.44
-      });
+      }, [0, 0.62, 0]);
       add('cp2102', 'box', [0.29, 0.09, 1.66 + k * 0.09], [0.08, 0.04, 0.045], {
         color: [0.88, 0.72, 0.34], metal: 0.55, rough: 0.44
-      });
+      }, [0, 0.62, 0]);
     }
 
     // AMS1117 3.3V Voltage Regulator + Matte Tab + Bulk Cap
     add('pins', 'box', [-0.64, 0.13, 1.12], [0.38, 0.12, 0.56], {
       color: [0.13, 0.13, 0.15], metal: 0.05, rough: 0.72
-    });
+    }, [0, 0.28, 0]);
     add('pins', 'box', [-0.64, 0.115, 0.78], [0.34, 0.07, 0.20], {
       color: [0.76, 0.78, 0.82], metal: 0.55, rough: 0.45
-    });
+    }, [0, 0.28, 0]);
     add('pins', 'box', [0.64, 0.145, 1.12], [0.30, 0.16, 0.44], {
       color: [0.84, 0.44, 0.16], metal: 0.05, rough: 0.62
-    });
+    }, [0, 0.28, 0]);
 
     // EN (left) & BOOT (right) Tactile Switches
     for (const sx of [-0.74, 0.74]) {
@@ -615,40 +615,51 @@
     });
 
     // ESP-WROOM-32 Module Substrate & Castellated Gold Pads
-    add('shield', 'box', [0, 0.13, -1.06], [1.84, 0.11, 2.52], {
+    add('soc', 'box', [0, 0.13, -1.06], [1.84, 0.11, 2.52], {
       color: [0.12, 0.13, 0.15], metal: 0.04, rough: 0.76
     });
     for (let i = 0; i < 12; i++) {
       const mz = -1.78 + i * 0.155;
-      add('shield', 'box', [-0.92, 0.13, mz], [0.06, 0.115, 0.075], {
+      add('soc', 'box', [-0.92, 0.13, mz], [0.06, 0.115, 0.075], {
         color: [0.88, 0.72, 0.34], metal: 0.56, rough: 0.42
       });
-      add('shield', 'box', [0.92, 0.13, mz], [0.06, 0.115, 0.075], {
+      add('soc', 'box', [0.92, 0.13, mz], [0.06, 0.115, 0.075], {
         color: [0.88, 0.72, 0.34], metal: 0.56, rough: 0.42
       });
     }
 
+    // Internal Silicon inside WROOM-32 (revealed when RF Shield lifts!)
+    add('soc', 'box', [-0.18, 0.22, -0.78], [0.68, 0.09, 0.68], {
+      color: [1.0, 1.0, 1.0], metal: 0.06, rough: 0.65, tex: textures.esp32
+    }, [0, 0.22, 0]);
+    add('soc', 'box', [0.46, 0.22, -0.82], [0.38, 0.09, 0.48], {
+      color: [1.0, 1.0, 1.0], metal: 0.06, rough: 0.68, tex: textures.flash
+    }, [0, 0.22, 0]);
+    add('soc', 'box', [-0.22, 0.22, -1.36], [0.36, 0.09, 0.26], {
+      color: [0.78, 0.80, 0.84], metal: 0.54, rough: 0.45
+    }, [0, 0.22, 0]);
+
     // 2.4 GHz Antenna Section + U.FL Coaxial Port
     add('antenna', 'box', [0, 0.14, -2.08], [1.80, 0.12, 0.56], {
       color: [1.0, 1.0, 1.0], metal: 0.08, rough: 0.65, tex: textures.antenna
-    });
+    }, [0, 0.52, -0.22]);
     add('antenna', 'box', [0.58, 0.18, -2.05], [0.28, 0.06, 0.28], {
       color: [0.78, 0.78, 0.75], metal: 0.06, rough: 0.62
-    });
+    }, [0, 0.52, -0.22]);
     add('antenna', 'cyl', [0.58, 0.25, -2.05], [0.24, 0.11, 0.24], {
       color: [0.88, 0.70, 0.32], metal: 0.58, rough: 0.42
-    });
+    }, [0, 0.52, -0.22]);
     add('antenna', 'cyl', [0.58, 0.30, -2.05], [0.08, 0.06, 0.08], {
       color: [0.92, 0.78, 0.46], metal: 0.60, rough: 0.40
-    });
+    }, [0, 0.52, -0.22]);
 
-    // Matte Brushed Aluminum Stepped RF Shield Can
+    // Matte Brushed Aluminum Stepped RF Shield Can (lifts off when inspecting shield!)
     add('shield', 'box', [0, 0.26, -0.82], [1.74, 0.16, 1.90], {
       color: [0.74, 0.77, 0.82], metal: 0.52, rough: 0.46
-    });
+    }, [0, 1.05, 0]);
     add('shield', 'box', [0, 0.38, -0.82], [1.66, 0.12, 1.82], {
       color: [1.0, 1.0, 1.0], metal: 0.48, rough: 0.48, tex: textures.shield
-    });
+    }, [0, 1.05, 0]);
 
     return nodes;
   }
@@ -660,6 +671,7 @@
       this.opts = options || {};
       this.activePart = 'all';
       this.pulseTarget = null;
+      this.partExpand = { shield: 0, cp2102: 0, antenna: 0, pins: 0, soc: 0 };
 
       this.targetYaw = options.yaw !== undefined ? options.yaw : 0.60;
       this.targetPitch = options.pitch !== undefined ? options.pitch : 0.46;
@@ -736,6 +748,8 @@
         pcb: createGLTexture(gl, makePcbTexture()),
         shield: createGLTexture(gl, makeShieldTexture()),
         cp2102: createGLTexture(gl, makeChipTexture('CP2102', 'UART')),
+        esp32: createGLTexture(gl, makeChipTexture('ESP32', 'D0WDQ6')),
+        flash: createGLTexture(gl, makeChipTexture('4MB', 'QSPI')),
         antenna: createGLTexture(gl, makeAntennaTexture())
       };
 
@@ -890,6 +904,11 @@
       this.pitch += (Math.min(1.42, this.targetPitch + scrollPitch) - this.pitch) * damp;
       this.dist += (this.targetDist - this.dist) * damp;
 
+      for (const k of Object.keys(this.partExpand)) {
+        const targetVal = (this.activePart === k || (k === 'soc' && this.activePart === 'shield')) ? 1.0 : 0.0;
+        this.partExpand[k] += (targetVal - this.partExpand[k]) * damp;
+      }
+
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.useProgram(this.prog);
@@ -930,8 +949,11 @@
           gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, geom.idxBuf);
         }
 
-        const ty = node.pos[1] + floatY;
-        const model = mat4TRS(node.pos[0], ty, node.pos[2], node.size[0], node.size[1], node.size[2]);
+        const exp = this.partExpand[node.partId] || 0;
+        const tx = node.pos[0] + node.explodeVec[0] * exp;
+        const ty = node.pos[1] + node.explodeVec[1] * exp + floatY;
+        const tz = node.pos[2] + node.explodeVec[2] * exp;
+        const model = mat4TRS(tx, ty, tz, node.size[0], node.size[1], node.size[2]);
         const mvp = mat4Multiply(vp, model);
 
         gl.uniformMatrix4fv(this.locs.uModel, false, model);
