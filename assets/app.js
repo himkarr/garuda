@@ -136,7 +136,7 @@ async function getEsptool() {
       if (mod && mod.ESPLoader && mod.Transport) return mod;
     } catch (e) { /* try next */ }
   }
-  throw new Error("esptool-js not loaded. Make sure 'esptool-bundle.js' sits next to index.html.");
+  throw new Error("esptool-js not loaded. Make sure 'esptool-bundle.js' sits next to studio.html.");
 }
 
 function loadScriptAsync(src) {
@@ -204,7 +204,7 @@ async function getFirmwareData(profile, chip, consoleType) {
       ? 'Build it with build_bundles.ps1 (env garuda-portal), then reload this page.'
       : (profile === 'suite' || profile === 'wifi' || profile === 'gpio')
         ? 'The Garuda Suite builds target the classic ESP32 (WROOM-32/32U) over UART.'
-        : `Keep 'firmware/${chip}-${consoleType}.js' beside index.html, or use a custom .bin.`;
+        : `Keep 'firmware/${chip}-${consoleType}.js' beside studio.html, or use a custom .bin.`;
   throw new Error(`${meta.label} firmware is not available for ${chip} (${consoleType}). ` + hint);
 }
 

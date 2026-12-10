@@ -13,7 +13,7 @@
       detail: 'Dual-core Xtensa LX6 @ 240 MHz, 520 KB SRAM, 4 MB flash, CP210x USB-UART bridge, and U.FL RF port.',
       yaw: 0.60,
       pitch: 0.46,
-      dist: 7.4
+      dist: 9.0
     },
     shield: {
       kicker: 'RF MODULE // SHIELDED',
@@ -21,7 +21,7 @@
       detail: 'Stamped nickel-silver EMI shield covering the ESP32-D0WDQ6 dual-core SoC, 40 MHz crystal, and 4 MB QSPI flash.',
       yaw: 0.46,
       pitch: 0.62,
-      dist: 5.8
+      dist: 6.9
     },
     cp2102: {
       kicker: 'USB-UART // VID 0x10C4',
@@ -29,7 +29,7 @@
       detail: 'Silicon Labs CP2102 USB-to-UART bridge with RTS/DTR auto-bootloader lines for 115200+ baud Web Serial flashing.',
       yaw: -0.44,
       pitch: 0.68,
-      dist: 5.2
+      dist: 6.3
     },
     antenna: {
       kicker: '2.4 GHZ // SHARED RADIO',
@@ -37,7 +37,7 @@
       detail: '802.11 b/g/n Wi-Fi + Bluetooth 4.2 BR/EDR & BLE. WROOM-32U requires an external 2.4 GHz U.FL antenna.',
       yaw: 0.80,
       pitch: 0.54,
-      dist: 5.3
+      dist: 6.4
     },
     pins: {
       kicker: 'BREAKOUT // 38 PINS',
@@ -45,7 +45,7 @@
       detail: '3.3V LDO supply rail and multiplexed GPIO headers for ADC, DAC, Touch, UART, I2C, and SPI.',
       yaw: -0.74,
       pitch: 0.34,
-      dist: 6.8
+      dist: 8.1
     }
   };
 
@@ -675,7 +675,7 @@
 
       this.targetYaw = options.yaw !== undefined ? options.yaw : 0.60;
       this.targetPitch = options.pitch !== undefined ? options.pitch : 0.46;
-      this.targetDist = options.dist !== undefined ? options.dist : 7.4;
+      this.targetDist = options.dist !== undefined ? options.dist : 9.0;
 
       this.yaw = this.targetYaw;
       this.pitch = this.targetPitch;
@@ -859,7 +859,7 @@
       if (preset === 'iso') {
         this.focusPart('all', true);
       } else if (preset === 'top') {
-        this.targetYaw = 0.02; this.targetPitch = 1.38; this.targetDist = 7.2;
+        this.targetYaw = 0.02; this.targetPitch = 1.38; this.targetDist = 8.8;
       } else if (preset === 'shield') {
         this.focusPart('shield', true);
       }
@@ -874,7 +874,7 @@
     }
 
     zoomBy(delta) {
-      this.targetDist = Math.max(4.4, Math.min(10.5, this.targetDist + delta));
+      this.targetDist = Math.max(5.0, Math.min(12.5, this.targetDist + delta));
     }
 
     startLoop() {

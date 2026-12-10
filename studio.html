@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Garuda · ESP32 Control Center</title>
+<meta name="description" content="Flash, configure and script ESP32 devices straight from your browser. Web Serial flasher, serial console, BLE identity control and a payload studio.">
+<meta name="theme-color" content="#0b0b0c">
+<meta property="og:title" content="Garuda · ESP32 Control Center">
+<meta property="og:description" content="Flash and control ESP32 boards from the browser. No install, no toolchain.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<script>
+  /* apply the saved theme before first paint to avoid a flash */
+  try {
+    var t = localStorage.getItem('garuda.theme');
+    if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+  } catch (e) { /* private mode */ }
+</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<!-- ============ ICON SPRITE ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11l-1 8.5L19.5 10H13l1-8Z"/></symbol>
+  <symbol id="i-term" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="m7 9 3 3-3 3M13 15h4"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></symbol>
+  <symbol id="i-script" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5M3 17l9 5 9-5"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5.9 1.2.9 2h5.2c0-.8.3-1.5.9-2A6 6 0 0 0 12 3Z"/></symbol>
+  <symbol id="i-usb" viewBox="0 0 24 24"><path d="M12 21V7M12 3v4"/><circle cx="12" cy="4" r="1.6"/><path d="M12 11a4 4 0 0 0 4-4M12 15a4 4 0 0 1-4-4"/><rect x="16" y="5" width="4" height="4" rx="1"/><rect x="4" y="9" width="4" height="4" rx="1"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M4 9a13 13 0 0 1 16 0M7 12.5a8.5 8.5 0 0 1 10 0M10 16a4.5 4.5 0 0 1 4 0"/><circle cx="12" cy="19.5" r="1.2"/></symbol>
+  <symbol id="i-bt" viewBox="0 0 24 24"><path d="m8 7 8 10-4 4V3l4 4-8 10"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 8v5M12 16.5v.5"/><path d="M10.3 3.9 2.5 17.4A2 2 0 0 0 4.2 20.5h15.6a2 2 0 0 0 1.7-3.1L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5.5A1.5 1.5 0 0 0 13.5 4H5.5A1.5 1.5 0 0 0 4 5.5v8A1.5 1.5 0 0 0 5.5 15"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12m0 0 4.5-4.5M12 16l-4.5-4.5"/><path d="M4 17v1.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V17"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3v6M15 3v6"/><path d="M6 9h12v3a6 6 0 0 1-12 0V9Z"/><path d="M12 18v3"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l2.5-7 4 14 2.5-7H21"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+</svg>
+
+<div class="app">
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <a class="brand" href="index.html" aria-label="Garuda Lab home" title="Return to Garuda Lab">
+      <img class="brand-mark" src="assets/logo.svg" alt="">
+      <div class="brand-text">
+        <span class="brand-name">GARUDA</span>
+        <span class="brand-sub">ESP32 Control Center</span>
+      </div>
+    </a>
+
+    <nav class="nav" id="mainNav" aria-label="Main">
+      <div class="nav-label">Operate</div>
+      <button class="nav-item active" data-view="flash"><svg class="ico"><use href="#i-bolt"/></svg><span>Flash</span></button>
+      <button class="nav-item" data-view="console"><svg class="ico"><use href="#i-term"/></svg><span>Console</span></button>
+      <button class="nav-item" data-view="live"><svg class="ico"><use href="#i-activity"/></svg><span>Live</span></button>
+      <button class="nav-item" data-view="marauder"><svg class="ico"><use href="#i-chip"/></svg><span>Marauder</span></button>
+      <div class="nav-label">Configure</div>
+      <button class="nav-item" data-view="customize"><svg class="ico"><use href="#i-sliders"/></svg><span>Customize</span></button>
+      <button class="nav-item" data-view="payloads"><svg class="ico"><use href="#i-script"/></svg><span>Payloads</span></button>
+      <button class="nav-item" data-view="library"><svg class="ico"><use href="#i-layers"/></svg><span>Library</span></button>
+      <div class="nav-label">Reference</div>
+      <button class="nav-item" data-view="ideas"><svg class="ico"><use href="#i-bulb"/></svg><span>Guide</span></button>
+    </nav>
+
+    <div class="side-foot">
+      <button class="device-chip" id="deviceBadge" onclick="nav('console')">
+        <span class="dot"></span><span id="deviceBadgeText">No device</span>
+      </button>
+      <div class="side-actions">
+        <button class="icon-btn" id="themeToggle" onclick="toggleTheme()" title="Toggle theme" aria-label="Toggle theme">
+          <svg class="ico"><use href="#i-moon" id="themeIcon"/></svg>
+        </button>
+        <span class="ver">v2.0</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-text">
+        <h1 id="viewTitle">Flash firmware</h1>
+        <p id="viewSub">Write firmware over USB. No toolchain.</p>
+      </div>
+      <div class="topbar-tools">
+        <label class="port-picker" title="Serial port used by the flasher and console">
+          <span>Port</span>
+          <select id="portSelect" onchange="onPortSelect()"></select>
+          <button class="icon-btn" onclick="addPort()" title="Allow a new serial port" aria-label="Add serial port">
+            <svg class="ico"><use href="#i-plug"/></svg>
+          </button>
+        </label>
+        <div class="conn-pill" id="connectionStatus"><span class="dot"></span>Disconnected</div>
+      </div>
+    </header>
+
+    <!-- ---------- FLASH ---------- -->
+    <section class="view active" id="view-flash">
+
+      <div class="steps">
+        <span class="step"><span class="step-n">01</span><b>Connect USB</b></span>
+        <span class="step"><span class="step-n">02</span><b>Pick firmware</b></span>
+        <span class="step"><span class="step-n">03</span><b>Flash</b></span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h2>Target</h2><span class="tag">required</span></div>
+
+          <label class="field">
+            <span>Board / chip</span>
+            <select id="chipSelect">
+              <option value="esp32-wroom-32u">ESP32-WROOM-32U / ESP32 (classic)</option>
+              <option value="esp32-s3">ESP32-S3</option>
+              <option value="esp32-c5">ESP32-C5</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Console variant</span>
+            <select id="consoleSelect">
+              <option value="uart">UART bridge (CH340 / CP2102)</option>
+              <option value="usb">Native USB-Serial-JTAG</option>
+            </select>
+          </label>
+
+          <div class="field-row">
+            <label class="field">
+              <span>Baud rate</span>
+              <select id="baudSelect">
+                <option value="115200" selected>115200</option>
+                <option value="230400">230400</option>
+                <option value="460800">460800</option>
+                <option value="921600">921600</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Firmware source</span>
+              <select id="sourceSelect" onchange="toggleSourceMode()">
+                <option value="garuda">Garuda Build (BLE + HID)</option>
+                <option value="maricha">Maricha (original)</option>
+                <option value="suite">Garuda Suite · web dashboard + Live</option>
+                <option value="wifi">Garuda Wi-Fi Analyzer</option>
+                <option value="gpio">Garuda GPIO / LED tester</option>
+                <option value="portal">Garuda Open-Wi-Fi demo (safe)</option>
+                <option value="custom">Custom .bin</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="check">
+            <input type="checkbox" id="eraseCheck">
+            <span>Full flash erase <em>clean install, wipes settings</em></span>
+          </label>
+
+          <div class="offsets" id="offsetBox"></div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-head"><h2>Flash</h2><span class="tag tag-accent">USB</span></div>
+
+            <div id="customFileBox" class="custom-files" style="display:none">
+              <label class="field"><span>Bootloader .bin</span><input type="file" id="customBoot" accept=".bin"></label>
+              <label class="field"><span>Partition table .bin</span><input type="file" id="customPart" accept=".bin"></label>
+              <label class="field"><span>Application .bin</span><input type="file" id="customApp" accept=".bin"></label>
+              <p class="mini-note">Offsets follow the selected chip. Use this for Marauder, Ghost ESP or your own build.</p>
+            </div>
+
+            <div class="notice" id="unsupportedWarning" style="display:none">
+              <svg class="ico"><use href="#i-alert"/></svg>
+              <div>Web Serial is unavailable here. Use Chrome, Edge or Brave, and serve the site over HTTPS or localhost.</div>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn btn-primary btn-lg" id="flashBtn" onclick="startFlashing()">
+                <svg class="ico"><use href="#i-bolt"/></svg> Connect &amp; flash
+              </button>
+              <button class="btn btn-ghost" id="disconnectBtn" onclick="disconnectDevice()" disabled>Disconnect</button>
+            </div>
+
+            <div class="progress-card">
+              <div class="progress-top"><span id="progressStatus">Idle</span><span id="progressPercent">0%</span></div>
+              <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+            </div>
+
+            <p class="mini-note">Stuck? Hold <b>BOOT</b>, tap <b>RESET</b>, release BOOT, then flash again.</p>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>Log</h2><button class="link-btn" onclick="clearFlashLog()">clear</button></div>
+            <pre class="terminal small" id="flashLog">Ready.</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- CONSOLE ---------- -->
+    <section class="view" id="view-console">
+
+      <div class="stat-grid">
+        <div class="stat"><small>Device</small><b id="stDevice">—</b></div>
+        <div class="stat"><small>Appearance</small><b id="stAppearance">—</b></div>
+        <div class="stat"><small>HID</small><b id="stHid">—</b></div>
+        <div class="stat"><small>Payload</small><b id="stPayload">—</b></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Serial console</h2>
+          <div class="inline-controls">
+            <select id="monitorBaud" title="Baud rate">
+              <option value="115200" selected>115200</option>
+              <option value="9600">9600</option>
+              <option value="57600">57600</option>
+              <option value="230400">230400</option>
+            </select>
+            <button class="btn btn-primary" id="monitorConnectBtn" onclick="toggleMonitor()">Connect</button>
+            <button class="btn btn-ghost" onclick="refreshStatus()" title="Send status command">
+              <svg class="ico"><use href="#i-refresh"/></svg>
+            </button>
+            <button class="btn btn-ghost" onclick="clearMonitor()">Clear</button>
+          </div>
+        </div>
+
+        <pre class="terminal" id="monitorLog">[GARUDA] Connect at 115200 baud, then press Enter or type 'menu'.</pre>
+
+        <div class="term-input-row">
+          <span class="prompt">&gt;</span>
+          <input id="termInput" class="term-input" placeholder="Type a command and press Enter…" autocomplete="off" spellcheck="false">
+          <button class="btn btn-primary" onclick="sendSerialCommand()">Send</button>
+        </div>
+
+        <div class="chips" id="quickCmds">
+          <button class="chip" data-cmd="help">help</button>
+          <button class="chip" data-cmd="status">status</button>
+          <button class="chip" data-cmd="wifi">wifi</button>
+          <button class="chip" data-cmd="profiles">profiles</button>
+          <button class="chip" data-cmd="start">start</button>
+          <button class="chip" data-cmd="stop">stop</button>
+          <button class="chip" data-cmd="hid">hid</button>
+          <button class="chip" data-cmd="abort">abort</button>
+          <button class="chip" data-cmd="forget">forget</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- LIVE ---------- -->
+    <section class="view" id="view-live">
+
+      <div class="notice soft">
+        <svg class="ico"><use href="#i-activity"/></svg>
+        <div>
+          The Live tab is built for the <b>Garuda Suite</b> firmware (the all-in-one build) and talks to it over
+          the same serial port with <code>json status</code>, <code>json wifi</code>, <code>json ble</code>,
+          <code>led</code> and <code>gpio</code>. Flash it from the <b>Firmware source</b> list, then connect
+          the console. The Wi-Fi Analyzer, GPIO tester and Open-Wi-Fi demo are separate builds with their own
+          dashboards and simpler serial CLIs; the demo's masked portal entries also appear here.
+        </div>
+      </div>
+
+      <div class="live-stats">
+        <div class="stat"><small>Chip</small><b id="lvChip">—</b></div>
+        <div class="stat"><small>Free heap</small><b id="lvHeap">—</b></div>
+        <div class="stat"><small>Uptime</small><b id="lvUptime">—</b></div>
+        <div class="stat"><small>Wi-Fi AP</small><b id="lvAp">—</b></div>
+        <div class="stat"><small>Clients</small><b id="lvClients">—</b></div>
+        <div class="stat"><small>LED mode</small><b id="lvLed">—</b></div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div class="card">
+            <div class="card-head">
+              <h2>Blue LED &amp; GPIO lab</h2>
+              <button class="link-btn" onclick="refreshTelemetry()">refresh</button>
+            </div>
+
+            <div class="btn-row" id="liveLedBtns" style="margin-top:0">
+              <button class="btn btn-ghost btn-sm" data-led="off" onclick="setLedLive('off')">Off</button>
+              <button class="btn btn-ghost btn-sm" data-led="on" onclick="setLedLive('on')">Solid on</button>
+              <button class="btn btn-ghost btn-sm" data-led="slow" onclick="setLedLive('slow')">Slow blink</button>
+              <button class="btn btn-ghost btn-sm" data-led="fast" onclick="setLedLive('fast')">Fast blink</button>
+              <button class="btn btn-ghost btn-sm" data-led="pulse" onclick="setLedLive('pulse')">Heartbeat</button>
+            </div>
+
+            <div class="gpio-row">
+              <select id="liveGpioPin" aria-label="GPIO pin">
+                <option value="2">GPIO 2 · LED</option>
+                <option value="4">GPIO 4</option>
+                <option value="5">GPIO 5</option>
+                <option value="12">GPIO 12</option>
+                <option value="13">GPIO 13</option>
+                <option value="14">GPIO 14</option>
+                <option value="15">GPIO 15</option>
+                <option value="16">GPIO 16</option>
+                <option value="17">GPIO 17</option>
+                <option value="18">GPIO 18</option>
+                <option value="19">GPIO 19</option>
+                <option value="21">GPIO 21</option>
+                <option value="22">GPIO 22</option>
+                <option value="23">GPIO 23</option>
+                <option value="25">GPIO 25</option>
+                <option value="26">GPIO 26</option>
+                <option value="27">GPIO 27</option>
+                <option value="32">GPIO 32</option>
+                <option value="33">GPIO 33</option>
+              </select>
+              <button class="btn btn-ghost btn-sm" onclick="gpioLive('read')">Read</button>
+              <button class="btn btn-ghost btn-sm" onclick="gpioLive('high')">Set HIGH</button>
+              <button class="btn btn-ghost btn-sm" onclick="gpioLive('low')">Set LOW</button>
+              <span class="pill" id="liveGpioResult">Ready</span>
+            </div>
+            <p class="mini-note">Safe pins only. Sends <code>gpio &lt;pin&gt; read|high|low</code>; the reply shows here and in the console.</p>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>2.4 GHz Wi-Fi analyzer</h2>
+              <button class="btn btn-ghost btn-sm" onclick="scanWifiLive()">Scan Wi-Fi</button>
+            </div>
+            <div class="bars" id="liveWifiBars"><span class="bars-empty">No scan yet</span></div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead><tr><th>SSID</th><th>CH</th><th>RSSI</th><th>Security</th></tr></thead>
+                <tbody id="liveWifiRows"><tr><td colspan="4" class="empty">No scan yet.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-head">
+              <h2>Passive BLE scanner</h2>
+              <button class="btn btn-ghost btn-sm" onclick="scanBleLive()">Scan BLE</button>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th>Address</th><th>RSSI</th></tr></thead>
+                <tbody id="liveBleRows"><tr><td colspan="3" class="empty">No scan yet.</td></tr></tbody>
+              </table>
+            </div>
+            <p class="mini-note">A BLE scan pauses the 2.4&nbsp;GHz radio for ~3&nbsp;seconds on the classic ESP32.</p>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Telemetry feed</h2>
+              <button class="btn btn-primary btn-sm" onclick="refreshTelemetry()">Refresh</button>
+            </div>
+            <pre class="terminal small" id="liveJsonLog">Connect the console, then press Refresh.</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Open-Wi-Fi demo · captive portal</h2>
+          <span class="tag tag-accent" id="livePortalCount">0 entries</span>
+        </div>
+        <div class="inline-controls">
+          <input id="livePortalSsid" class="term-input" maxlength="31" placeholder="Open AP name (Free-WiFi-Setup)" style="max-width:300px">
+          <button class="btn btn-ghost btn-sm" onclick="portalSetSsid()">Set open AP</button>
+          <button class="btn btn-ghost btn-sm" onclick="portalClear()">Clear</button>
+        </div>
+        <div class="table-scroll" style="max-height:190px">
+          <table class="data-table">
+            <thead><tr><th>Message</th><th>Device</th><th>Time</th></tr></thead>
+            <tbody id="livePortalRows"><tr><td colspan="3" class="empty">No entries yet.</td></tr></tbody>
+          </table>
+        </div>
+        <p class="mini-note">Flash the <b>Open-Wi-Fi demo</b> build. The open AP serves an honest guestbook page — one demo-message field, stored on the board only. Wi-Fi scans and the entry list also show on the board's own dashboard at <code>http://192.168.4.1/dash</code>.</p>
+      </div>
+    </section>
+
+    <!-- ---------- MARAUDER ---------- -->
+    <section class="view" id="view-marauder">
+
+      <div class="steps">
+        <span class="step"><span class="step-n">01</span><b>Connect USB</b></span>
+        <span class="step"><span class="step-n">02</span><b>Flash Marauder</b></span>
+        <span class="step"><span class="step-n">03</span><b>Operate</b></span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h2>Target</h2><span class="tag">ESP32-WROOM-32</span></div>
+
+          <label class="field">
+            <span>Baud rate</span>
+            <select id="marBaud">
+              <option value="115200" selected>115200</option>
+              <option value="230400">230400</option>
+              <option value="460800">460800</option>
+              <option value="921600">921600</option>
+            </select>
+          </label>
+
+          <label class="check">
+            <input type="checkbox" id="marEraseCheck">
+            <span>Full flash erase <em>clean Marauder install, wipes saved settings</em></span>
+          </label>
+
+          <div class="offsets" id="marOffsetBox"></div>
+
+          <p class="mini-note">
+            Built for the classic <b>ESP32-WROOM-32</b> (internal antenna, no SD card).
+            SD-only Marauder features (pcap saving, Evil Portal pages, file lists)
+            are not available without a card; everything else runs from serial.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>Flash Marauder</h2><span class="tag tag-accent">USB</span></div>
+
+          <div class="notice" id="marUnsupportedWarning" style="display:none">
+            <svg class="ico"><use href="#i-alert"/></svg>
+            <div>Web Serial is unavailable here. Use Chrome, Edge or Brave, and serve the site over HTTPS or localhost.</div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary btn-lg" id="marFlashBtn" onclick="startMarauderFlash()">
+              <svg class="ico"><use href="#i-bolt"/></svg> Connect &amp; flash
+            </button>
+            <button class="btn btn-ghost" id="marDisconnectBtn" onclick="disconnectMarauder()" disabled>Disconnect</button>
+          </div>
+
+          <div class="progress-card">
+            <div class="progress-top"><span id="marProgressStatus">Idle</span><span id="marProgressPercent">0%</span></div>
+            <div class="progress-track"><div class="progress-bar" id="marProgressBar"></div></div>
+          </div>
+
+          <p class="mini-note">Stuck? Hold <b>BOOT</b>, tap <b>RESET</b>, release BOOT, then flash again.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Marauder commands</h2>
+          <input id="marCmdFilter" class="term-input" placeholder="Filter commands…" style="max-width:240px" oninput="renderMarauderCommands()" autocomplete="off" spellcheck="false">
+        </div>
+        <div id="marCmdList"></div>
+        <p class="mini-note">
+          Click a command to send it to the Serial Console. If the console is not
+          connected it is copied to the clipboard instead. Run <b>help</b> on the
+          device for the live list.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Log</h2><button class="link-btn" onclick="clearMarLog()">clear</button></div>
+        <pre class="terminal small" id="marLog">Ready.</pre>
+      </div>
+    </section>
+
+    <!-- ---------- CUSTOMIZE ---------- -->
+    <section class="view" id="view-customize">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h2>BLE identity</h2><span class="tag tag-accent">runtime</span></div>
+
+          <label class="field">
+            <span>Advertised name</span>
+            <input id="cfgName" type="text" maxlength="25" value="Himkar" placeholder="Himkar">
+          </label>
+
+          <label class="field">
+            <span>Appearance profile</span>
+            <select id="cfgAppearance">
+              <option value="">Firmware default</option>
+              <option value="0x03C1">Keyboard · 0x03C1</option>
+              <option value="0x03C2">Mouse · 0x03C2</option>
+              <option value="0x03C3">Joystick · 0x03C3</option>
+              <option value="0x03C4">Gamepad · 0x03C4</option>
+              <option value="0x03C7">Digital pen · 0x03C7</option>
+              <option value="0x0200">Tracker · 0x0200</option>
+              <option value="0x0140">Android TV · 0x0140</option>
+              <option value="0x0280">Apple TV · 0x0280</option>
+              <option value="0x0340">Heart rate · 0x0340</option>
+              <option value="custom">Custom hex…</option>
+            </select>
+          </label>
+          <input id="cfgAppearanceCustom" class="sub-input" placeholder="0x0140" style="display:none">
+
+          <label class="field">
+            <span>Broadcast mode</span>
+            <select id="cfgMode">
+              <option value="">Firmware default</option>
+              <option value="swift">Microsoft Swift Pair</option>
+              <option value="beacon">Standard BLE beacon</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Discovery window · <b id="cfgDurationVal">30</b> s</span>
+            <input id="cfgDuration" type="range" min="5" max="60" step="5" value="30" oninput="document.getElementById('cfgDurationVal').textContent=this.value">
+          </label>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Wi-Fi access point</h2>
+            <button class="link-btn" onclick="readWifiFromDevice()">read from device</button>
+          </div>
+
+          <div class="notice soft" id="apReadout">
+            <svg class="ico"><use href="#i-wifi"/></svg>
+            <div>Connect the console, then press <b>read from device</b> to load the AP name and password.</div>
+          </div>
+
+          <label class="field">
+            <span>SSID</span>
+            <input id="cfgSsid" type="text" placeholder="Garuda-XXXX (blank keeps current)">
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <input id="cfgPass" type="text" placeholder="12345678 · min 8 characters">
+          </label>
+
+          <div class="notice soft">
+            <svg class="ico"><use href="#i-wifi"/></svg>
+            <div>
+              Written with <code>wifi set &lt;ssid&gt; &lt;password&gt;</code>. When applied, the board reboots its AP and
+              its own dashboard appears at <code>http://192.168.4.1</code> with the same values, editable there too.
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-ghost btn-sm" onclick="applyWifiOnly()">
+              <svg class="ico"><use href="#i-wifi"/></svg> Apply access point
+            </button>
+          </div>
+
+          <div class="preset-row">
+            <select id="apPresetSelect" onchange="loadApPreset()" aria-label="Saved access points">
+              <option value="">Saved access points…</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" onclick="saveApPreset()">Save current</button>
+            <button class="btn btn-ghost btn-sm" onclick="deleteApPreset()">Delete</button>
+          </div>
+          <p class="mini-note">
+            One access point can run at a time. Presets let you store several SSID/password pairs and switch
+            between them without retyping.
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Command queue</h2></div>
+        <pre class="terminal small" id="cmdPreview">name Garuda</pre>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="sendCustomization()"><svg class="ico"><use href="#i-play"/></svg> Send to device</button>
+          <button class="btn btn-ghost" onclick="copyCustomization()"><svg class="ico"><use href="#i-copy"/></svg> Copy</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- PAYLOADS ---------- -->
+    <section class="view" id="view-payloads">
+      <div class="grid-payload">
+        <div class="card">
+          <div class="card-head"><h2>Library</h2><button class="link-btn" onclick="newPayload()">+ new</button></div>
+          <input class="search" id="payloadSearch" placeholder="Search payloads…" oninput="renderPayloadList()">
+          <div class="payload-list" id="payloadList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 id="payloadTitle">Custom payload</h2>
+            <span class="tag" id="payloadTag">duckyscript</span>
+          </div>
+          <textarea id="payloadEditor" class="editor" spellcheck="false" placeholder="STRING Hello from Garuda&#10;DELAY 500&#10;ENTER"></textarea>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="runPayload()"><svg class="ico"><use href="#i-play"/></svg> Run</button>
+            <button class="btn btn-ghost" onclick="savePayload()"><svg class="ico"><use href="#i-check"/></svg> Save</button>
+            <button class="btn btn-ghost" onclick="copyPayload()"><svg class="ico"><use href="#i-copy"/></svg> Copy</button>
+            <button class="btn btn-ghost" onclick="document.getElementById('payloadImport').click()"><svg class="ico"><use href="#i-upload"/></svg> Import</button>
+            <button class="btn btn-ghost" onclick="exportPayload()"><svg class="ico"><use href="#i-download"/></svg> Export</button>
+            <input type="file" id="payloadImport" accept=".txt,.duck,.ds,.script" hidden onchange="importPayload(this)">
+          </div>
+          <p class="mini-note">
+            HID payloads (<code>STRING</code>, <code>DELAY</code>, <code>GUI</code>, <code>ENTER</code>…) are typed on a paired host.
+            Device-CLI scripts run as serial commands and only work if the flashed firmware implements them.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- LIBRARY ---------- -->
+    <section class="view" id="view-library">
+      <div class="card">
+        <div class="card-head"><h2>Bundled firmware</h2><span class="tag">included</span></div>
+        <div class="fw-grid">
+          <div class="fw-card">
+            <div class="fw-head"><b>ESP32-WROOM-32U</b><span>classic · UART</span></div>
+            <div class="fw-meta">0x1000 · 0x8000 · 0x10000</div>
+            <div class="btn-row tight">
+              <button class="btn btn-ghost btn-sm" onclick="useFirmware('esp32-wroom-32u','uart','garuda')">Garuda</button>
+              <button class="btn btn-ghost btn-sm" onclick="useFirmware('esp32-wroom-32u','uart','maricha')">Maricha</button>
+            </div>
+            <p class="mini-note">Garuda = the Himkar build (Suite features + BLE identity, Swift/beacon advertising, HID typing). Maricha = the original unpatched image.</p>
+          </div>
+          <div class="fw-card">
+            <div class="fw-head"><b>Garuda Suite family</b><span>classic · UART</span></div>
+            <div class="fw-meta">0x1000 · 0x8000 · 0x10000</div>
+            <div class="btn-row tight">
+              <button class="btn btn-ghost btn-sm" onclick="useFirmware('esp32-wroom-32u','uart','suite')">Suite</button>
+              <button class="btn btn-ghost btn-sm" onclick="useFirmware('esp32-wroom-32u','uart','wifi')">Analyzer</button>
+              <button class="btn btn-ghost btn-sm" onclick="useFirmware('esp32-wroom-32u','uart','gpio')">GPIO</button>
+              <button class="btn btn-ghost btn-sm" onclick="useFirmware('esp32-wroom-32u','uart','portal')">Portal</button>
+            </div>
+            <p class="mini-note">Suite powers the Live tab; Analyzer, GPIO and the open-Wi-Fi demo have their own dashboards.</p>
+          </div>
+          <div class="fw-card">
+            <div class="fw-head"><b>ESP32-S3</b><span>Xtensa LX7</span></div>
+            <div class="fw-meta">0x0 · 0x8000 · 0x10000</div>
+            <div class="btn-row tight">
+              <button class="btn btn-ghost btn-sm" onclick="useFirmware('esp32-s3','uart')">UART</button>
+              <button class="btn btn-ghost btn-sm" onclick="useFirmware('esp32-s3','usb')">USB</button>
+            </div>
+          </div>
+          <div class="fw-card">
+            <div class="fw-head"><b>ESP32-C5</b><span>RISC-V · dual-band</span></div>
+            <div class="fw-meta">0x2000 · 0x8000 · 0x10000</div>
+            <div class="btn-row tight">
+              <button class="btn btn-ghost btn-sm" onclick="useFirmware('esp32-c5','uart')">UART</button>
+              <button class="btn btn-ghost btn-sm" onclick="useFirmware('esp32-c5','usb')">USB</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Other firmware</h2></div>
+        <p class="prose">
+          Any ESP-IDF build can be flashed: choose <b>Custom .bin</b> in the Flash tab and supply
+          bootloader, partition table and app. Offsets are filled in for you. One firmware runs at a time —
+          back up a build before erasing.
+        </p>
+      </div>
+    </section>
+
+    <!-- ---------- GUIDE ---------- -->
+    <section class="view" id="view-ideas">
+      <div class="card">
+        <div class="card-head"><h2>What this board can do</h2></div>
+        <div class="idea-grid">
+          <div class="idea"><h3>BLE HID</h3><p>Pair as a keyboard or gamepad and the board types whatever script you send it.</p></div>
+          <div class="idea"><h3>Wi-Fi dashboard</h3><p>The flashed firmware hosts its own AP at 192.168.4.1 — drive it from a phone, no cable.</p></div>
+          <div class="idea"><h3>BLE identity</h3><p>Advertise as a TV, tracker or sensor. Handy for seeing what a host actually trusts.</p></div>
+          <div class="idea"><h3>Wireless auditing</h3><p>Marauder and similar builds scan and test networks you own.</p></div>
+          <div class="idea"><h3>Home automation</h3><p>Works as a Home Assistant sensor, BLE proxy or MQTT relay.</p></div>
+          <div class="idea"><h3>Gadgets</h3><p>OLED display, DAC audio, LED matrix, or LoRa with an external module.</p></div>
+          <div class="idea"><h3>Live control</h3><p>Flash Garuda Suite to read telemetry, drive the LED/GPIO, and scan Wi-Fi and BLE from the Live tab.</p></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Access points: what one board can do</h2></div>
+        <p class="prose">
+          The firmware runs <em>one</em> softAP, because the ESP32 exposes a single AP interface. Its SSID
+          and password can be changed at any time, and Garuda stores several presets — but only one network
+          is on air per board. Showing six networks with the same name needs six boards (a normal roaming
+          setup) or beacon-frame injection, which is network spoofing and is not included.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Where capabilities come from</h2><span class="tag">read this</span></div>
+        <p class="prose">
+          Garuda is the control plane. What the board can <em>do</em> comes from the firmware on it — the bundled
+          image does BLE HID and a Wi-Fi dashboard. Deauth, jamming and connection flooding are not part of it:
+          they need specialised firmware, they are restricted on most hardware, and they disrupt everyone in range.
+          If a build you flash implements a command, the console will run it.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Hosting &amp; hardware</h2></div>
+        <ul class="bullets">
+          <li>Static site — deploy to Vercel, Netlify, GitHub Pages or Cloudflare. Web Serial needs HTTPS or localhost.</li>
+          <li><b>WROOM-32U has no PCB antenna.</b> Attach the U.FL antenna or range collapses.</li>
+          <li>Chrome lists only ports you have allowed, plus the system chooser. That is a browser rule.</li>
+          <li>Use a <b>data</b> USB cable. Charge-only cables are the usual cause of “no port”.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>USB driver · CP210x</h2><span class="tag tag-accent">required to connect</span></div>
+        <p class="prose">
+          The ESP32 dev board talks over a <b>Silicon Labs CP210x</b> USB-to-UART bridge
+          (shown as <code>CP2102 USB to UART Bridge</code>, USB vendor ID <code>0x10C4</code>).
+          Without its driver the board never appears as a serial port, so neither the
+          flasher nor the console can connect. Install it first, before flashing anything.
+        </p>
+        <ul class="bullets">
+          <li><b>Windows 10/11</b> — Windows usually installs it automatically. If it does not,
+            get the <b>CP210x Universal Windows Driver</b> from
+            <a href="https://www.silabs.com/developer-tools/usb-to-uart-bridge-vcp-drivers" target="_blank" rel="noopener">silabs.com</a>,
+            then in Device Manager right-click the device with the yellow mark under
+            <em>Ports (COM &amp; LPT)</em> → Update driver → search your PC for the unzipped folder.</li>
+          <li><b>macOS</b> — built in since macOS 10.15 (Catalina); older versions need the
+            Silicon Labs CP210x driver from the same page. The port appears as
+            <code>/dev/cu.SLAB_USBtoUART</code> or <code>/dev/cu.usbserial-*</code>.</li>
+          <li><b>Linux</b> — the <code>cp210x</code> module ships with the kernel. Grant yourself
+            access once: <code>sudo usermod -aG dialout $USER</code>, then log out and back in.
+            The port appears as <code>/dev/ttyUSB0</code>.</li>
+        </ul>
+        <p class="mini-note">
+          Check it worked: on Windows the board shows a COM port in Device Manager; on
+          macOS/Linux it appears in <code>ls /dev/cu.*</code> / <code>ls /dev/ttyUSB*</code>
+          as soon as it is plugged in.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>If no port appears</h2><span class="tag">troubleshooting</span></div>
+        <ul class="bullets">
+          <li><b>Use a data USB cable.</b> Charge-only cables power the board but carry no serial data.</li>
+          <li>Try another USB port and another cable, then reconnect the board.</li>
+          <li>Close anything else using the port: Arduino IDE monitor, PlatformIO monitor, PuTTY.</li>
+          <li>Use <b>Chrome, Edge or Brave</b> over <b>HTTPS or localhost</b> — Firefox and Safari have no Web Serial.</li>
+          <li>Device Manager shows the board under “Other devices” with a yellow mark → install the CP210x driver above.</li>
+          <li>Flashing fails with packet errors → hold <b>BOOT</b>, tap <b>RESET</b>, release <b>BOOT</b>, then retry at <b>115200</b> baud.</li>
+          <li>Linux says <code>Permission denied</code> → the <code>dialout</code> step above was missed (or you have not logged in again).</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <span>Garuda · educational and authorized testing only</span>
+      <span id="footVer">v2.0</span>
+    </footer>
+  </main>
+</div>
+
+<!-- ================= CONFIRM MODAL ================= -->
+<div class="modal" id="confirmModal">
+  <div class="modal-card">
+    <h2>Confirm flash</h2>
+    <div class="modal-grid">
+      <div><span>Detected chip</span><b id="mDetectedChip">–</b></div>
+      <div><span>MAC address</span><b id="mMacAddr">–</b></div>
+      <div><span>Target firmware</span><b id="mTargetChip">–</b></div>
+      <div><span>Console</span><b id="mConsoleType">–</b></div>
+      <div><span>Baud</span><b id="mBaudRate">–</b></div>
+      <div><span>Erase</span><b id="mEraseOption">–</b></div>
+    </div>
+    <div class="offsets" id="mOffsetsBox"></div>
+    <div class="mismatch" id="modalMismatchWarning" style="display:none">
+      <svg class="ico"><use href="#i-alert"/></svg><span id="mismatchText"></span>
+    </div>
+    <div class="btn-row right">
+      <button class="btn btn-ghost" onclick="cancelFlashing()">Cancel</button>
+      <button class="btn btn-primary" onclick="proceedFlashing()">Confirm &amp; flash</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= PORT PICKER (removed: selector now lives in the top bar) ================= -->
+
+<div class="toast" id="toast"></div>
+
+<script src="esptool-bundle.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

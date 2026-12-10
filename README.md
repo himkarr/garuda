@@ -48,7 +48,8 @@ ESP32) and compatible with ESP32-S3 / ESP32-C5 builds.
 
 | Piece | What it does |
 | --- | --- |
-| `index.html` | Sleek web app: flash firmware, serial console, device customization, payload studio |
+| `index.html` | Garuda Lab landing page with interactive 3D ESP32-WROOM-32 studio and pinout |
+| `studio.html` | Control Center web app: flash firmware, serial console, device customization, payload studio |
 | `firmware/*.js` | Bundled images: Garuda classic ESP32 plus the Garuda Suite family (Suite, Wi-Fi Analyzer, GPIO tester, Open-Wi-Fi demo) |
 | `firmware/src/*.cpp` | PlatformIO sketches for the Garuda, Suite family and Open-Wi-Fi demo builds |
 | `firmware/marauder/esp32-wroom-32/` | ESP32 Marauder images used by the Marauder updater |
@@ -60,7 +61,7 @@ ESP32) and compatible with ESP32-S3 / ESP32-C5 builds.
 
 ## Open the app
 
-Web Serial needs Chrome, Edge or Brave. Either open `index.html` directly, or
+Web Serial needs Chrome, Edge or Brave. Either open `index.html` directly (launch the Control Center via **Launch Flasher** → `studio.html`), or
 (most reliable) serve it locally:
 
 ```bash
@@ -178,7 +179,7 @@ Reload the page, then Flash → **Firmware source** → the new build. To add a 
 sketch: put `your_main.cpp` in `firmware/src/`, add an env with
 `build_src_filter = +<your_main.cpp>`, add it to `$envs` in
 `build_bundles.ps1`, and add a profile in `assets/app.js` (`FW_PROFILES`) plus
-an `<option>` in `index.html`.
+an `<option>` in `studio.html`.
 
 Only one firmware runs per board — flashing replaces the installed one.
 

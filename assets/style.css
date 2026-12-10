@@ -124,7 +124,9 @@ code {
   overflow-y: auto;
 }
 
-.brand { display: flex; align-items: center; gap: 11px; padding: 2px 8px; border-radius: var(--r-sm); }
+.brand { display: flex; align-items: center; gap: 11px; padding: 4px 8px; border-radius: var(--r-sm); transition: background .12s; }
+.brand:hover { background: var(--panel-2); }
+.brand:hover .brand-name { color: var(--accent); transition: color .12s; }
 .brand-mark { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 8px; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
 .brand-name {

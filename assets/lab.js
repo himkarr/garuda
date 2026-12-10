@@ -152,7 +152,7 @@
       hero3d = new Engine.Esp32Viewport(heroCanvas, {
         yaw: 0.60,
         pitch: 0.46,
-        dist: 7.4,
+        dist: 9.0,
         autoSpin: true,
         onPartSelect: syncStageUi
       });
