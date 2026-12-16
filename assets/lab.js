@@ -149,18 +149,22 @@
     }
 
     if (heroCanvas) {
-      hero3d = new Engine.Esp32Viewport(heroCanvas, {
-        yaw: 0.60,
-        pitch: 0.46,
-        dist: 9.0,
-        autoSpin: true,
-        onPartSelect: syncStageUi
-      });
-      hero3d.focusPart('all', true);
+      const bootHeroViewport = () => {
+        hero3d = new Engine.Esp32Viewport(heroCanvas, {
+          yaw: 0.60,
+          pitch: 0.46,
+          dist: 9.0,
+          autoSpin: true,
+          onPartSelect: syncStageUi
+        });
+        hero3d.focusPart('all', true);
+      };
+
+      requestAnimationFrame(bootHeroViewport);
 
       toolChips.forEach((chip) => {
         chip.addEventListener('click', () => {
-          hero3d.focusPart(chip.dataset.part, true);
+          if (hero3d) hero3d.focusPart(chip.dataset.part, true);
         });
       });
 
@@ -168,25 +172,27 @@
         btn.addEventListener('click', () => {
           presetBtns.forEach((b) => b.classList.remove('is-active'));
           btn.classList.add('is-active');
-          hero3d.setPreset(btn.dataset.heroPreset);
+          if (hero3d) hero3d.setPreset(btn.dataset.heroPreset);
         });
       });
 
       const btnIn = byId('btnZoomIn');
       const btnOut = byId('btnZoomOut');
       const btnReset = byId('btnResetCam');
-      if (btnIn) btnIn.addEventListener('click', () => hero3d.zoomBy(-0.8));
-      if (btnOut) btnOut.addEventListener('click', () => hero3d.zoomBy(0.8));
+      if (btnIn) btnIn.addEventListener('click', () => { if (hero3d) hero3d.zoomBy(-0.8); });
+      if (btnOut) btnOut.addEventListener('click', () => { if (hero3d) hero3d.zoomBy(0.8); });
       if (btnReset) {
         btnReset.addEventListener('click', () => {
           presetBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.heroPreset === 'iso'));
-          hero3d.setPreset('iso');
+          if (hero3d) hero3d.setPreset('iso');
         });
       }
 
       if ('IntersectionObserver' in window) {
         const visIo = new IntersectionObserver((entries) => {
-          for (const entry of entries) hero3d.setVisible(entry.isIntersecting);
+          for (const entry of entries) {
+            if (hero3d) hero3d.setVisible(entry.isIntersecting);
+          }
         }, { threshold: 0.01 });
         visIo.observe(heroCanvas);
       }

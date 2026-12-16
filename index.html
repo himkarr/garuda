@@ -1,50 +1,157 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
   <title>GARUDA LAB · ESP32-WROOM-32 Hardware Studio &amp; Web Serial Flasher</title>
-  <meta name="description" content="Garuda Lab by Himkar — Interactive 3D ESP32-WROOM-32 hardware studio, readable 38-pin GPIO pinout, Web Serial firmware flasher, BLE HID payloads, and live 2.4 GHz telemetry.">
-  <meta name="keywords" content="Garuda Lab, Garuda, Himkar, ESP32-WROOM-32, ESP32 Web Serial Flasher, esptool-js, ESP32 Pinout, CP210x, BLE HID, ESP32 Marauder">
+  <meta name="description"
+    content="Garuda Lab by Himkar — Interactive 3D ESP32-WROOM-32 hardware studio, readable 38-pin GPIO pinout, browser Web Serial firmware flasher, BLE HID payloads, ESP32 Marauder updater, and live 2.4 GHz telemetry.">
+  <meta name="keywords"
+    content="Garuda Lab, Garuda, Himkar, garudalab.cv, ESP32-WROOM-32, ESP32-WROOM-32U, ESP32 Web Serial Flasher, esptool-js, ESP32 Pinout, CP210x UART, BLE HID, ESP32 Marauder, Web Serial API">
   <meta name="author" content="Himkar">
   <meta name="creator" content="Himkar">
-  <meta name="robots" content="index, follow">
+  <meta name="publisher" content="Himkar">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="canonical" href="https://garudalab.cv/">
-  <meta property="og:title" content="GARUDA LAB · Flash the ESP32 From Your Browser">
-  <meta property="og:description" content="Silicon to Signal by Himkar. Interactive 3D ESP32-WROOM-32 hardware studio, readable pinout, Web Serial firmware flashing, BLE HID payloads, and live telemetry.">
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
+  <meta property="og:title" content="GARUDA LAB · Flash ESP32-WROOM-32 From Your Browser">
+  <meta property="og:description"
+    content="Silicon to Signal by Himkar. Interactive 3D ESP32-WROOM-32 hardware studio, readable pinout, browser Web Serial firmware flashing, BLE HID payloads, and live Wi-Fi/BLE telemetry.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://garudalab.cv/">
   <meta property="og:site_name" content="Garuda Lab">
   <meta property="og:locale" content="en_US">
-  <meta property="og:image" content="https://garudalab.cv/assets/logo.svg">
+  <meta property="og:image" content="https://garudalab.cv/assets/og-card.svg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Garuda Lab ESP32-WROOM-32 Hardware Studio and Web Serial Flasher by Himkar">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="GARUDA LAB · Flash the ESP32 From Your Browser">
-  <meta name="twitter:description" content="Interactive 3D ESP32-WROOM-32 hardware studio, readable pinout, and browser Web Serial flasher by Himkar.">
+  <meta name="twitter:title" content="GARUDA LAB · Flash ESP32-WROOM-32 From Your Browser">
+  <meta name="twitter:description"
+    content="Interactive 3D ESP32-WROOM-32 hardware studio, 38-pin GPIO map, and browser Web Serial flasher by Himkar.">
+  <meta name="twitter:image" content="https://garudalab.cv/assets/og-card.svg">
   <meta name="theme-color" content="#0b0b0d">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/lab.css" as="style">
   <link rel="stylesheet" href="assets/lab.css">
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
-      "name": "Garuda Lab",
-      "alternateName": "Garuda ESP32 Control Center",
-      "url": "https://garudalab.cv/",
-      "applicationCategory": "DeveloperApplication",
-      "operatingSystem": "Web Browser (Chrome, Edge, Brave via Web Serial)",
-      "description": "Interactive 3D ESP32-WROOM-32 hardware studio, readable pinout, browser Web Serial firmware flasher, BLE HID payload studio, and live Wi-Fi/BLE telemetry.",
-      "author": {
-        "@type": "Person",
-        "name": "Himkar"
-      },
-      "creator": {
-        "@type": "Person",
-        "name": "Himkar"
-      }
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://garudalab.cv/#website",
+          "name": "Garuda Lab",
+          "alternateName": ["Garuda ESP32 Studio", "Garuda Control Center"],
+          "url": "https://garudalab.cv/",
+          "inLanguage": "en-US",
+          "publisher": { "@id": "https://garudalab.cv/#author" }
+        },
+        {
+          "@type": "Person",
+          "@id": "https://garudalab.cv/#author",
+          "name": "Himkar",
+          "url": "https://github.com/himkarr",
+          "sameAs": ["https://github.com/himkarr/garuda"]
+        },
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://garudalab.cv/#app",
+          "name": "Garuda Lab",
+          "alternateName": "Garuda ESP32 Control Center",
+          "url": "https://garudalab.cv/",
+          "mainEntityOfPage": "https://garudalab.cv/",
+          "applicationCategory": "DeveloperApplication",
+          "operatingSystem": "Windows, macOS, Linux (Chrome, Edge, Brave via Web Serial)",
+          "browserRequirements": "Requires Web Serial API (Chrome, Edge, or Brave)",
+          "softwareVersion": "2.0",
+          "isAccessibleForFree": true,
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          "description": "Interactive 3D ESP32-WROOM-32 hardware studio, readable 38-pin GPIO pinout, browser Web Serial firmware flasher, BLE HID payload studio, and live 2.4 GHz Wi-Fi/BLE telemetry.",
+          "keywords": "ESP32-WROOM-32, Web Serial Flasher, esptool-js, CP210x, BLE HID, ESP32 Marauder, Garuda Lab, Himkar",
+          "featureList": [
+            "Interactive 3D ESP32-WROOM-32 hardware viewer with component disassembly",
+            "Grouped 38-pin GPIO bus reference (Power, ADC, Touch, UART, I2C, SPI)",
+            "Browser Web Serial firmware flasher via esptool-js with zero local toolchain",
+            "BLE HID payload compiler, live 2.4 GHz Wi-Fi analyzer, and passive BLE scanner",
+            "ESP32 Marauder updater and custom ESP-IDF .bin flashing"
+          ],
+          "screenshot": "https://garudalab.cv/assets/og-card.svg",
+          "author": { "@id": "https://garudalab.cv/#author" },
+          "creator": { "@id": "https://garudalab.cv/#author" }
+        },
+        {
+          "@type": "HowTo",
+          "name": "How to Flash an ESP32-WROOM-32 From Your Browser",
+          "description": "Flash ESP32 firmware over USB using Web Serial and esptool-js with no Python or PlatformIO install.",
+          "step": [
+            {
+              "@type": "HowToStep",
+              "position": 1,
+              "name": "Connect USB",
+              "text": "Plug in with a data USB cable and grant the CP210x port in the top bar."
+            },
+            {
+              "@type": "HowToStep",
+              "position": 2,
+              "name": "Pick Firmware",
+              "text": "Select Garuda BLE+HID, Suite, Analyzer, Marauder, or custom .bin files."
+            },
+            {
+              "@type": "HowToStep",
+              "position": 3,
+              "name": "Flash",
+              "text": "Write bootloader (0x1000), partitions (0x8000), and app (0x10000) over USB."
+            },
+            {
+              "@type": "HowToStep",
+              "position": 4,
+              "name": "Monitor",
+              "text": "Open the serial console or Live tab at 115200 baud to inspect telemetry."
+            }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Which browsers support Garuda Lab Web Serial flashing?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Chrome, Edge, and Brave support the Web Serial API required to flash ESP32-WROOM-32 boards directly from your browser without installing Python or PlatformIO."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Do I need a driver for the ESP32-WROOM-32 USB port?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Classic ESP32 boards communicate through a Silicon Labs CP210x USB-to-UART bridge (0x10C4) over a data USB cable. Install the CP210x VCP driver if no serial port appears."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What firmware builds can I flash with Garuda Lab?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "You can flash Garuda BLE+HID, Garuda Suite & Live Control, 2.4 GHz Wi-Fi Analyzer, Open-Wi-Fi Guestbook Portal, ESP32 Marauder v1.21.1, or custom ESP-IDF .bin files."
+              }
+            }
+          ]
+        }
+      ]
     }
   </script>
 </head>
+
 <body>
 
   <!-- ================= SUBTLE MATTE NOISE OVERLAY ================= -->
@@ -53,44 +160,58 @@
   <!-- ================= ICON SPRITE ================= -->
   <svg width="0" height="0" class="sr-sprite" aria-hidden="true">
     <symbol id="i-garuda" viewBox="0 0 64 64">
-      <circle cx="32" cy="32" r="24" fill="none" stroke="currentColor" stroke-width="4.5"/>
-      <path d="M32 16v32M16 32h32" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
-      <circle cx="32" cy="32" r="6" fill="#e8501a"/>
+      <circle cx="32" cy="32" r="24" fill="none" stroke="currentColor" stroke-width="4.5" />
+      <path d="M32 16v32M16 32h32" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" />
+      <circle cx="32" cy="32" r="6" fill="#e8501a" />
     </symbol>
     <symbol id="i-arrow-tr" viewBox="0 0 24 24">
-      <path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+        stroke-linejoin="round" />
     </symbol>
     <symbol id="i-arrow-r" viewBox="0 0 24 24">
-      <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+        stroke-linejoin="round" />
     </symbol>
     <symbol id="i-bolt" viewBox="0 0 24 24">
-      <path d="M13 2 4.5 13.5H11l-1 8.5L19.5 10H13l1-8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="M13 2 4.5 13.5H11l-1 8.5L19.5 10H13l1-8Z" fill="none" stroke="currentColor" stroke-width="1.7"
+        stroke-linejoin="round" />
     </symbol>
     <symbol id="i-chip" viewBox="0 0 24 24">
-      <rect x="6" y="6" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/>
-      <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+      <rect x="6" y="6" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.7" />
+      <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" fill="none" stroke="currentColor"
+        stroke-width="1.7" stroke-linecap="round" />
     </symbol>
     <symbol id="i-wifi" viewBox="0 0 24 24">
-      <path d="M4 9a13 13 0 0 1 16 0M7 12.5a8.5 8.5 0 0 1 10 0M10 16a4.5 4.5 0 0 1 4 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-      <circle cx="12" cy="19.5" r="1.4" fill="currentColor"/>
+      <path d="M4 9a13 13 0 0 1 16 0M7 12.5a8.5 8.5 0 0 1 10 0M10 16a4.5 4.5 0 0 1 4 0" fill="none"
+        stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+      <circle cx="12" cy="19.5" r="1.4" fill="currentColor" />
     </symbol>
     <symbol id="i-bt" viewBox="0 0 24 24">
-      <path d="m8 7 8 10-4 4V3l4 4-8 10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="m8 7 8 10-4 4V3l4 4-8 10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+        stroke-linejoin="round" />
     </symbol>
     <symbol id="i-layers" viewBox="0 0 24 24">
-      <path d="m12 3 9 5-9 5-9-5 9-5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
-      <path d="m3 13 9 5 9-5M3 17l9 5 9-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="m12 3 9 5-9 5-9-5 9-5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+      <path d="m3 13 9 5 9-5M3 17l9 5 9-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+        stroke-linejoin="round" />
     </symbol>
     <symbol id="i-globe" viewBox="0 0 24 24">
-      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/>
-      <path d="M3 12h18M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7" />
+      <path d="M3 12h18M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18" fill="none" stroke="currentColor"
+        stroke-width="1.5" />
     </symbol>
     <symbol id="i-shield" viewBox="0 0 24 24">
-      <path d="M12 3 4.5 6.2v5.4c0 4.9 3.2 8.7 7.5 9.9 4.3-1.2 7.5-5 7.5-9.9V6.2L12 3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
-      <path d="m9.5 12.2 1.8 1.8 3.6-3.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M12 3 4.5 6.2v5.4c0 4.9 3.2 8.7 7.5 9.9 4.3-1.2 7.5-5 7.5-9.9V6.2L12 3Z" fill="none"
+        stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+      <path d="m9.5 12.2 1.8 1.8 3.6-3.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+        stroke-linejoin="round" />
     </symbol>
     <symbol id="i-menu" viewBox="0 0 24 24">
-      <path d="M4 8h16M4 16h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M4 8h16M4 16h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+    </symbol>
+    <symbol id="i-github" viewBox="0 0 24 24">
+      <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65S8.93 17.38 9 18v4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M9 18c-4.51 2-5-2-7-2" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
     </symbol>
   </svg>
 
@@ -104,7 +225,9 @@
     <div class="matte-header">
       <div class="header-left">
         <a href="#overview" class="matte-pill brand-pill" aria-label="Garuda Lab Home">
-          <svg class="brand-glyph" aria-hidden="true"><use href="#i-garuda"/></svg>
+          <svg class="brand-glyph" aria-hidden="true">
+            <use href="#i-garuda" />
+          </svg>
           <span class="brand-word">GARUDA</span>
           <span class="brand-tag">LAB</span>
         </a>
@@ -123,12 +246,20 @@
 
       <div class="header-right">
         <div class="matte-pill action-pill">
-          <a href="studio.html" class="action-link">Control Center</a>
-          <a href="studio.html" class="action-link action-accent">Flasher <svg class="ico-sm" aria-hidden="true"><use href="#i-arrow-tr"/></svg></a>
+          <a href="https://github.com/himkarr/garuda" target="_blank" rel="noopener noreferrer" class="action-link action-gh" aria-label="Garuda on GitHub" title="Star Garuda on GitHub">
+            <svg class="ico-sm ico-gh" aria-hidden="true"><use href="#i-github" /></svg>
+            <span>GitHub</span>
+          </a>
+          <a href="studio.html" class="action-link action-accent">Flasher <svg class="ico-sm" aria-hidden="true">
+              <use href="#i-arrow-tr" />
+            </svg></a>
         </div>
 
-        <button class="matte-pill mobile-menu-btn" id="mobileMenuBtn" type="button" aria-expanded="false" aria-controls="mobileDrawer" aria-label="Toggle navigation menu">
-          <svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg>
+        <button class="matte-pill mobile-menu-btn" id="mobileMenuBtn" type="button" aria-expanded="false"
+          aria-controls="mobileDrawer" aria-label="Toggle navigation menu">
+          <svg class="ico" aria-hidden="true">
+            <use href="#i-menu" />
+          </svg>
         </button>
       </div>
     </div>
@@ -139,6 +270,7 @@
       <a href="#capabilities" class="drawer-link">What You Can Build</a>
       <a href="#flashing" class="drawer-link">How It Flashes</a>
       <a href="#preview" class="drawer-link">Browser Flasher</a>
+      <a href="https://github.com/himkarr/garuda" target="_blank" rel="noopener noreferrer" class="drawer-link">GitHub · Star</a>
       <a href="studio.html" class="drawer-link drawer-cta">Launch Flasher</a>
     </div>
   </header>
@@ -149,17 +281,39 @@
     <section class="hero" id="overview">
       <!-- RANDOMLY SCATTERED HARDWARE CALIBRATION MARKS IN BG -->
       <div class="hero-bg-elements" aria-hidden="true">
-        <svg class="bg-mark bg-m1" width="22" height="22" viewBox="0 0 22 22"><path d="M11 0v22M0 11h22" stroke="currentColor" stroke-width="1"/></svg>
+        <svg class="bg-mark bg-m1" width="22" height="22" viewBox="0 0 22 22">
+          <path d="M11 0v22M0 11h22" stroke="currentColor" stroke-width="1" />
+        </svg>
         <span class="bg-mark bg-mono bg-m2">240MHz // LX6</span>
-        <svg class="bg-mark bg-m3" width="28" height="28" viewBox="0 0 28 28"><path d="M1 10V1h9" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="15" cy="15" r="2.2" fill="#ff5a1f"/></svg>
-        <svg class="bg-mark bg-m4" width="38" height="24" viewBox="0 0 38 24"><circle cx="5" cy="5" r="1.4" fill="currentColor"/><circle cx="15" cy="5" r="1.4" fill="currentColor"/><circle cx="25" cy="5" r="1.4" fill="currentColor"/><circle cx="5" cy="14" r="1.4" fill="currentColor"/><circle cx="15" cy="14" r="1.4" fill="currentColor"/><circle cx="25" cy="14" r="1.4" fill="currentColor"/></svg>
+        <svg class="bg-mark bg-m3" width="28" height="28" viewBox="0 0 28 28">
+          <path d="M1 10V1h9" fill="none" stroke="currentColor" stroke-width="1" />
+          <circle cx="15" cy="15" r="2.2" fill="#ff5a1f" />
+        </svg>
+        <svg class="bg-mark bg-m4" width="38" height="24" viewBox="0 0 38 24">
+          <circle cx="5" cy="5" r="1.4" fill="currentColor" />
+          <circle cx="15" cy="5" r="1.4" fill="currentColor" />
+          <circle cx="25" cy="5" r="1.4" fill="currentColor" />
+          <circle cx="5" cy="14" r="1.4" fill="currentColor" />
+          <circle cx="15" cy="14" r="1.4" fill="currentColor" />
+          <circle cx="25" cy="14" r="1.4" fill="currentColor" />
+        </svg>
         <span class="bg-mark bg-mono bg-m5">VID 0x10C4</span>
-        <svg class="bg-mark bg-m6" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="0.9" stroke-dasharray="3 3"/><circle cx="16" cy="16" r="2" fill="currentColor"/></svg>
-        <svg class="bg-mark bg-m7" width="44" height="16" viewBox="0 0 44 16"><path d="M2 14V6M8 14V2M14 14V8M20 14V4M26 14V10M32 14V3M38 14V7" stroke="currentColor" stroke-width="1.2"/></svg>
+        <svg class="bg-mark bg-m6" width="32" height="32" viewBox="0 0 32 32">
+          <circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="0.9" stroke-dasharray="3 3" />
+          <circle cx="16" cy="16" r="2" fill="currentColor" />
+        </svg>
+        <svg class="bg-mark bg-m7" width="44" height="16" viewBox="0 0 44 16">
+          <path d="M2 14V6M8 14V2M14 14V8M20 14V4M26 14V10M32 14V3M38 14V7" stroke="currentColor" stroke-width="1.2" />
+        </svg>
         <span class="bg-mark bg-mono bg-m8">3.3V · IO</span>
-        <svg class="bg-mark bg-m9" width="20" height="20" viewBox="0 0 20 20"><path d="M10 3v14M3 10h14" stroke="#ff5a1f" stroke-width="1.1"/><path d="M19 10v9h-9" fill="none" stroke="currentColor" stroke-width="1"/></svg>
+        <svg class="bg-mark bg-m9" width="20" height="20" viewBox="0 0 20 20">
+          <path d="M10 3v14M3 10h14" stroke="#ff5a1f" stroke-width="1.1" />
+          <path d="M19 10v9h-9" fill="none" stroke="currentColor" stroke-width="1" />
+        </svg>
         <span class="bg-mark bg-mono bg-m10">2.4G_RF</span>
-        <svg class="bg-mark bg-m11" width="16" height="40" viewBox="0 0 16 40"><path d="M0 4h8M0 10h4M0 16h10M0 22h4M0 28h7M0 34h4" stroke="currentColor" stroke-width="1"/></svg>
+        <svg class="bg-mark bg-m11" width="16" height="40" viewBox="0 0 16 40">
+          <path d="M0 4h8M0 10h4M0 16h10M0 22h4M0 28h7M0 34h4" stroke="currentColor" stroke-width="1" />
+        </svg>
         <span class="bg-mark bg-sq bg-m12"></span>
         <span class="bg-mark bg-kanji bg-k1">迦楼羅</span>
         <span class="bg-mark bg-kanji bg-kanji-v bg-k2">迦楼羅</span>
@@ -173,17 +327,22 @@
             <span class="line-mask"><span class="line-inner text-orange">In your browser.</span></span>
           </h1>
           <p class="hero-lead">
-            Flash firmware over Web Serial, drive the serial console, and scan 2.4 GHz Wi-Fi &amp; BLE<br class="desktop-br">
+            Flash firmware over Web Serial, drive the serial console, and scan 2.4 GHz Wi-Fi &amp; BLE<br
+              class="desktop-br">
             on ESP32-WROOM-32 — zero local toolchain required.
           </p>
           <div class="hero-actions">
             <a href="studio.html" class="btn-solid">
               <span>Launch Flasher</span>
-              <svg class="ico" aria-hidden="true"><use href="#i-bolt"/></svg>
+              <svg class="ico" aria-hidden="true">
+                <use href="#i-bolt" />
+              </svg>
             </a>
             <a href="#hardware" class="btn-secondary">
               <span>Board Anatomy</span>
-              <svg class="ico" aria-hidden="true"><use href="#i-arrow-r"/></svg>
+              <svg class="ico" aria-hidden="true">
+                <use href="#i-arrow-r" />
+              </svg>
             </a>
           </div>
         </div>
@@ -191,7 +350,8 @@
         <!-- SLEEK SEAMLESS 3D VIEWER WITH BOTTOM CONTROLS & SPEC BAR -->
         <div class="hero-stage reveal-up" data-delay="160">
           <div class="canvas-box hero-canvas-box">
-            <canvas id="heroEspCanvas" aria-label="Interactive 3D matte model of ESP32-WROOM-32 development board"></canvas>
+            <canvas id="heroEspCanvas"
+              aria-label="Interactive 3D matte model of ESP32-WROOM-32 development board"></canvas>
             <div class="canvas-hint">DRAG TO ORBIT · CLICK COMPONENT TO DISASSEMBLE</div>
             <div class="zoom-controls">
               <button type="button" class="mini-btn" id="btnZoomOut" aria-label="Zoom out">−</button>
@@ -219,7 +379,8 @@
             <div class="spec-bottom-lead">
               <span class="spec-kicker" id="heroActivePartKicker">ESP32-WROOM-32U DEVKIT</span>
               <strong class="spec-title" id="heroActivePartTitle">ESP-WROOM-32U</strong>
-              <span class="spec-desc" id="heroActivePartDesc">Dual-core Xtensa LX6 @ 240 MHz, 520 KB SRAM, 4 MB flash, CP210x bridge, U.FL port.</span>
+              <span class="spec-desc" id="heroActivePartDesc">Dual-core Xtensa LX6 @ 240 MHz, 520 KB SRAM, 4 MB flash,
+                CP210x bridge, U.FL port.</span>
             </div>
             <div class="spec-bottom-cells">
               <div><span>CPU</span><b>2× LX6 240 MHz</b></div>
@@ -236,10 +397,17 @@
     <section class="section-tan hardware-section" id="hardware">
       <div class="hero-bg-elements section-bg-light" aria-hidden="true">
         <span class="bg-mark bg-kanji bg-kanji-v bg-s1">迦楼羅</span>
-        <svg class="bg-mark bg-s2" width="24" height="24" viewBox="0 0 24 24"><path d="M12 0v24M0 12h24" stroke="currentColor" stroke-width="1"/></svg>
+        <svg class="bg-mark bg-s2" width="24" height="24" viewBox="0 0 24 24">
+          <path d="M12 0v24M0 12h24" stroke="currentColor" stroke-width="1" />
+        </svg>
         <span class="bg-mark bg-mono bg-s3">GPIO_38 // IO</span>
-        <svg class="bg-mark bg-s4" width="26" height="26" viewBox="0 0 26 26"><path d="M1 10V1h9" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="15" cy="15" r="2.2" fill="#e8501a"/></svg>
-        <svg class="bg-mark bg-s5" width="16" height="36" viewBox="0 0 16 36"><path d="M0 4h8M0 10h4M0 16h11M0 22h5M0 28h8" stroke="currentColor" stroke-width="1"/></svg>
+        <svg class="bg-mark bg-s4" width="26" height="26" viewBox="0 0 26 26">
+          <path d="M1 10V1h9" fill="none" stroke="currentColor" stroke-width="1" />
+          <circle cx="15" cy="15" r="2.2" fill="#e8501a" />
+        </svg>
+        <svg class="bg-mark bg-s5" width="16" height="36" viewBox="0 0 16 36">
+          <path d="M0 4h8M0 10h4M0 16h11M0 22h5M0 28h8" stroke="currentColor" stroke-width="1" />
+        </svg>
       </div>
       <div class="container">
         <div class="tan-header-grid reveal-up">
@@ -248,108 +416,144 @@
             <h2 class="display-xl dark-ink">INSIDE THE <span class="text-orange">WROOM-32.</span></h2>
           </div>
           <p class="tan-lead">
-            Top-down layout of the ESP32-WROOM-32U DevKit and a readable bus reference. Classic ESP32 boards have no native USB — flashing runs through the CP210x UART bridge over a data USB cable.
+            Top-down layout of the ESP32-WROOM-32U DevKit and a readable bus reference. Classic ESP32 boards have no
+            native USB — flashing runs through the CP210x UART bridge over a data USB cable.
           </p>
         </div>
 
         <!-- ANNOTATED TOP-DOWN CAD DIAGRAM (ALL LABELS >= 12px) -->
         <div class="anatomy-cad-card reveal-up">
-          <svg viewBox="0 0 1120 470" class="board-cad-svg" role="img" aria-label="Annotated top-down diagram of ESP32-WROOM-32 development board">
+          <svg viewBox="0 0 1120 470" class="board-cad-svg" role="img"
+            aria-label="Annotated top-down diagram of ESP32-WROOM-32 development board">
             <defs>
               <pattern id="cadGrid" width="40" height="40" patternUnits="userSpaceOnUse">
-                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#c7c1b4" stroke-width="0.7"/>
+                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#c7c1b4" stroke-width="0.7" />
               </pattern>
             </defs>
-            <rect x="0" y="0" width="1120" height="470" fill="url(#cadGrid)"/>
+            <rect x="0" y="0" width="1120" height="470" fill="url(#cadGrid)" />
 
             <!-- Horizontal PCB -->
-            <rect x="330" y="105" width="460" height="250" rx="14" fill="#141518" stroke="#0b0b0d" stroke-width="2"/>
-            <circle cx="352" cy="127" r="8" fill="#e5e0d5" stroke="#c69d4b" stroke-width="3"/>
-            <circle cx="352" cy="333" r="8" fill="#e5e0d5" stroke="#c69d4b" stroke-width="3"/>
-            <circle cx="768" cy="127" r="8" fill="#e5e0d5" stroke="#c69d4b" stroke-width="3"/>
-            <circle cx="768" cy="333" r="8" fill="#e5e0d5" stroke="#c69d4b" stroke-width="3"/>
+            <rect x="330" y="105" width="460" height="250" rx="14" fill="#141518" stroke="#0b0b0d" stroke-width="2" />
+            <circle cx="352" cy="127" r="8" fill="#e5e0d5" stroke="#c69d4b" stroke-width="3" />
+            <circle cx="352" cy="333" r="8" fill="#e5e0d5" stroke="#c69d4b" stroke-width="3" />
+            <circle cx="768" cy="127" r="8" fill="#e5e0d5" stroke="#c69d4b" stroke-width="3" />
+            <circle cx="768" cy="333" r="8" fill="#e5e0d5" stroke="#c69d4b" stroke-width="3" />
 
             <!-- Pin Header Rows -->
             <g fill="#c9a04e">
-              <rect x="380" y="113" width="12" height="14" rx="2"/><rect x="400" y="113" width="12" height="14" rx="2"/>
-              <rect x="420" y="113" width="12" height="14" rx="2"/><rect x="440" y="113" width="12" height="14" rx="2"/>
-              <rect x="460" y="113" width="12" height="14" rx="2"/><rect x="480" y="113" width="12" height="14" rx="2"/>
-              <rect x="500" y="113" width="12" height="14" rx="2"/><rect x="520" y="113" width="12" height="14" rx="2"/>
-              <rect x="540" y="113" width="12" height="14" rx="2"/><rect x="560" y="113" width="12" height="14" rx="2"/>
-              <rect x="580" y="113" width="12" height="14" rx="2"/><rect x="600" y="113" width="12" height="14" rx="2"/>
-              <rect x="620" y="113" width="12" height="14" rx="2"/><rect x="640" y="113" width="12" height="14" rx="2"/>
-              <rect x="660" y="113" width="12" height="14" rx="2"/><rect x="680" y="113" width="12" height="14" rx="2"/>
-              <rect x="700" y="113" width="12" height="14" rx="2"/><rect x="720" y="113" width="12" height="14" rx="2"/>
-              <rect x="740" y="113" width="12" height="14" rx="2"/>
+              <rect x="380" y="113" width="12" height="14" rx="2" />
+              <rect x="400" y="113" width="12" height="14" rx="2" />
+              <rect x="420" y="113" width="12" height="14" rx="2" />
+              <rect x="440" y="113" width="12" height="14" rx="2" />
+              <rect x="460" y="113" width="12" height="14" rx="2" />
+              <rect x="480" y="113" width="12" height="14" rx="2" />
+              <rect x="500" y="113" width="12" height="14" rx="2" />
+              <rect x="520" y="113" width="12" height="14" rx="2" />
+              <rect x="540" y="113" width="12" height="14" rx="2" />
+              <rect x="560" y="113" width="12" height="14" rx="2" />
+              <rect x="580" y="113" width="12" height="14" rx="2" />
+              <rect x="600" y="113" width="12" height="14" rx="2" />
+              <rect x="620" y="113" width="12" height="14" rx="2" />
+              <rect x="640" y="113" width="12" height="14" rx="2" />
+              <rect x="660" y="113" width="12" height="14" rx="2" />
+              <rect x="680" y="113" width="12" height="14" rx="2" />
+              <rect x="700" y="113" width="12" height="14" rx="2" />
+              <rect x="720" y="113" width="12" height="14" rx="2" />
+              <rect x="740" y="113" width="12" height="14" rx="2" />
 
-              <rect x="380" y="333" width="12" height="14" rx="2"/><rect x="400" y="333" width="12" height="14" rx="2"/>
-              <rect x="420" y="333" width="12" height="14" rx="2"/><rect x="440" y="333" width="12" height="14" rx="2"/>
-              <rect x="460" y="333" width="12" height="14" rx="2"/><rect x="480" y="333" width="12" height="14" rx="2"/>
-              <rect x="500" y="333" width="12" height="14" rx="2"/><rect x="520" y="333" width="12" height="14" rx="2"/>
-              <rect x="540" y="333" width="12" height="14" rx="2"/><rect x="560" y="333" width="12" height="14" rx="2"/>
-              <rect x="580" y="333" width="12" height="14" rx="2"/><rect x="600" y="333" width="12" height="14" rx="2"/>
-              <rect x="620" y="333" width="12" height="14" rx="2"/><rect x="640" y="333" width="12" height="14" rx="2"/>
-              <rect x="660" y="333" width="12" height="14" rx="2"/><rect x="680" y="333" width="12" height="14" rx="2"/>
-              <rect x="700" y="333" width="12" height="14" rx="2"/><rect x="720" y="333" width="12" height="14" rx="2"/>
-              <rect x="740" y="333" width="12" height="14" rx="2"/>
+              <rect x="380" y="333" width="12" height="14" rx="2" />
+              <rect x="400" y="333" width="12" height="14" rx="2" />
+              <rect x="420" y="333" width="12" height="14" rx="2" />
+              <rect x="440" y="333" width="12" height="14" rx="2" />
+              <rect x="460" y="333" width="12" height="14" rx="2" />
+              <rect x="480" y="333" width="12" height="14" rx="2" />
+              <rect x="500" y="333" width="12" height="14" rx="2" />
+              <rect x="520" y="333" width="12" height="14" rx="2" />
+              <rect x="540" y="333" width="12" height="14" rx="2" />
+              <rect x="560" y="333" width="12" height="14" rx="2" />
+              <rect x="580" y="333" width="12" height="14" rx="2" />
+              <rect x="600" y="333" width="12" height="14" rx="2" />
+              <rect x="620" y="333" width="12" height="14" rx="2" />
+              <rect x="640" y="333" width="12" height="14" rx="2" />
+              <rect x="660" y="333" width="12" height="14" rx="2" />
+              <rect x="680" y="333" width="12" height="14" rx="2" />
+              <rect x="700" y="333" width="12" height="14" rx="2" />
+              <rect x="720" y="333" width="12" height="14" rx="2" />
+              <rect x="740" y="333" width="12" height="14" rx="2" />
             </g>
 
             <!-- Antenna + U.FL -->
-            <rect x="342" y="155" width="58" height="150" rx="4" fill="#1d1e22" stroke="#45464c" stroke-width="1.5"/>
-            <path d="M352 268v-76h18v54h16v-54" fill="none" stroke="#c9a04e" stroke-width="4" stroke-linecap="square"/>
-            <circle cx="372" cy="288" r="10" fill="#c9a04e"/>
-            <circle cx="372" cy="288" r="4" fill="#0b0b0d"/>
+            <rect x="342" y="155" width="58" height="150" rx="4" fill="#1d1e22" stroke="#45464c" stroke-width="1.5" />
+            <path d="M352 268v-76h18v54h16v-54" fill="none" stroke="#c9a04e" stroke-width="4" stroke-linecap="square" />
+            <circle cx="372" cy="288" r="10" fill="#c9a04e" />
+            <circle cx="372" cy="288" r="4" fill="#0b0b0d" />
 
             <!-- RF Shield Can -->
-            <rect x="404" y="152" width="176" height="156" rx="6" fill="#a8acb3" stroke="#5d6067" stroke-width="2"/>
-            <rect x="414" y="162" width="156" height="136" rx="3" fill="none" stroke="#6c6f76" stroke-width="1.2"/>
-            <text x="492" y="218" text-anchor="middle" font-family="monospace" font-size="14" font-weight="700" fill="#121316">ESP-WROOM-32</text>
-            <text x="492" y="240" text-anchor="middle" font-family="monospace" font-size="12" fill="#2c2d31">LX6 · 240 MHz</text>
-            <text x="492" y="260" text-anchor="middle" font-family="monospace" font-size="12" fill="#2c2d31">4MB QSPI FLASH</text>
+            <rect x="404" y="152" width="176" height="156" rx="6" fill="#a8acb3" stroke="#5d6067" stroke-width="2" />
+            <rect x="414" y="162" width="156" height="136" rx="3" fill="none" stroke="#6c6f76" stroke-width="1.2" />
+            <text x="492" y="218" text-anchor="middle" font-family="monospace" font-size="14" font-weight="700"
+              fill="#121316">ESP-WROOM-32</text>
+            <text x="492" y="240" text-anchor="middle" font-family="monospace" font-size="12" fill="#2c2d31">LX6 · 240
+              MHz</text>
+            <text x="492" y="260" text-anchor="middle" font-family="monospace" font-size="12" fill="#2c2d31">4MB QSPI
+              FLASH</text>
 
             <!-- LDO, CP2102, Switches, USB -->
-            <rect x="606" y="162" width="44" height="28" rx="3" fill="#2a2b30" stroke="#7a7b82" stroke-width="1.2"/>
-            <rect x="652" y="206" width="48" height="48" rx="3" fill="#26272b" stroke="#c9a04e" stroke-width="1.5"/>
-            <circle cx="662" cy="216" r="3" fill="#e8501a"/>
-            <rect x="716" y="156" width="32" height="28" rx="3" fill="#82858c"/>
-            <circle cx="732" cy="170" r="7" fill="#141518"/>
-            <rect x="716" y="280" width="32" height="28" rx="3" fill="#82858c"/>
-            <circle cx="732" cy="294" r="7" fill="#141518"/>
-            <rect x="668" y="266" width="12" height="8" rx="1" fill="#e8501a"/>
-            <rect x="752" y="198" width="46" height="68" rx="4" fill="#a8acb3" stroke="#4d4e54" stroke-width="1.5"/>
+            <rect x="606" y="162" width="44" height="28" rx="3" fill="#2a2b30" stroke="#7a7b82" stroke-width="1.2" />
+            <rect x="652" y="206" width="48" height="48" rx="3" fill="#26272b" stroke="#c9a04e" stroke-width="1.5" />
+            <circle cx="662" cy="216" r="3" fill="#e8501a" />
+            <rect x="716" y="156" width="32" height="28" rx="3" fill="#82858c" />
+            <circle cx="732" cy="170" r="7" fill="#141518" />
+            <rect x="716" y="280" width="32" height="28" rx="3" fill="#82858c" />
+            <circle cx="732" cy="294" r="7" fill="#141518" />
+            <rect x="668" y="266" width="12" height="8" rx="1" fill="#e8501a" />
+            <rect x="752" y="198" width="46" height="68" rx="4" fill="#a8acb3" stroke="#4d4e54" stroke-width="1.5" />
 
             <!-- Leader Callouts (min 12.5px-15px) -->
-            <polyline points="370,196 278,86 232,86" fill="none" stroke="#111113" stroke-width="1.4"/>
-            <circle cx="370" cy="196" r="4.5" fill="#e8501a"/>
-            <text x="36" y="72" font-family="monospace" font-size="13" font-weight="700" fill="#b83a10">01 // 2.4 GHZ ANTENNA</text>
-            <text x="36" y="94" font-family="sans-serif" font-size="15" font-weight="700" fill="#111113">U.FL + PCB Meander</text>
+            <polyline points="370,196 278,86 232,86" fill="none" stroke="#111113" stroke-width="1.4" />
+            <circle cx="370" cy="196" r="4.5" fill="#e8501a" />
+            <text x="36" y="72" font-family="monospace" font-size="13" font-weight="700" fill="#b83a10">01 // 2.4 GHZ
+              ANTENNA</text>
+            <text x="36" y="94" font-family="sans-serif" font-size="15" font-weight="700" fill="#111113">U.FL + PCB
+              Meander</text>
             <text x="36" y="114" font-family="sans-serif" font-size="13" fill="#3f3c37">32U needs external U.FL</text>
 
-            <polyline points="492,152 492,56 426,56" fill="none" stroke="#111113" stroke-width="1.4"/>
-            <circle cx="492" cy="152" r="4.5" fill="#e8501a"/>
-            <text x="426" y="32" font-family="monospace" font-size="13" font-weight="700" fill="#b83a10">02 // XTENSA LX6 + FLASH</text>
-            <text x="426" y="52" font-family="sans-serif" font-size="15" font-weight="700" fill="#111113">Shielded ESP32-D0WDQ6 Core</text>
+            <polyline points="492,152 492,56 426,56" fill="none" stroke="#111113" stroke-width="1.4" />
+            <circle cx="492" cy="152" r="4.5" fill="#e8501a" />
+            <text x="426" y="32" font-family="monospace" font-size="13" font-weight="700" fill="#b83a10">02 // XTENSA
+              LX6 + FLASH</text>
+            <text x="426" y="52" font-family="sans-serif" font-size="15" font-weight="700" fill="#111113">Shielded
+              ESP32-D0WDQ6 Core</text>
 
-            <polyline points="546,347 546,416 446,416" fill="none" stroke="#111113" stroke-width="1.4"/>
-            <circle cx="546" cy="347" r="4.5" fill="#e8501a"/>
-            <text x="176" y="408" font-family="monospace" font-size="13" font-weight="700" fill="#b83a10">03 // 38-PIN HEADER MATRIX</text>
-            <text x="176" y="430" font-family="sans-serif" font-size="15" font-weight="700" fill="#111113">ADC · DAC · SPI · I2C · Touch</text>
+            <polyline points="546,347 546,416 446,416" fill="none" stroke="#111113" stroke-width="1.4" />
+            <circle cx="546" cy="347" r="4.5" fill="#e8501a" />
+            <text x="176" y="408" font-family="monospace" font-size="13" font-weight="700" fill="#b83a10">03 // 38-PIN
+              HEADER MATRIX</text>
+            <text x="176" y="430" font-family="sans-serif" font-size="15" font-weight="700" fill="#111113">ADC · DAC ·
+              SPI · I2C · Touch</text>
 
-            <polyline points="676,230 842,86 882,86" fill="none" stroke="#111113" stroke-width="1.4"/>
-            <circle cx="676" cy="230" r="4.5" fill="#e8501a"/>
-            <text x="882" y="72" font-family="monospace" font-size="13" font-weight="700" fill="#b83a10">04 // CP210x BRIDGE</text>
-            <text x="882" y="94" font-family="sans-serif" font-size="15" font-weight="700" fill="#111113">USB-to-UART (0x10C4)</text>
-            <text x="882" y="114" font-family="sans-serif" font-size="13" fill="#3f3c37">Web Serial auto-bootloader</text>
+            <polyline points="676,230 842,86 882,86" fill="none" stroke="#111113" stroke-width="1.4" />
+            <circle cx="676" cy="230" r="4.5" fill="#e8501a" />
+            <text x="882" y="72" font-family="monospace" font-size="13" font-weight="700" fill="#b83a10">04 // CP210x
+              BRIDGE</text>
+            <text x="882" y="94" font-family="sans-serif" font-size="15" font-weight="700" fill="#111113">USB-to-UART
+              (0x10C4)</text>
+            <text x="882" y="114" font-family="sans-serif" font-size="13" fill="#3f3c37">Web Serial
+              auto-bootloader</text>
 
-            <polyline points="798,232 882,232" fill="none" stroke="#111113" stroke-width="1.4"/>
-            <circle cx="798" cy="232" r="4.5" fill="#e8501a"/>
-            <text x="882" y="220" font-family="monospace" font-size="13" font-weight="700" fill="#b83a10">05 // USB + 3.3V LDO</text>
-            <text x="882" y="242" font-family="sans-serif" font-size="15" font-weight="700" fill="#111113">Data USB &amp; AMS1117</text>
+            <polyline points="798,232 882,232" fill="none" stroke="#111113" stroke-width="1.4" />
+            <circle cx="798" cy="232" r="4.5" fill="#e8501a" />
+            <text x="882" y="220" font-family="monospace" font-size="13" font-weight="700" fill="#b83a10">05 // USB +
+              3.3V LDO</text>
+            <text x="882" y="242" font-family="sans-serif" font-size="15" font-weight="700" fill="#111113">Data USB
+              &amp; AMS1117</text>
 
-            <polyline points="732,308 842,388 882,388" fill="none" stroke="#111113" stroke-width="1.4"/>
-            <circle cx="732" cy="308" r="4.5" fill="#e8501a"/>
-            <text x="882" y="378" font-family="monospace" font-size="13" font-weight="700" fill="#b83a10">06 // BOOT &amp; RESET</text>
-            <text x="882" y="400" font-family="sans-serif" font-size="15" font-weight="700" fill="#111113">EN / IO0 + GPIO2 LED</text>
+            <polyline points="732,308 842,388 882,388" fill="none" stroke="#111113" stroke-width="1.4" />
+            <circle cx="732" cy="308" r="4.5" fill="#e8501a" />
+            <text x="882" y="378" font-family="monospace" font-size="13" font-weight="700" fill="#b83a10">06 // BOOT
+              &amp; RESET</text>
+            <text x="882" y="400" font-family="sans-serif" font-size="15" font-weight="700" fill="#111113">EN / IO0 +
+              GPIO2 LED</text>
           </svg>
         </div>
 
@@ -361,46 +565,71 @@
               <span class="mono-meta dark-ink" id="pinGroupCount">POWER · 4 PINS</span>
             </div>
 
-            <svg viewBox="0 0 440 350" class="tidy-pinout-svg" id="tidyPinoutSvg" role="img" aria-label="Readable ESP32 functional pinout illustration">
-              <rect x="122" y="16" width="196" height="316" rx="12" fill="#141518" stroke="#111113" stroke-width="1.6"/>
-              <rect x="156" y="34" width="128" height="92" rx="5" fill="#a8acb3"/>
-              <text x="220" y="84" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#121316">WROOM-32</text>
-              <rect x="186" y="298" width="68" height="36" rx="3" fill="#a8acb3"/>
+            <svg viewBox="0 0 440 350" class="tidy-pinout-svg" id="tidyPinoutSvg" role="img"
+              aria-label="Readable ESP32 functional pinout illustration">
+              <rect x="122" y="16" width="196" height="316" rx="12" fill="#141518" stroke="#111113"
+                stroke-width="1.6" />
+              <rect x="156" y="34" width="128" height="92" rx="5" fill="#a8acb3" />
+              <text x="220" y="84" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700"
+                fill="#121316">WROOM-32</text>
+              <rect x="186" y="298" width="68" height="36" rx="3" fill="#a8acb3" />
 
               <g>
-                <circle class="pin-dot" data-pin="3V3" cx="136" cy="46" r="6.5"/><text class="pin-lbl" x="108" y="51" text-anchor="end">3V3</text>
-                <circle class="pin-dot" data-pin="EN" cx="136" cy="75" r="6.5"/><text class="pin-lbl" x="108" y="80" text-anchor="end">EN</text>
-                <circle class="pin-dot" data-pin="IO36" cx="136" cy="104" r="6.5"/><text class="pin-lbl" x="108" y="109" text-anchor="end">IO36</text>
-                <circle class="pin-dot" data-pin="IO34" cx="136" cy="133" r="6.5"/><text class="pin-lbl" x="108" y="138" text-anchor="end">IO34</text>
-                <circle class="pin-dot" data-pin="IO32" cx="136" cy="162" r="6.5"/><text class="pin-lbl" x="108" y="167" text-anchor="end">IO32</text>
-                <circle class="pin-dot" data-pin="IO25" cx="136" cy="191" r="6.5"/><text class="pin-lbl" x="108" y="196" text-anchor="end">IO25</text>
-                <circle class="pin-dot" data-pin="IO27" cx="136" cy="220" r="6.5"/><text class="pin-lbl" x="108" y="225" text-anchor="end">IO27</text>
-                <circle class="pin-dot" data-pin="IO14" cx="136" cy="249" r="6.5"/><text class="pin-lbl" x="108" y="254" text-anchor="end">IO14</text>
-                <circle class="pin-dot" data-pin="IO13" cx="136" cy="278" r="6.5"/><text class="pin-lbl" x="108" y="283" text-anchor="end">IO13</text>
-                <circle class="pin-dot" data-pin="5V" cx="136" cy="307" r="6.5"/><text class="pin-lbl" x="108" y="312" text-anchor="end">5V</text>
+                <circle class="pin-dot" data-pin="3V3" cx="136" cy="46" r="6.5" /><text class="pin-lbl" x="108" y="51"
+                  text-anchor="end">3V3</text>
+                <circle class="pin-dot" data-pin="EN" cx="136" cy="75" r="6.5" /><text class="pin-lbl" x="108" y="80"
+                  text-anchor="end">EN</text>
+                <circle class="pin-dot" data-pin="IO36" cx="136" cy="104" r="6.5" /><text class="pin-lbl" x="108"
+                  y="109" text-anchor="end">IO36</text>
+                <circle class="pin-dot" data-pin="IO34" cx="136" cy="133" r="6.5" /><text class="pin-lbl" x="108"
+                  y="138" text-anchor="end">IO34</text>
+                <circle class="pin-dot" data-pin="IO32" cx="136" cy="162" r="6.5" /><text class="pin-lbl" x="108"
+                  y="167" text-anchor="end">IO32</text>
+                <circle class="pin-dot" data-pin="IO25" cx="136" cy="191" r="6.5" /><text class="pin-lbl" x="108"
+                  y="196" text-anchor="end">IO25</text>
+                <circle class="pin-dot" data-pin="IO27" cx="136" cy="220" r="6.5" /><text class="pin-lbl" x="108"
+                  y="225" text-anchor="end">IO27</text>
+                <circle class="pin-dot" data-pin="IO14" cx="136" cy="249" r="6.5" /><text class="pin-lbl" x="108"
+                  y="254" text-anchor="end">IO14</text>
+                <circle class="pin-dot" data-pin="IO13" cx="136" cy="278" r="6.5" /><text class="pin-lbl" x="108"
+                  y="283" text-anchor="end">IO13</text>
+                <circle class="pin-dot" data-pin="5V" cx="136" cy="307" r="6.5" /><text class="pin-lbl" x="108" y="312"
+                  text-anchor="end">5V</text>
               </g>
 
               <g>
-                <circle class="pin-dot" data-pin="GND" cx="304" cy="46" r="6.5"/><text class="pin-lbl" x="332" y="51">GND</text>
-                <circle class="pin-dot" data-pin="IO23" cx="304" cy="75" r="6.5"/><text class="pin-lbl" x="332" y="80">IO23</text>
-                <circle class="pin-dot" data-pin="IO22" cx="304" cy="104" r="6.5"/><text class="pin-lbl" x="332" y="109">IO22</text>
-                <circle class="pin-dot" data-pin="TX0" cx="304" cy="133" r="6.5"/><text class="pin-lbl" x="332" y="138">TX0</text>
-                <circle class="pin-dot" data-pin="RX0" cx="304" cy="162" r="6.5"/><text class="pin-lbl" x="332" y="167">RX0</text>
-                <circle class="pin-dot" data-pin="IO21" cx="304" cy="191" r="6.5"/><text class="pin-lbl" x="332" y="196">IO21</text>
-                <circle class="pin-dot" data-pin="IO19" cx="304" cy="220" r="6.5"/><text class="pin-lbl" x="332" y="225">IO19</text>
-                <circle class="pin-dot" data-pin="IO18" cx="304" cy="249" r="6.5"/><text class="pin-lbl" x="332" y="254">IO18</text>
-                <circle class="pin-dot" data-pin="IO17" cx="304" cy="278" r="6.5"/><text class="pin-lbl" x="332" y="283">IO17</text>
-                <circle class="pin-dot" data-pin="IO2" cx="304" cy="307" r="6.5"/><text class="pin-lbl" x="332" y="312">IO2</text>
+                <circle class="pin-dot" data-pin="GND" cx="304" cy="46" r="6.5" /><text class="pin-lbl" x="332"
+                  y="51">GND</text>
+                <circle class="pin-dot" data-pin="IO23" cx="304" cy="75" r="6.5" /><text class="pin-lbl" x="332"
+                  y="80">IO23</text>
+                <circle class="pin-dot" data-pin="IO22" cx="304" cy="104" r="6.5" /><text class="pin-lbl" x="332"
+                  y="109">IO22</text>
+                <circle class="pin-dot" data-pin="TX0" cx="304" cy="133" r="6.5" /><text class="pin-lbl" x="332"
+                  y="138">TX0</text>
+                <circle class="pin-dot" data-pin="RX0" cx="304" cy="162" r="6.5" /><text class="pin-lbl" x="332"
+                  y="167">RX0</text>
+                <circle class="pin-dot" data-pin="IO21" cx="304" cy="191" r="6.5" /><text class="pin-lbl" x="332"
+                  y="196">IO21</text>
+                <circle class="pin-dot" data-pin="IO19" cx="304" cy="220" r="6.5" /><text class="pin-lbl" x="332"
+                  y="225">IO19</text>
+                <circle class="pin-dot" data-pin="IO18" cx="304" cy="249" r="6.5" /><text class="pin-lbl" x="332"
+                  y="254">IO18</text>
+                <circle class="pin-dot" data-pin="IO17" cx="304" cy="278" r="6.5" /><text class="pin-lbl" x="332"
+                  y="283">IO17</text>
+                <circle class="pin-dot" data-pin="IO2" cx="304" cy="307" r="6.5" /><text class="pin-lbl" x="332"
+                  y="312">IO2</text>
               </g>
             </svg>
           </div>
 
           <div class="pinout-groups-col">
             <h3 class="pinout-heading">Grouped Peripheral Pinout</h3>
-            <p class="pinout-sub">Hover or select any bus group to highlight its pins on the board and check safe wiring notes.</p>
+            <p class="pinout-sub">Hover or select any bus group to highlight its pins on the board and check safe wiring
+              notes.</p>
 
             <div class="pin-chip-row" role="tablist" aria-label="ESP32 pin groups">
-              <button type="button" class="fn-chip is-active" role="tab" aria-selected="true" data-group="power">Power</button>
+              <button type="button" class="fn-chip is-active" role="tab" aria-selected="true"
+                data-group="power">Power</button>
               <button type="button" class="fn-chip" role="tab" aria-selected="false" data-group="adc">ADC</button>
               <button type="button" class="fn-chip" role="tab" aria-selected="false" data-group="touch">Touch</button>
               <button type="button" class="fn-chip" role="tab" aria-selected="false" data-group="uart">UART</button>
@@ -414,7 +643,8 @@
                 <span class="mono-meta dark-ink" id="pinGroupPins">3V3 · 5V/VIN · GND · EN</span>
               </div>
               <p id="pinGroupDesc">
-                5V feeds the onboard AMS1117 regulator to supply clean 3.3V logic power. Never apply 5V directly to any GPIO pin.
+                5V feeds the onboard AMS1117 regulator to supply clean 3.3V logic power. Never apply 5V directly to any
+                GPIO pin.
               </p>
               <div class="pin-caution" id="pinGroupNote">
                 Strapping note: Keep GPIO0 floating/HIGH at boot; GPIO6–IO11 are reserved for internal QSPI flash.
@@ -429,9 +659,14 @@
     <section class="section-dark build-section" id="capabilities">
       <div class="hero-bg-elements" aria-hidden="true">
         <span class="bg-mark bg-kanji bg-b1">迦楼羅</span>
-        <svg class="bg-mark bg-b2" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="0.9" stroke-dasharray="3 3"/><circle cx="16" cy="16" r="2" fill="currentColor"/></svg>
+        <svg class="bg-mark bg-b2" width="32" height="32" viewBox="0 0 32 32">
+          <circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="0.9" stroke-dasharray="3 3" />
+          <circle cx="16" cy="16" r="2" fill="currentColor" />
+        </svg>
         <span class="bg-mark bg-mono bg-b3">SPI // I2C</span>
-        <svg class="bg-mark bg-b4" width="44" height="16" viewBox="0 0 44 16"><path d="M2 14V6M8 14V2M14 14V8M20 14V4M26 14V10M32 14V3M38 14V7" stroke="currentColor" stroke-width="1.2"/></svg>
+        <svg class="bg-mark bg-b4" width="44" height="16" viewBox="0 0 44 16">
+          <path d="M2 14V6M8 14V2M14 14V8M20 14V4M26 14V10M32 14V3M38 14V7" stroke="currentColor" stroke-width="1.2" />
+        </svg>
         <span class="bg-mark bg-sq bg-b5"></span>
       </div>
       <div class="container">
@@ -448,7 +683,8 @@
         <div class="build-master-detail">
           <!-- LEFT: VERTICAL LIST OF 6 BUILDS -->
           <div class="build-list" role="tablist" aria-label="ESP32 firmware builds">
-            <button type="button" class="build-row is-active reveal-up" data-delay="0" role="tab" aria-selected="true" data-cap="hid">
+            <button type="button" class="build-row is-active reveal-up" data-delay="0" role="tab" aria-selected="true"
+              data-cap="hid">
               <span class="build-row-num">01</span>
               <div class="build-row-copy">
                 <strong>BLE HID Keystroke Engine</strong>
@@ -456,7 +692,8 @@
               </div>
             </button>
 
-            <button type="button" class="build-row reveal-up" data-delay="45" role="tab" aria-selected="false" data-cap="suite">
+            <button type="button" class="build-row reveal-up" data-delay="45" role="tab" aria-selected="false"
+              data-cap="suite">
               <span class="build-row-num">02</span>
               <div class="build-row-copy">
                 <strong>Garuda Suite &amp; Live Control</strong>
@@ -464,7 +701,8 @@
               </div>
             </button>
 
-            <button type="button" class="build-row reveal-up" data-delay="90" role="tab" aria-selected="false" data-cap="wifi">
+            <button type="button" class="build-row reveal-up" data-delay="90" role="tab" aria-selected="false"
+              data-cap="wifi">
               <span class="build-row-num">03</span>
               <div class="build-row-copy">
                 <strong>2.4 GHz Wi-Fi Analyzer</strong>
@@ -472,7 +710,8 @@
               </div>
             </button>
 
-            <button type="button" class="build-row reveal-up" data-delay="135" role="tab" aria-selected="false" data-cap="identity">
+            <button type="button" class="build-row reveal-up" data-delay="135" role="tab" aria-selected="false"
+              data-cap="identity">
               <span class="build-row-num">04</span>
               <div class="build-row-copy">
                 <strong>BLE Identity &amp; Beacons</strong>
@@ -480,7 +719,8 @@
               </div>
             </button>
 
-            <button type="button" class="build-row reveal-up" data-delay="180" role="tab" aria-selected="false" data-cap="portal">
+            <button type="button" class="build-row reveal-up" data-delay="180" role="tab" aria-selected="false"
+              data-cap="portal">
               <span class="build-row-num">05</span>
               <div class="build-row-copy">
                 <strong>Open-Wi-Fi Guestbook Portal</strong>
@@ -488,7 +728,8 @@
               </div>
             </button>
 
-            <button type="button" class="build-row reveal-up" data-delay="225" role="tab" aria-selected="false" data-cap="marauder">
+            <button type="button" class="build-row reveal-up" data-delay="225" role="tab" aria-selected="false"
+              data-cap="marauder">
               <span class="build-row-num">06</span>
               <div class="build-row-copy">
                 <strong>ESP32 Marauder &amp; Custom .bin</strong>
@@ -507,7 +748,8 @@
 
               <h3 class="cap-detail-title" id="capTitle">BLE HID Keystroke Engine</h3>
               <p class="cap-detail-desc" id="capBody">
-                Pair the board as a Bluetooth keyboard first; Payload Studio compiles STRING, DELAY, GUI, and ENTER into a runtime step queue cleared on disconnect.
+                Pair the board as a Bluetooth keyboard first; Payload Studio compiles STRING, DELAY, GUI, and ENTER into
+                a runtime step queue cleared on disconnect.
               </p>
 
               <div class="cap-req-row" id="capReqChips"></div>
@@ -523,7 +765,9 @@
               <div class="cap-actions">
                 <a href="studio.html" class="btn-solid">
                   <span>Flash this build</span>
-                  <svg class="ico" aria-hidden="true"><use href="#i-arrow-r"/></svg>
+                  <svg class="ico" aria-hidden="true">
+                    <use href="#i-arrow-r" />
+                  </svg>
                 </a>
               </div>
             </div>
@@ -548,8 +792,13 @@
       <div class="hero-bg-elements section-bg-light" aria-hidden="true">
         <span class="bg-mark bg-kanji bg-kanji-v bg-f1">迦楼羅</span>
         <span class="bg-mark bg-mono bg-f2">0x10000 // APP</span>
-        <svg class="bg-mark bg-f3" width="20" height="20" viewBox="0 0 20 20"><path d="M10 3v14M3 10h14" stroke="#e8501a" stroke-width="1.1"/><path d="M19 10v9h-9" fill="none" stroke="currentColor" stroke-width="1"/></svg>
-        <svg class="bg-mark bg-f4" width="22" height="22" viewBox="0 0 22 22"><path d="M11 0v22M0 11h22" stroke="currentColor" stroke-width="1"/></svg>
+        <svg class="bg-mark bg-f3" width="20" height="20" viewBox="0 0 20 20">
+          <path d="M10 3v14M3 10h14" stroke="#e8501a" stroke-width="1.1" />
+          <path d="M19 10v9h-9" fill="none" stroke="currentColor" stroke-width="1" />
+        </svg>
+        <svg class="bg-mark bg-f4" width="22" height="22" viewBox="0 0 22 22">
+          <path d="M11 0v22M0 11h22" stroke="currentColor" stroke-width="1" />
+        </svg>
       </div>
       <div class="container">
         <div class="tan-header-grid reveal-up">
@@ -558,7 +807,8 @@
             <h2 class="display-xl dark-ink">FOUR STEPS TO <span class="text-orange">SILICON.</span></h2>
           </div>
           <p class="tan-lead">
-            Chrome, Edge, or Brave speaks directly to the ESP32 ROM bootloader via esptool-js — no Python venv or PlatformIO install required.
+            Chrome, Edge, or Brave speaks directly to the ESP32 ROM bootloader via esptool-js — no Python venv or
+            PlatformIO install required.
           </p>
         </div>
 
@@ -591,9 +841,19 @@
     <section class="section-bone preview-section" id="preview">
       <div class="hero-bg-elements section-bg-light" aria-hidden="true">
         <span class="bg-mark bg-kanji bg-p1">迦楼羅</span>
-        <svg class="bg-mark bg-p2" width="38" height="24" viewBox="0 0 38 24"><circle cx="5" cy="5" r="1.4" fill="currentColor"/><circle cx="15" cy="5" r="1.4" fill="currentColor"/><circle cx="25" cy="5" r="1.4" fill="currentColor"/><circle cx="5" cy="14" r="1.4" fill="currentColor"/><circle cx="15" cy="14" r="1.4" fill="currentColor"/><circle cx="25" cy="14" r="1.4" fill="currentColor"/></svg>
+        <svg class="bg-mark bg-p2" width="38" height="24" viewBox="0 0 38 24">
+          <circle cx="5" cy="5" r="1.4" fill="currentColor" />
+          <circle cx="15" cy="5" r="1.4" fill="currentColor" />
+          <circle cx="25" cy="5" r="1.4" fill="currentColor" />
+          <circle cx="5" cy="14" r="1.4" fill="currentColor" />
+          <circle cx="15" cy="14" r="1.4" fill="currentColor" />
+          <circle cx="25" cy="14" r="1.4" fill="currentColor" />
+        </svg>
         <span class="bg-mark bg-mono bg-p3">WEB_SERIAL</span>
-        <svg class="bg-mark bg-p4" width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="10" fill="none" stroke="currentColor" stroke-width="0.9" stroke-dasharray="3 3"/><circle cx="14" cy="14" r="2" fill="#e8501a"/></svg>
+        <svg class="bg-mark bg-p4" width="28" height="28" viewBox="0 0 28 28">
+          <circle cx="14" cy="14" r="10" fill="none" stroke="currentColor" stroke-width="0.9" stroke-dasharray="3 3" />
+          <circle cx="14" cy="14" r="2" fill="#e8501a" />
+        </svg>
       </div>
       <div class="container">
         <div class="section-head-split reveal-up">
@@ -602,7 +862,8 @@
             <h2 class="display-xl dark-ink">BROWSER <span class="text-orange">STUDIO.</span></h2>
           </div>
           <p class="tan-lead">
-            Everything runs in one static web app: Web Serial flasher, serial console, Live telemetry, Marauder updater, BLE customization, and Payload Studio.
+            Everything runs in one static web app: Web Serial flasher, serial console, Live telemetry, Marauder updater,
+            BLE customization, and Payload Studio.
           </p>
         </div>
 
@@ -612,13 +873,17 @@
               <span></span><span></span><span></span>
             </div>
             <div class="chrome-url">garuda · studio.html</div>
-            <a href="studio.html" class="chrome-launch">Open Control Center <svg class="ico-sm" aria-hidden="true"><use href="#i-arrow-tr"/></svg></a>
+            <a href="studio.html" class="chrome-launch">Open Control Center <svg class="ico-sm" aria-hidden="true">
+                <use href="#i-arrow-tr" />
+              </svg></a>
           </div>
 
           <div class="mock-app">
             <aside class="mock-sidebar" aria-hidden="true">
               <div class="mock-brand">
-                <svg class="mock-logo"><use href="#i-garuda"/></svg>
+                <svg class="mock-logo">
+                  <use href="#i-garuda" />
+                </svg>
                 <span>GARUDA</span>
               </div>
               <div class="mock-nav-group">OPERATE</div>
@@ -659,9 +924,11 @@
                     <span class="mock-btn-ghost">Disconnect</span>
                   </div>
                   <div class="mock-progress-meta"><span>Flashing app @ 0x10000</span><span>100%</span></div>
-                  <div class="mock-progress-track"><div class="mock-progress-fill"></div></div>
+                  <div class="mock-progress-track">
+                    <div class="mock-progress-fill"></div>
+                  </div>
                   <div class="mock-log">[GARUDA] Connected CP210x at 115200 baud
-[GARUDA] Hash of data verified. Hard resetting via RTS pin.</div>
+                    [GARUDA] Hash of data verified. Hard resetting via RTS pin.</div>
                 </div>
               </div>
             </div>
@@ -675,44 +942,58 @@
       <svg width="0" height="0" class="sr-sprite" aria-hidden="true">
         <defs>
           <filter id="garudaFluidFilter" x="-8%" y="-24%" width="116%" height="148%">
-            <feTurbulence id="fluidTurb" type="fractalNoise" baseFrequency="0.012 0.024" numOctaves="2" seed="3" result="noise"/>
-            <feDisplacementMap id="fluidDisp" in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G"/>
+            <feTurbulence id="fluidTurb" type="fractalNoise" baseFrequency="0.012 0.024" numOctaves="2" seed="3"
+              result="noise" />
+            <feDisplacementMap id="fluidDisp" in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R"
+              yChannelSelector="G" />
           </filter>
         </defs>
       </svg>
 
       <div class="footer-container">
-        <div class="footer-top">
-          <h2 class="footer-title">Plug in your ESP32-WROOM-32<br class="desktop-br"> and launch the <span class="text-orange">flasher.</span></h2>
-          <a href="studio.html" class="btn-solid footer-cta-btn">
-            <span>Launch Flasher</span>
-            <svg class="ico" aria-hidden="true"><use href="#i-arrow-tr"/></svg>
-          </a>
+        <div class="footer-main">
+          <div class="footer-left-cluster">
+            <div class="footer-lead-col">
+              <h2 class="footer-title">Plug in your ESP32-WROOM-32 and launch the <span class="text-orange">flasher.</span></h2>
+            </div>
+
+            <nav class="footer-nav-vertical" aria-label="Footer navigation">
+              <a href="#overview">Overview</a>
+              <a href="#hardware">Anatomy</a>
+              <a href="#capabilities">Build</a>
+              <a href="#flashing">Flashing</a>
+              <a href="studio.html">Control Center</a>
+            </nav>
+          </div>
+
+          <div class="footer-cta-col">
+            <a href="studio.html" class="btn-solid footer-cta-btn">
+              <span>Launch Flasher</span>
+              <svg class="ico" aria-hidden="true">
+                <use href="#i-arrow-tr" />
+              </svg>
+            </a>
+          </div>
         </div>
 
-        <nav class="footer-nav-vertical" aria-label="Footer navigation">
-          <a href="#overview">Overview</a>
-          <a href="#hardware">Anatomy</a>
-          <a href="#capabilities">Build</a>
-          <a href="#flashing">Flashing</a>
-          <a href="studio.html">Control Center</a>
-        </nav>
-
         <div class="footer-bottom">
-          <span>&copy; 2026 Garuda Lab</span>
+          <span>&copy; 2026 Garuda Lab &middot; Built by <a href="https://github.com/himkarr" target="_blank" rel="noopener noreferrer" class="footer-credit-link">Himkar</a></span>
         </div>
       </div>
 
       <div class="footer-wordmark-wrap" id="footerWordmarkWrap" aria-hidden="true">
         <div class="footer-wordmark" id="footerWordmark">
-          <span class="wordmark-char" data-char-i="0">G</span><span class="wordmark-char" data-char-i="1">A</span><span class="wordmark-char" data-char-i="2">R</span><span class="wordmark-char" data-char-i="3">U</span><span class="wordmark-char" data-char-i="4">D</span><span class="wordmark-char" data-char-i="5">A</span>
+          <span class="wordmark-char" data-char-i="0">G</span><span class="wordmark-char" data-char-i="1">A</span><span
+            class="wordmark-char" data-char-i="2">R</span><span class="wordmark-char" data-char-i="3">U</span><span
+            class="wordmark-char" data-char-i="4">D</span><span class="wordmark-char" data-char-i="5">A</span>
         </div>
       </div>
     </footer>
 
   </main>
 
-  <script src="assets/esp32-3d.js"></script>
-  <script src="assets/lab.js"></script>
+  <script defer src="assets/esp32-3d.js"></script>
+  <script defer src="assets/lab.js"></script>
 </body>
+
 </html>

@@ -242,6 +242,8 @@ button { font: inherit; color: inherit; }
 }
 
 .action-link:hover { background: rgba(0, 0, 0, 0.08); color: var(--ink-dark); }
+.action-gh .ico-gh { transition: color 0.2s ease, transform 0.22s var(--ease-out-expo); }
+.action-gh:hover .ico-gh { color: var(--orange); transform: scale(1.08); }
 .action-link.action-accent { background: var(--ink-dark); color: var(--bone); }
 .action-link.action-accent:hover { background: var(--orange); color: #ffffff; }
 
@@ -711,6 +713,14 @@ button { font: inherit; color: inherit; }
   color: var(--ink-dark);
   padding: 84px 0;
   border-top: 1px solid var(--line-tan);
+}
+
+.section-tan,
+.section-dark,
+.section-bone,
+.lab-footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 760px;
 }
 
 .section-tan .container,
@@ -1372,28 +1382,34 @@ button { font: inherit; color: inherit; }
   padding: 0 28px;
 }
 
-.footer-top {
+.footer-main {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 28px 48px;
+  padding: 12px 0 36px;
+}
+
+.footer-left-cluster {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-  padding-bottom: 32px;
-  border-bottom: 1px solid var(--line-dark);
+  gap: 24px 44px;
+}
+
+.footer-lead-col {
+  align-self: flex-end;
 }
 
 .footer-title {
-  max-width: 24ch;
+  max-width: 17ch;
   font-family: var(--display);
   font-weight: 800;
-  font-size: clamp(1.75rem, 3.2vw, 2.65rem);
-  line-height: 1.04;
+  font-size: clamp(1.75rem, 3vw, 2.55rem);
+  line-height: 1.05;
   letter-spacing: -0.03em;
   color: #e4dfd3;
-}
-
-.footer-cta-btn {
-  flex: 0 0 auto;
 }
 
 .footer-nav-vertical {
@@ -1401,7 +1417,16 @@ button { font: inherit; color: inherit; }
   flex-direction: column;
   align-items: flex-start;
   gap: 9px;
-  padding: 28px 0 24px;
+}
+
+.footer-cta-col {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+}
+
+.footer-cta-btn {
+  flex: 0 0 auto;
 }
 
 .footer-nav-vertical a {
@@ -1463,6 +1488,15 @@ button { font: inherit; color: inherit; }
   line-height: 1.5;
   letter-spacing: 0.02em;
   color: #9a968c;
+}
+
+.footer-credit-link {
+  color: #e4dfd3;
+  transition: color 0.2s ease;
+}
+
+.footer-credit-link:hover {
+  color: var(--orange);
 }
 
 /* GIANT CROPPED FLUID WORDMARK */
@@ -1551,6 +1585,13 @@ button { font: inherit; color: inherit; }
   .pill-divider,
   .action-pill { display: none; }
   .mobile-menu-btn { display: inline-flex; }
+  .footer-main,
+  .footer-left-cluster {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+  }
+  .footer-cta-col { justify-content: flex-start; }
 }
 
 @media (max-width: 600px) {
