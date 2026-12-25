@@ -71,6 +71,20 @@ button { font: inherit; color: inherit; }
 
 :focus-visible { outline: 2px solid var(--orange-hover); outline-offset: 2px; }
 .sr-sprite { position: absolute; width: 0; height: 0; pointer-events: none; }
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 200;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--orange);
+  color: #ffffff;
+  font-weight: 700;
+  transform: translateY(-160%);
+  transition: transform 0.18s ease;
+}
+.skip-link:focus-visible { transform: translateY(0); }
 .ico { width: 16px; height: 16px; flex: 0 0 auto; }
 .ico-sm { width: 14px; height: 14px; flex: 0 0 auto; }
 
@@ -1363,7 +1377,63 @@ button { font: inherit; color: inherit; }
   white-space: pre-wrap;
 }
 
-/* ==================== 06 · MATTE BLACK MINIMAL FOOTER ==================== */
+/* ==================== 06 · FAQ ==================== */
+.faq-section {
+  position: relative;
+  overflow: hidden;
+  background: var(--bone);
+  color: var(--ink-dark);
+  padding: 84px 0;
+  border-top: 1px solid var(--line-tan);
+}
+
+.faq-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.faq-item {
+  background: rgba(17, 17, 19, 0.035);
+  border: 1px solid var(--line-tan);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+}
+
+.faq-item summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ink-dark);
+}
+
+.faq-item summary::-webkit-details-marker { display: none; }
+
+.faq-item summary::after {
+  content: "+";
+  flex: 0 0 auto;
+  font-family: var(--mono);
+  font-size: 18px;
+  line-height: 1;
+  color: var(--orange-deep);
+}
+
+.faq-item[open] summary::after { content: "−"; }
+
+.faq-item p {
+  margin-top: 11px;
+  font-size: 14px;
+  line-height: 1.62;
+  color: var(--ink-dark-2);
+}
+
+/* ==================== 07 · MATTE BLACK MINIMAL FOOTER ==================== */
 .lab-footer {
   position: relative;
   overflow: hidden;
@@ -1602,7 +1672,8 @@ button { font: inherit; color: inherit; }
   .hero-center-head { margin-bottom: 42px; }
   .hero-canvas-box { height: 340px; }
   .before-flash-items,
-  .timeline-grid { grid-template-columns: 1fr; }
+  .timeline-grid,
+  .faq-grid { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {

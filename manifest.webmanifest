@@ -1,12 +1,28 @@
 {
+  "id": "/studio.html",
   "name": "Garuda · ESP32 Control Center",
   "short_name": "Garuda",
-  "description": "Flash, configure and script ESP32 devices from the browser over Web Serial.",
+  "description": "Flash, configure, and script ESP32 devices from the browser over Web Serial.",
+  "lang": "en",
+  "dir": "ltr",
   "start_url": "/studio.html",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#0b0b0c",
   "theme_color": "#0b0b0c",
+  "categories": ["developer", "utilities", "productivity"],
   "icons": [
-    { "src": "/assets/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    { "src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Garuda Lab Home",
+      "short_name": "Home",
+      "description": "Explore the ESP32-WROOM-32 hardware studio and pinout",
+      "url": "/"
+    }
   ]
 }

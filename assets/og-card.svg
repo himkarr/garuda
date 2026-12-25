@@ -2,11 +2,11 @@
   <rect width="1200" height="630" fill="#0b0b0c"/>
   <rect x="32" y="32" width="1136" height="566" rx="18" fill="#121316" stroke="#26272b" stroke-width="2"/>
   <rect x="76" y="84" width="10" height="44" rx="2" fill="#ff5a1f"/>
-  <text x="104" y="116" fill="#e4dfd3" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="24" font-weight="700" letter-spacing="4">GARUDA LAB · GARUDALAB.CV</text>
-  <text x="76" y="252" fill="#eeeae1" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="78" font-weight="900" letter-spacing="-2">Flash ESP32-WROOM-32.</text>
-  <text x="76" y="340" fill="#ff5a1f" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="78" font-weight="900" letter-spacing="-2">In your browser.</text>
-  <text x="76" y="416" fill="#9a968c" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="28" font-weight="500">Interactive 3D Hardware Studio · 38-Pin GPIO Map · Web Serial Flasher · BLE HID</text>
+  <text x="104" y="116" fill="#e4dfd3" font-family="DejaVu Sans Mono" font-size="20" font-weight="bold">GARUDA LAB · GARUDALAB.CV</text>
+  <text x="76" y="250" fill="#eeeae1" font-family="DejaVu Sans" font-size="64" font-weight="bold">Flash ESP32-WROOM-32.</text>
+  <text x="76" y="330" fill="#ff5a1f" font-family="DejaVu Sans" font-size="64" font-weight="bold">In your browser.</text>
+  <text x="76" y="412" fill="#9a968c" font-family="DejaVu Sans" font-size="22" font-weight="normal">3D Hardware Studio · 38-Pin GPIO Map · Web Serial Flasher · BLE HID Payloads</text>
   <rect x="76" y="492" width="1048" height="1" fill="#26272b"/>
-  <text x="76" y="546" fill="#e4dfd3" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" font-weight="600">BUILT BY HIMKAR · ZERO TOOLCHAIN REQUIRED</text>
-  <text x="1124" y="546" text-anchor="end" fill="#ff5a1f" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" font-weight="700">240 MHz · CP210x · 4 MB</text>
+  <text x="76" y="546" fill="#e4dfd3" font-family="DejaVu Sans Mono" font-size="20" font-weight="bold">BUILT BY HIMKAR · ZERO TOOLCHAIN REQUIRED</text>
+  <text x="1124" y="546" text-anchor="end" fill="#ff5a1f" font-family="DejaVu Sans Mono" font-size="20" font-weight="bold">240 MHz · CP210x · 4 MB</text>
 </svg>

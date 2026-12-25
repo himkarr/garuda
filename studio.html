@@ -3,38 +3,127 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Garuda · ESP32 Control Center</title>
-<meta name="description" content="Garuda Control Center by Himkar — Flash, configure, and script ESP32-WROOM-32 devices straight from your browser over Web Serial, serial console, BLE identity control, Live RF telemetry, and payload studio.">
-<meta name="keywords" content="Garuda Control Center, Garuda Lab, Himkar, ESP32 Web Serial Flasher, ESP32-WROOM-32, BLE HID, ESP32 Marauder, CP210x, Serial Console">
+<title>Garuda · ESP32 Control Center — Web Serial Flasher &amp; Payload Studio</title>
+<meta name="description" content="Garuda Control Center by Himkar — flash, configure, and script ESP32-WROOM-32 devices straight from your browser over Web Serial with serial console, BLE identity control, EvilTwin lab build, Live RF telemetry, and Payload Studio.">
+<meta name="keywords" content="Garuda Control Center, Garuda Lab, Himkar, ESP32 Web Serial Flasher, ESP32-WROOM-32, ESP32-WROOM-32U, BLE HID, Garuda Suite, EvilTwin, ESP32 Marauder, CP210x, Serial Console, Payload Studio">
 <meta name="author" content="Himkar">
-<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="creator" content="Himkar">
+<meta name="publisher" content="Himkar">
+<meta name="application-name" content="Garuda · ESP32 Control Center">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <link rel="canonical" href="https://garudalab.cv/studio">
+<link rel="alternate" hreflang="en" href="https://garudalab.cv/studio">
 <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
 <meta name="theme-color" content="#0b0b0c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Garuda">
+<meta name="format-detection" content="telephone=no">
 <meta property="og:title" content="Garuda · ESP32 Control Center">
 <meta property="og:description" content="Flash and control ESP32 boards from the browser by Himkar. No install, no toolchain.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://garudalab.cv/studio">
 <meta property="og:site_name" content="Garuda Lab">
-<meta property="og:image" content="https://garudalab.cv/assets/og-card.svg">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://garudalab.cv/assets/og-card.png">
+<meta property="og:image:secure_url" content="https://garudalab.cv/assets/og-card.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Garuda Lab — Flash ESP32-WROOM-32 in your browser">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Garuda · ESP32 Control Center">
 <meta name="twitter:description" content="Flash, configure, and script ESP32-WROOM-32 devices over Web Serial in your browser.">
-<meta name="twitter:image" content="https://garudalab.cv/assets/og-card.svg">
+<meta name="twitter:image" content="https://garudalab.cv/assets/og-card.png">
+<meta name="twitter:image:alt" content="Garuda Lab — Flash ESP32-WROOM-32 in your browser">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icon-32.png" type="image/png" sizes="32x32">
+<link rel="shortcut icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="assets/icon-180.png" sizes="180x180">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="assets/style.css" as="style">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "Garuda · ESP32 Control Center",
-  "url": "https://garudalab.cv/studio",
-  "applicationCategory": "DeveloperApplication",
-  "operatingSystem": "Windows, macOS, Linux (Chrome, Edge, Brave)",
-  "isAccessibleForFree": true,
-  "isPartOf": "https://garudalab.cv/",
-  "author": { "@type": "Person", "name": "Himkar", "url": "https://github.com/himkarr" }
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://garudalab.cv/#website",
+      "name": "Garuda Lab",
+      "url": "https://garudalab.cv/",
+      "inLanguage": "en-US",
+      "publisher": { "@id": "https://garudalab.cv/#author" }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://garudalab.cv/#author",
+      "name": "Himkar",
+      "url": "https://github.com/himkarr",
+      "sameAs": ["https://github.com/himkarr", "https://github.com/himkarr/garuda"]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://garudalab.cv/studio#webpage",
+      "url": "https://garudalab.cv/studio",
+      "name": "Garuda · ESP32 Control Center — Web Serial Flasher & Payload Studio",
+      "description": "Flash, configure, and script ESP32-WROOM-32 devices from the browser over Web Serial with serial console, BLE identity control, EvilTwin lab build, Live RF telemetry, and Payload Studio.",
+      "isPartOf": { "@id": "https://garudalab.cv/#website" },
+      "about": { "@id": "https://garudalab.cv/studio#app" },
+      "inLanguage": "en-US",
+      "dateModified": "2026-12-25"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://garudalab.cv/studio#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Garuda Lab",
+          "item": "https://garudalab.cv/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "ESP32 Control Center",
+          "item": "https://garudalab.cv/studio"
+        }
+      ]
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://garudalab.cv/studio#app",
+      "name": "Garuda · ESP32 Control Center",
+      "alternateName": "Garuda ESP32 Control Center",
+      "url": "https://garudalab.cv/studio",
+      "mainEntityOfPage": { "@id": "https://garudalab.cv/studio#webpage" },
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Windows, macOS, Linux (Chrome, Edge, Brave via Web Serial)",
+      "browserRequirements": "Requires Web Serial API (Chrome, Edge, or Brave)",
+      "softwareVersion": "2.0",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "description": "Browser-based ESP32 control center with Web Serial firmware flashing, serial console, Live RF telemetry, BLE identity customization, EvilTwin lab build, Marauder updater, and Payload Studio.",
+      "featureList": [
+        "Web Serial ESP32-WROOM-32 firmware flashing via esptool-js",
+        "Serial console and live Wi-Fi/BLE JSON telemetry",
+        "BLE identity customization and Garuda Suite controls",
+        "EvilTwin captive-portal audit build for authorized testing",
+        "ESP32 Marauder updater and custom firmware library",
+        "Payload Studio with DuckyScript-compatible BLE HID scripts"
+      ],
+      "screenshot": "https://garudalab.cv/assets/og-card.png",
+      "isPartOf": { "@id": "https://garudalab.cv/#website" },
+      "author": { "@id": "https://garudalab.cv/#author" },
+      "publisher": { "@id": "https://garudalab.cv/#author" }
+    }
+  ]
 }
 </script>
 <script>
