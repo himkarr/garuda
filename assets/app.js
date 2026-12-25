@@ -157,6 +157,7 @@ const FW_PROFILES = {
   wifi:    { label: 'Garuda Wi-Fi Analyzer', prefix: 'garuda-wifi-analyzer_' },
   gpio:    { label: 'Garuda GPIO / LED', prefix: 'garuda-gpio-blink_' },
   portal:  { label: 'Garuda Open-Wi-Fi demo', prefix: 'garuda-portal_' },
+  eviltwin:{ label: 'EvilTwin', prefix: 'garuda-eviltwin_' },
 };
 
 function fwKey(profile, chip, consoleType) {
@@ -202,9 +203,11 @@ async function getFirmwareData(profile, chip, consoleType) {
     ? 'Maricha only ships a classic ESP32 / UART build.'
     : profile === 'portal'
       ? 'Build it with build_bundles.ps1 (env garuda-portal), then reload this page.'
-      : (profile === 'suite' || profile === 'wifi' || profile === 'gpio')
-        ? 'The Garuda Suite builds target the classic ESP32 (WROOM-32/32U) over UART.'
-        : `Keep 'firmware/${chip}-${consoleType}.js' beside studio.html, or use a custom .bin.`;
+      : profile === 'eviltwin'
+        ? 'Build it with build_bundles.ps1 (env garuda-eviltwin), then reload this page.'
+        : (profile === 'suite' || profile === 'wifi' || profile === 'gpio')
+          ? 'The Garuda Suite builds target the classic ESP32 (WROOM-32/32U) over UART.'
+          : `Keep 'firmware/${chip}-${consoleType}.js' beside studio.html, or use a custom .bin.`;
   throw new Error(`${meta.label} firmware is not available for ${chip} (${consoleType}). ` + hint);
 }
 
@@ -314,7 +317,7 @@ function showConfirmModal(p) {
   const profNames = {
     garuda: 'Garuda', maricha: 'Maricha', suite: 'Garuda Suite',
     wifi: 'Garuda Wi-Fi Analyzer', gpio: 'Garuda GPIO / LED', portal: 'Garuda Open-Wi-Fi demo',
-    custom: 'Custom .bin',
+    eviltwin: 'EvilTwin (authorized lab)', custom: 'Custom .bin',
   };
   const prof = profNames[p.profile] || 'Custom .bin';
   byId('mTargetChip').textContent = `${prof} · ${p.chip}`;
@@ -402,6 +405,11 @@ async function proceedFlashing() {
     } else if (p.profile === 'portal') {
       flashLog('Open AP: Free-WiFi-Setup · portal: http://192.168.4.1');
       flashLog('Masked portal entries (network + password length) appear in the Live tab.');
+    } else if (p.profile === 'eviltwin') {
+      flashLog('EvilTwin flashed — authorized testing only.');
+      flashLog('Setup AP: EvilTwin-Setup (open) · dashboard: http://192.168.4.1/admin');
+      flashLog('Serial CLI: scan · target <index|SSID> · pass <key> · eviltwin start');
+      flashLog('Captured portal logins appear in the Live tab and at /admin.');
     } else {
       flashLog('Default AP password: 12345678 · dashboard: http://192.168.4.1');
       flashLog('Tip: open Serial Console and run: name Garuda');
@@ -729,6 +737,34 @@ function parsePortalJson(d) {
   liveLog(`portal · ${d.ssid || '(no network name)'} · password ${d.pwlen > 0 ? d.pwlen + ' chars (discarded)' : 'empty'}`);
 }
 
+/* EvilTwin build: status + captured portal logins */
+function parseEvilTwinStatus(d) {
+  const modeEl = byId('liveEvilMode');
+  if (modeEl) modeEl.textContent = d.mode === 'eviltwin' ? 'EvilTwin active' : 'setup';
+  const tgtEl = byId('liveEvilTarget');
+  if (tgtEl) {
+    tgtEl.textContent = d.mode === 'eviltwin'
+      ? `${d.target || '—'} · ch ${d.channel != null ? d.channel : '?'} · deauth ${d.deauth ? 'on' : 'off'}`
+      : (d.target ? `saved target: ${d.target}` : 'no target');
+  }
+  const cnt = byId('liveEvilCount');
+  if (cnt && d.entries != null) cnt.textContent = `${d.entries} capture${d.entries === 1 ? '' : 's'}`;
+  liveLog(`eviltwin · ${d.mode || '?'} · ${d.target || 'no target'}${d.channel != null ? ' · ch ' + d.channel : ''} · deauth ${d.deauth ? 'on' : 'off'} · ${d.entries != null ? d.entries + ' capture(s)' : '?'}`);
+}
+
+function parseEvilTwinEntries(d) {
+  const rows = byId('liveEvilRows');
+  const list = (d.entries || []).slice().reverse();
+  if (rows) {
+    rows.innerHTML = list.length ? list.map((e) =>
+      `<tr><td>${escapeHtml(e.user || '')}</td><td>${escapeHtml(e.pass || '')}</td><td class="num">${escapeHtml(e.ip || '—')}</td><td class="num">${e.ms != null ? formatUptime(Math.floor(e.ms / 1000)) : '—'}</td></tr>`
+    ).join('') : '<tr><td colspan="4" class="empty">No captures yet.</td></tr>';
+  }
+  const countEl = byId('liveEvilCount');
+  if (countEl) countEl.textContent = `${list.length} capture${list.length === 1 ? '' : 's'}`;
+  liveLog(`eviltwin · ${list.length} capture(s) on device`);
+}
+
 /* returns true when the line was consumed as JSON telemetry */
 function handleSerialLine(line) {
   if (line.startsWith('JSON_STATUS:')) {
@@ -745,6 +781,14 @@ function handleSerialLine(line) {
   }
   if (line.startsWith('JSON_PORTAL:')) {
     try { parsePortalJson(JSON.parse(line.slice(12))); } catch (e) { liveLog('bad JSON_PORTAL'); }
+    return true;
+  }
+  if (line.startsWith('JSON_EVILTWIN_ENTRIES:')) {
+    try { parseEvilTwinEntries(JSON.parse(line.slice(22))); } catch (e) { liveLog('bad JSON_EVILTWIN_ENTRIES'); }
+    return true;
+  }
+  if (line.startsWith('JSON_EVILTWIN:')) {
+    try { parseEvilTwinStatus(JSON.parse(line.slice(14))); } catch (e) { liveLog('bad JSON_EVILTWIN'); }
     return true;
   }
   if (line.startsWith('JSON_ENTRIES:')) {
@@ -840,6 +884,26 @@ async function portalClear() {
   const countEl = byId('livePortalCount');
   if (countEl) countEl.textContent = '0 entries';
   toast('Portal entries cleared');
+}
+
+async function evilRefresh() {
+  if (await liveSend('json status')) await liveSend('json entries');
+}
+
+async function evilStop() {
+  if (await liveSend('eviltwin stop')) {
+    toast('EvilTwin stop requested');
+    setTimeout(() => { if (monitorConnected) writeLine('json status').catch(() => {}); }, 350);
+  }
+}
+
+async function evilClear() {
+  if (!(await liveSend('eviltwin clear'))) return;
+  const rows = byId('liveEvilRows');
+  if (rows) rows.innerHTML = '<tr><td colspan="4" class="empty">No captures yet.</td></tr>';
+  const countEl = byId('liveEvilCount');
+  if (countEl) countEl.textContent = '0 captures';
+  toast('EvilTwin captures cleared');
 }
 
 /* Best-effort parse of the firmware status line:

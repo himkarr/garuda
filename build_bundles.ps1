@@ -21,7 +21,8 @@ $envs = @(
     'garuda-suite',
     'garuda-wifi-analyzer',
     'garuda-gpio-blink',
-    'garuda-portal'
+    'garuda-portal',
+    'garuda-eviltwin'
 )
 
 New-Item -ItemType Directory -Force -Path $binRoot | Out-Null

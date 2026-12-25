@@ -102,7 +102,7 @@
               "@type": "HowToStep",
               "position": 2,
               "name": "Pick Firmware",
-              "text": "Select Garuda BLE+HID, Suite, Analyzer, Marauder, or custom .bin files."
+              "text": "Select Garuda BLE+HID, Suite, Analyzer, EvilTwin, Marauder, or custom .bin files."
             },
             {
               "@type": "HowToStep",
@@ -142,7 +142,7 @@
               "name": "What firmware builds can I flash with Garuda Lab?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "You can flash Garuda BLE+HID, Garuda Suite & Live Control, 2.4 GHz Wi-Fi Analyzer, Open-Wi-Fi Guestbook Portal, ESP32 Marauder v1.21.1, or custom ESP-IDF .bin files."
+                "text": "You can flash Garuda BLE+HID, Garuda Suite & Live Control, 2.4 GHz Wi-Fi Analyzer, Open-Wi-Fi Guestbook Portal, EvilTwin (authorized lab), ESP32 Marauder v1.21.1, or custom ESP-IDF .bin files."
               }
             }
           ]
@@ -673,7 +673,7 @@
         <div class="build-head-row reveal-up">
           <div>
             <div class="section-index">02 · WHAT YOU CAN BUILD</div>
-            <h2 class="display-xl build-headline">One chip. <span class="text-orange">Six builds.</span></h2>
+            <h2 class="display-xl build-headline">One chip. <span class="text-orange">Seven builds.</span></h2>
           </div>
           <p class="build-intro">
             Swap firmware over Web Serial — one image runs on the ESP32 at a time.
@@ -681,7 +681,7 @@
         </div>
 
         <div class="build-master-detail">
-          <!-- LEFT: VERTICAL LIST OF 6 BUILDS -->
+          <!-- LEFT: VERTICAL LIST OF 7 BUILDS -->
           <div class="build-list" role="tablist" aria-label="ESP32 firmware builds">
             <button type="button" class="build-row is-active reveal-up" data-delay="0" role="tab" aria-selected="true"
               data-cap="hid">
@@ -734,6 +734,15 @@
               <div class="build-row-copy">
                 <strong>ESP32 Marauder &amp; Custom .bin</strong>
                 <span>Flashes Marauder v1.21.1 or custom ESP-IDF, I2C OLED, and MQTT builds.</span>
+              </div>
+            </button>
+
+            <button type="button" class="build-row reveal-up" data-delay="270" role="tab" aria-selected="false"
+              data-cap="eviltwin">
+              <span class="build-row-num">07</span>
+              <div class="build-row-copy">
+                <strong>EvilTwin Captive Audit</strong>
+                <span>Authorized lab build: target clone, deauth, portal capture and /admin dashboard.</span>
               </div>
             </button>
           </div>

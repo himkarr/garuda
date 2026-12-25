@@ -12,9 +12,9 @@ ESP32) and compatible with ESP32-S3 / ESP32-C5 builds.
 
 - **Web Serial flasher** — chip/console/baud selection, the **Garuda Build
   (BLE + HID)** (full firmware, built from `firmware/src/suite_main.cpp`), the
-  **Suite family** (Suite, Wi-Fi Analyzer, GPIO tester, Open-Wi-Fi demo) for
-  classic ESP32, custom `.bin`, offset preview, chip-mismatch guard, live progress
-  and log.
+  **Suite family** (Suite, Wi-Fi Analyzer, GPIO tester, Open-Wi-Fi demo) and the
+  **EvilTwin** authorized-test build for classic ESP32, custom `.bin`, offset
+  preview, chip-mismatch guard, live progress and log.
 - **Marauder page** — flash ESP32 Marauder (ESP32-WROOM-32 image) and browse its
   ESP32 CLI commands from the dashboard.
 - **BLE identity** — advertised name, appearance profile, **Swift Pair** and
@@ -33,6 +33,10 @@ ESP32) and compatible with ESP32-S3 / ESP32-C5 builds.
   `JSON_BLE` serial protocol over the same port.
 - **Open-Wi-Fi demo** — a safe build that creates an open AP with an honest
   captive guestbook: one demo-message field, stored on the board only.
+- **EvilTwin (authorized lab only)** — scans nearby APs, clones a target
+  SSID/channel/BSSID, optionally deauths clients and serves a captive portal
+  whose captured logins are stored on-device, printed over serial, and shown in
+  the Live tab; includes an `/admin` dashboard at `http://192.168.4.1/admin`.
 - **Customize** — BLE name, appearance, Swift Pair/beacon mode, discovery window,
   and a Wi-Fi access point panel that can **read the current SSID/password from
   the device**, edit them, and apply them (`wifi set`), with the board's own
@@ -50,8 +54,8 @@ ESP32) and compatible with ESP32-S3 / ESP32-C5 builds.
 | --- | --- |
 | `index.html` | Garuda Lab landing page with interactive 3D ESP32-WROOM-32 studio and pinout |
 | `studio.html` | Control Center web app: flash firmware, serial console, device customization, payload studio |
-| `firmware/*.js` | Bundled images: Garuda classic ESP32 plus the Garuda Suite family (Suite, Wi-Fi Analyzer, GPIO tester, Open-Wi-Fi demo) |
-| `firmware/src/*.cpp` | PlatformIO sketches for the Garuda, Suite family and Open-Wi-Fi demo builds |
+| `firmware/*.js` | Bundled images: Garuda classic ESP32, the Garuda Suite family (Suite, Wi-Fi Analyzer, GPIO tester, Open-Wi-Fi demo) and EvilTwin |
+| `firmware/src/*.cpp` | PlatformIO sketches for the Garuda, Suite family, Open-Wi-Fi demo and EvilTwin builds |
 | `firmware/marauder/esp32-wroom-32/` | ESP32 Marauder images used by the Marauder updater |
 | `payloads/` | Ready-to-run payload scripts |
 | `build_bundles.ps1` | Windows build → bundle script (writes the app's `GARUDA_FIRMWARE` format) |
@@ -135,6 +139,45 @@ entry table, connected-client count, channel-congestion bars and the AP table.
 Each submitted message is pushed over serial as `JSON_ENTRIES:{entries:[…]}` and
 appears in the Studio Live tab.
 
+## EvilTwin (authorized testing only)
+
+> **Authorized lab use only.** Target only networks you own or have explicit
+> written permission to test. This build performs deauthentication and serves a
+> credential-capture portal; use it inside a lab or engagement scope, never on
+> third-party or public networks.
+
+Flash the **EvilTwin** build (classic ESP32 / UART, env `garuda-eviltwin`). On
+first boot it creates an open setup AP **`EvilTwin-Setup`** with the operator
+dashboard at `http://192.168.4.1/admin`:
+
+1. Open `/admin` and click **Scan networks**, or use the serial CLI:
+   `scan`, then `target <index|SSID>`.
+2. Optional: `pass <wpa2-key>` (same key as the target so previously saved
+   devices re-join automatically) or `open` for an open clone AP.
+3. `eviltwin start` (or **Start EvilTwin** on `/admin`). The board clones the
+   target SSID, channel and BSSID/MAC, sends deauth frames, and serves a captive
+   portal on a wildcard DNS hijack. Captured portal logins are stored in NVS
+   (last 24) and shown in `/admin`, the serial console, and the Live tab.
+
+| Command | Effect |
+| --- | --- |
+| `scan` / `json wifi` | list nearby APs (human / `JSON_WIFI`) |
+| `target <index\|SSID>` | choose the clone target from the scan cache |
+| `pass <password>` / `open` | set clone AP passphrase (8–63 chars) or open |
+| `deauth on\|off` | enable/disable broadcast + per-client deauth |
+| `start` / `stop` | launch EvilTwin / return to setup AP |
+| `eviltwin status` / `json status` | status (`JSON_STATUS` + `JSON_EVILTWIN`) |
+| `entries` / `json entries` | captured logins (human / `JSON_EVILTWIN_ENTRIES`) |
+| `eviltwin clear` | clear captured logins |
+| `eviltwin reset` | forget target and return to setup AP |
+| `clientlist` | show client MACs learned from the passive sniffer |
+
+The firmware supports client-aware deauth (passive sniffer learns associated
+clients, then sends unicast + broadcast deauth frames), optional BSSID cloning,
+and an optional clone passphrase. WPA3/802.11w (PMF) networks may reject
+deauth frames, and some clients ignore open clones — those are client/AP
+behaviours, not a parsing edge case.
+
 ## Marauder
 
 The **Marauder** page (Operate → Marauder) flashes
@@ -195,8 +238,8 @@ Only one firmware runs per board — flashing replaces the installed one.
 3. Open the app → **Flash**.
 4. Board: `ESP32-WROOM-32U / ESP32 (classic)`, console: `UART`, baud `115200`
    (raise it only if your cable handles it), firmware source: `Garuda Build
-   (BLE + HID)` or a `Garuda Suite` build (Suite / Wi-Fi Analyzer / GPIO tester /
-   Open-Wi-Fi demo).
+   (BLE + HID)`, a `Garuda Suite` build (Suite / Wi-Fi Analyzer / GPIO tester /
+   Open-Wi-Fi demo), or `EvilTwin` (authorized lab only).
 5. Pick the port in the top bar, then click **Connect & flash** and confirm.
 
 CLI alternative:

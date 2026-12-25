@@ -379,6 +379,21 @@
         ['stopscan', '']
       ],
       partFocus: 'cp2102'
+    },
+    eviltwin: {
+      tags: ['Wi-Fi', 'SoftAP', 'Deauth', 'UART'],
+      title: 'EvilTwin Captive Audit',
+      body: 'Authorized-testing build. Scans nearby APs, clones the selected SSID/channel/BSSID, optionally sends client-aware deauth, and serves a captive portal with an on-device capture log, an /admin dashboard, and a serial JSON feed.',
+      reqs: ['Authorized testing only', 'Classic ESP32 / UART', 'Setup AP 192.168.4.1/admin', 'JSON_EVILTWIN feed'],
+      protocol: 'HTTP 192.168.4.1/admin · JSON_EVILTWIN',
+      lines: [
+        ['scan', ''],
+        ['target', ' 0'],
+        ['pass', ' <wpa2-key>'],
+        ['eviltwin', ' start'],
+        ['json', ' entries']
+      ],
+      partFocus: 'antenna'
     }
   };
 

@@ -180,6 +180,7 @@
                 <option value="wifi">Garuda Wi-Fi Analyzer</option>
                 <option value="gpio">Garuda GPIO / LED tester</option>
                 <option value="portal">Garuda Open-Wi-Fi demo (safe)</option>
+                <option value="eviltwin">EvilTwin (authorized lab)</option>
                 <option value="custom">Custom .bin</option>
               </select>
             </label>
@@ -291,8 +292,9 @@
           The Live tab is built for the <b>Garuda Suite</b> firmware (the all-in-one build) and talks to it over
           the same serial port with <code>json status</code>, <code>json wifi</code>, <code>json ble</code>,
           <code>led</code> and <code>gpio</code>. Flash it from the <b>Firmware source</b> list, then connect
-          the console. The Wi-Fi Analyzer, GPIO tester and Open-Wi-Fi demo are separate builds with their own
-          dashboards and simpler serial CLIs; the demo's masked portal entries also appear here.
+          the console. The Wi-Fi Analyzer, GPIO tester, Open-Wi-Fi demo and the authorized-testing <b>EvilTwin</b>
+          build are separate images with their own dashboards and serial CLIs; the demo's guestbook entries and
+          EvilTwin's captured portal logins also appear here.
         </div>
       </div>
 
@@ -410,6 +412,27 @@
             </table>
           </div>
           <p class="mini-note">Flash the <b>Open-Wi-Fi demo</b> build. The open AP serves an honest guestbook page stored on the board only, mirrored at <code>http://192.168.4.1/dash</code>.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>EvilTwin · authorized audit</h2>
+            <span class="tag tag-accent" id="liveEvilCount">0 captures</span>
+          </div>
+          <div class="inline-controls portal-controls">
+            <span class="pill" id="liveEvilMode">setup</span>
+            <span class="pill" id="liveEvilTarget">—</span>
+            <button class="btn btn-ghost btn-sm" onclick="evilRefresh()">Refresh</button>
+            <button class="btn btn-ghost btn-sm" onclick="evilStop()">Stop</button>
+            <button class="btn btn-ghost btn-sm" onclick="evilClear()">Clear</button>
+          </div>
+          <div class="table-scroll" style="max-height:175px">
+            <table class="data-table">
+              <thead><tr><th>User</th><th>Password</th><th>Device</th><th>Time</th></tr></thead>
+              <tbody id="liveEvilRows"><tr><td colspan="4" class="empty">No captures yet.</td></tr></tbody>
+            </table>
+          </div>
+          <p class="mini-note"><b>Authorized testing only.</b> Flash the EvilTwin build, configure targets at <code>http://192.168.4.1/admin</code> or over serial, and keep the capture log in scope.</p>
         </div>
 
         <div class="card">
@@ -706,6 +729,14 @@
             <p class="mini-note">Suite powers the Live tab; Analyzer, GPIO and the open-Wi-Fi demo have their own dashboards.</p>
           </div>
           <div class="fw-card">
+            <div class="fw-head"><b>EvilTwin</b><span>classic · UART · authorized</span></div>
+            <div class="fw-meta">0x1000 · 0x8000 · 0x10000</div>
+            <div class="btn-row tight">
+              <button class="btn btn-ghost btn-sm" onclick="useFirmware('esp32-wroom-32u','uart','eviltwin')">EvilTwin</button>
+            </div>
+            <p class="mini-note">Authorized testing only. Scans targets, clones SSID/channel/BSSID, deauths, and serves a captive portal with on-device capture log and <code>/admin</code> dashboard.</p>
+          </div>
+          <div class="fw-card">
             <div class="fw-head"><b>ESP32-S3</b><span>Xtensa LX7</span></div>
             <div class="fw-meta">0x0 · 0x8000 · 0x10000</div>
             <div class="btn-row tight">
@@ -763,9 +794,10 @@
         <div class="card-head"><h2>Where capabilities come from</h2><span class="tag">read this</span></div>
         <p class="prose">
           Garuda is the control plane. What the board can <em>do</em> comes from the firmware on it — the bundled
-          image does BLE HID and a Wi-Fi dashboard. Deauth, jamming and connection flooding are not part of it:
-          they need specialised firmware, they are restricted on most hardware, and they disrupt everyone in range.
-          If a build you flash implements a command, the console will run it.
+          Garuda image does BLE HID and a Wi-Fi dashboard, while the separate <b>EvilTwin</b> build (authorized
+          testing only) adds target cloning, deauth and a captive portal. Deauth, jamming and connection flooding
+          disrupt everyone in range, are restricted on most hardware, and belong only in a lab or on networks you
+          own or have written permission to test. If a build you flash implements a command, the console will run it.
         </p>
       </div>
 
