@@ -177,8 +177,6 @@
                 <option value="garuda">Garuda Build (BLE + HID)</option>
                 <option value="maricha">Maricha (original)</option>
                 <option value="suite">Garuda Suite · web dashboard + Live</option>
-                <option value="wifi">Garuda Wi-Fi Analyzer</option>
-                <option value="gpio">Garuda GPIO / LED tester</option>
                 <option value="portal">Garuda Open-Wi-Fi demo (safe)</option>
                 <option value="eviltwin">EvilTwin (authorized lab)</option>
                 <option value="custom">Custom .bin</option>
@@ -292,9 +290,9 @@
           The Live tab is built for the <b>Garuda Suite</b> firmware (the all-in-one build) and talks to it over
           the same serial port with <code>json status</code>, <code>json wifi</code>, <code>json ble</code>,
           <code>led</code> and <code>gpio</code>. Flash it from the <b>Firmware source</b> list, then connect
-          the console. The Wi-Fi Analyzer, GPIO tester, Open-Wi-Fi demo and the authorized-testing <b>EvilTwin</b>
-          build are separate images with their own dashboards and serial CLIs; the demo's guestbook entries and
-          EvilTwin's captured portal logins also appear here.
+          the console. The Open-Wi-Fi demo and the authorized-testing <b>EvilTwin</b> build are separate images
+          with their own dashboards and serial CLIs; the demo's guestbook entries and EvilTwin's captured portal
+          logins also appear here.
         </div>
       </div>
 
@@ -715,18 +713,16 @@
               <button class="btn btn-ghost btn-sm" onclick="useFirmware('esp32-wroom-32u','uart','garuda')">Garuda</button>
               <button class="btn btn-ghost btn-sm" onclick="useFirmware('esp32-wroom-32u','uart','maricha')">Maricha</button>
             </div>
-            <p class="mini-note">Garuda = the custom Garuda build (Suite features + BLE identity, Swift/beacon advertising, HID typing). Maricha = the original unpatched image.</p>
+            <p class="mini-note">Garuda = the full Garuda build (same image as Suite: BLE identity, Swift/beacon advertising, HID typing, Wi-Fi dashboard, LED/GPIO and Live telemetry). Maricha = the original unpatched image.</p>
           </div>
           <div class="fw-card">
             <div class="fw-head"><b>Garuda Suite family</b><span>classic · UART</span></div>
             <div class="fw-meta">0x1000 · 0x8000 · 0x10000</div>
             <div class="btn-row tight">
               <button class="btn btn-ghost btn-sm" onclick="useFirmware('esp32-wroom-32u','uart','suite')">Suite</button>
-              <button class="btn btn-ghost btn-sm" onclick="useFirmware('esp32-wroom-32u','uart','wifi')">Analyzer</button>
-              <button class="btn btn-ghost btn-sm" onclick="useFirmware('esp32-wroom-32u','uart','gpio')">GPIO</button>
               <button class="btn btn-ghost btn-sm" onclick="useFirmware('esp32-wroom-32u','uart','portal')">Portal</button>
             </div>
-            <p class="mini-note">Suite powers the Live tab; Analyzer, GPIO and the open-Wi-Fi demo have their own dashboards.</p>
+            <p class="mini-note">Suite powers the Live tab (including Wi-Fi scan, BLE scan, LED/GPIO); the open-Wi-Fi demo has its own guestbook dashboard.</p>
           </div>
           <div class="fw-card">
             <div class="fw-head"><b>EvilTwin</b><span>classic · UART · authorized</span></div>

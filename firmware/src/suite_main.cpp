@@ -15,7 +15,6 @@
 static const char* BRAND = "Himkar";
 static const char* FW_VERSION = "Garuda OS 2.0 (Himkar)";
 
-static const int LED_PIN = 2;
 static const int SAFE_GPIOS[] = {2, 4, 5, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32, 33};
 
 static Preferences prefs;
@@ -24,7 +23,9 @@ static BLEScan* pBLEScan = nullptr;
 
 static String apSsid;
 static String apPass;
+static int ledPin = 2;
 static int ledMode = 2; // 0=off, 1=on, 2=slow(500ms), 3=fast(120ms), 4=pulse
+static int ledBlinkMs = 500;
 static bool ledState = false;
 static unsigned long lastLedMs = 0;
 static String serialBuf;
@@ -126,8 +127,8 @@ static void setLedMode(int mode) {
   if (mode < 0 || mode > 4) mode = 2;
   ledMode = mode;
   prefs.putInt("ledMode", ledMode);
-  if (ledMode == 0) digitalWrite(LED_PIN, LOW);
-  else if (ledMode == 1) digitalWrite(LED_PIN, HIGH);
+  if (ledMode == 0) digitalWrite(ledPin, LOW);
+  else if (ledMode == 1) digitalWrite(ledPin, HIGH);
 }
 
 static String buildStatusJson() {
@@ -144,6 +145,7 @@ static String buildStatusJson() {
   j += "\"apIp\":\"" + WiFi.softAPIP().toString() + "\",";
   j += "\"stations\":" + String(WiFi.softAPgetStationNum()) + ",";
   j += "\"ledMode\":" + String(ledMode) + ",";
+  j += "\"ledPin\":" + String(ledPin) + ",";
   j += "\"ledName\":\"" + String(ledModeName(ledMode)) + "\",";
   j += "\"bleName\":\"" + jsonEscape(bleName) + "\",";
   j += "\"bleMode\":\"" + bleMode + "\",";
@@ -1695,6 +1697,8 @@ static void printMenu() {
   Serial.println(" status            Link + BLE state line");
   Serial.println(" json status       JSON telemetry");
   Serial.println(" led <off|on|slow|fast|pulse>");
+  Serial.println(" led blink [ms]    Custom blink interval (30-10000)");
+  Serial.println(" pin <gpio>        Set active LED GPIO (safe pins)");
   Serial.println(" gpio <pin> <read|high|low>");
   Serial.println(" scan wifi         Passive 2.4GHz Wi-Fi scan");
   Serial.println(" json wifi         JSON Wi-Fi scan");
@@ -1774,10 +1778,45 @@ static void handleSerialCmd(String cmd) {
     m.trim();
     if (m == "off" || m == "0") setLedMode(0);
     else if (m == "on" || m == "1") setLedMode(1);
-    else if (m == "slow" || m == "2") setLedMode(2);
-    else if (m == "fast" || m == "3") setLedMode(3);
+    else if (m == "slow" || m == "2") { ledBlinkMs = 500; setLedMode(2); }
+    else if (m == "fast" || m == "3") { ledBlinkMs = 120; setLedMode(3); }
     else if (m == "pulse" || m == "4") setLedMode(4);
+    else if (m.startsWith("blink")) {
+      int sp = m.indexOf(' ');
+      if (sp > 0) {
+        int ms = m.substring(sp + 1).toInt();
+        if (ms >= 30 && ms <= 10000) {
+          ledBlinkMs = ms;
+          prefs.putInt("ledBlinkMs", ledBlinkMs);
+        }
+      }
+      setLedMode(2);
+      Serial.printf("OK: LED blinking every %d ms\n", ledBlinkMs);
+      return;
+    }
     Serial.println("OK: LED mode -> " + String(ledModeName(ledMode)));
+  } else if (low.startsWith("blink")) {
+    int sp = low.indexOf(' ');
+    if (sp > 0) {
+      int ms = low.substring(sp + 1).toInt();
+      if (ms >= 30 && ms <= 10000) {
+        ledBlinkMs = ms;
+        prefs.putInt("ledBlinkMs", ledBlinkMs);
+      }
+    }
+    setLedMode(2);
+    Serial.printf("OK: LED blinking every %d ms\n", ledBlinkMs);
+  } else if (low.startsWith("pin ")) {
+    int p = low.substring(4).toInt();
+    if (!isSafeGpio(p)) {
+      Serial.println("ERR: Pin not in safe GPIO list.");
+    } else {
+      digitalWrite(ledPin, LOW);
+      ledPin = p;
+      pinMode(ledPin, OUTPUT);
+      prefs.putInt("ledPin", ledPin);
+      Serial.printf("OK: LED pin -> GPIO %d\n", ledPin);
+    }
   } else if (low.startsWith("gpio ")) {
     int sp1 = cmd.indexOf(' ', 5);
     if (sp1 > 5) {
@@ -2030,11 +2069,15 @@ static void handleControl(const String& body) {
 }
 
 void setup() {
-  pinMode(LED_PIN, OUTPUT);
   Serial.begin(115200);
   delay(150);
 
   prefs.begin("garuda", false);
+  ledPin = prefs.getInt("ledPin", 2);
+  if (!isSafeGpio(ledPin)) ledPin = 2;
+  ledBlinkMs = prefs.getInt("ledBlinkMs", 500);
+  if (ledBlinkMs < 30 || ledBlinkMs > 10000) ledBlinkMs = 500;
+  pinMode(ledPin, OUTPUT);
   randomSeed(esp_random());
   uint64_t mac = ESP.getEfuseMac();
   char suffix[5];
@@ -2163,15 +2206,15 @@ void loop() {
 
   unsigned long now = millis();
   if (ledMode == 2 || ledMode == 3) {
-    unsigned long interval = (ledMode == 3) ? 120 : 500;
+    unsigned long interval = (ledMode == 3) ? 120UL : (unsigned long)ledBlinkMs;
     if (now - lastLedMs >= interval) {
       lastLedMs = now;
       ledState = !ledState;
-      digitalWrite(LED_PIN, ledState ? HIGH : LOW);
+      digitalWrite(ledPin, ledState ? HIGH : LOW);
     }
   } else if (ledMode == 4) {
     unsigned long phase = now % 1200;
     bool on = (phase < 90) || (phase >= 200 && phase < 290);
-    digitalWrite(LED_PIN, on ? HIGH : LOW);
+    digitalWrite(ledPin, on ? HIGH : LOW);
   }
 }

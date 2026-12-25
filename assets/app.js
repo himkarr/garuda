@@ -154,13 +154,15 @@ const FW_PROFILES = {
   garuda:  { label: 'Garuda',  prefix: '' },
   maricha: { label: 'Maricha', prefix: 'maricha_' },
   suite:   { label: 'Garuda Suite', prefix: 'garuda-suite_' },
-  wifi:    { label: 'Garuda Wi-Fi Analyzer', prefix: 'garuda-wifi-analyzer_' },
-  gpio:    { label: 'Garuda GPIO / LED', prefix: 'garuda-gpio-blink_' },
   portal:  { label: 'Garuda Open-Wi-Fi demo', prefix: 'garuda-portal_' },
   eviltwin:{ label: 'EvilTwin', prefix: 'garuda-eviltwin_' },
 };
 
 function fwKey(profile, chip, consoleType) {
+  // Classic ESP32 "Garuda" is the same image as the Suite build; keep one bundle.
+  if (profile === 'garuda' && chip === 'esp32-wroom-32u') {
+    return `garuda-suite_${chip}_${consoleType}`;
+  }
   const p = FW_PROFILES[profile] ? FW_PROFILES[profile].prefix : '';
   return `${p}${chip}_${consoleType}`;
 }
@@ -205,8 +207,8 @@ async function getFirmwareData(profile, chip, consoleType) {
       ? 'Build it with build_bundles.ps1 (env garuda-portal), then reload this page.'
       : profile === 'eviltwin'
         ? 'Build it with build_bundles.ps1 (env garuda-eviltwin), then reload this page.'
-        : (profile === 'suite' || profile === 'wifi' || profile === 'gpio')
-          ? 'The Garuda Suite builds target the classic ESP32 (WROOM-32/32U) over UART.'
+        : (profile === 'suite' || profile === 'garuda')
+          ? 'The Garuda Suite/Garuda builds target the classic ESP32 (WROOM-32/32U) over UART.'
           : `Keep 'firmware/${chip}-${consoleType}.js' beside studio.html, or use a custom .bin.`;
   throw new Error(`${meta.label} firmware is not available for ${chip} (${consoleType}). ` + hint);
 }
@@ -316,7 +318,7 @@ function showConfirmModal(p) {
   byId('mMacAddr').textContent = p.macAddr || 'not available';
   const profNames = {
     garuda: 'Garuda', maricha: 'Maricha', suite: 'Garuda Suite',
-    wifi: 'Garuda Wi-Fi Analyzer', gpio: 'Garuda GPIO / LED', portal: 'Garuda Open-Wi-Fi demo',
+    portal: 'Garuda Open-Wi-Fi demo',
     eviltwin: 'EvilTwin (authorized lab)', custom: 'Custom .bin',
   };
   const prof = profNames[p.profile] || 'Custom .bin';
@@ -393,15 +395,9 @@ async function proceedFlashing() {
     flashLog('====================================================');
     flashLog('✅ SUCCESS! Garuda firmware flashed.');
     flashLog('The board reboots and broadcasts its Wi-Fi AP.');
-    if (p.profile === 'suite') {
+    if (p.profile === 'suite' || (p.profile === 'garuda' && p.chip === 'esp32-wroom-32u')) {
       flashLog('Default AP password: garuda1234 · dashboard: http://192.168.4.1');
       flashLog('Open the Live tab for telemetry, LED/GPIO and Wi-Fi / BLE scans.');
-    } else if (p.profile === 'wifi') {
-      flashLog('Default AP password: garuda1234 · dashboard: http://192.168.4.1');
-      flashLog('Open the board dashboard for the live channel analyzer.');
-    } else if (p.profile === 'gpio') {
-      flashLog('GPIO / LED tester flashed — drive it from the Serial Console.');
-      flashLog('Try: help · on · off · blink 250 · pin 5 · gpio 5 high');
     } else if (p.profile === 'portal') {
       flashLog('Open AP: Free-WiFi-Setup · portal: http://192.168.4.1');
       flashLog('Masked portal entries (network + password length) appear in the Live tab.');

@@ -323,19 +323,6 @@
       ],
       partFocus: 'pins'
     },
-    wifi: {
-      tags: ['Wi-Fi', 'UART'],
-      title: '2.4 GHz Wi-Fi Analyzer',
-      body: 'Runs passive 2.4 GHz AP scans measuring RSSI and channel congestion across channels 1–13, paired with an onboard SoftAP web dashboard at http://192.168.4.1.',
-      reqs: ['U.FL Antenna (32U)', '2.4 GHz 802.11', 'CP210x UART', 'SoftAP 192.168.4.1'],
-      protocol: '2.4 GHz 802.11 · 192.168.4.1',
-      lines: [
-        ['wifi', ' set Garuda-Lab 12345678'],
-        ['json', ' wifi'],
-        ['status', '']
-      ],
-      partFocus: 'antenna'
-    },
     identity: {
       tags: ['BLE', 'UART'],
       title: 'BLE Identity & Beacons',

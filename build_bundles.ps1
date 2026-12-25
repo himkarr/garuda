@@ -19,8 +19,6 @@ $keySuffix = 'esp32-wroom-32u_uart'
 
 $envs = @(
     'garuda-suite',
-    'garuda-wifi-analyzer',
-    'garuda-gpio-blink',
     'garuda-portal',
     'garuda-eviltwin'
 )
@@ -67,17 +65,4 @@ foreach ($e in $envs) {
     $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
     [IO.File]::WriteAllText($target, $jsContent, $utf8NoBom)
     Write-Host "[OK] $e -> firmware/$key.js" -ForegroundColor Green
-}
-
-# The built-in "Garuda" profile has no prefix, so the app looks for
-# firmware/<chip>_<console>.js. Alias the suite build (the Himkar firmware)
-# under that key so "Garuda" and "Garuda Suite" are the same image.
-$suiteKey = "garuda-suite_$keySuffix"
-$aliasKey = $keySuffix   # esp32-wroom-32u_uart
-$suiteFile = Join-Path $fwDir "$suiteKey.js"
-if (Test-Path $suiteFile) {
-    $aliasJs = [IO.File]::ReadAllText($suiteFile).Replace($suiteKey, $aliasKey)
-    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-    [IO.File]::WriteAllText((Join-Path $fwDir "$aliasKey.js"), $aliasJs, $utf8NoBom)
-    Write-Host "[OK] Garuda profile -> firmware/$aliasKey.js" -ForegroundColor Green
 }

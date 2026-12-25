@@ -12,9 +12,9 @@ ESP32) and compatible with ESP32-S3 / ESP32-C5 builds.
 
 - **Web Serial flasher** — chip/console/baud selection, the **Garuda Build
   (BLE + HID)** (full firmware, built from `firmware/src/suite_main.cpp`), the
-  **Suite family** (Suite, Wi-Fi Analyzer, GPIO tester, Open-Wi-Fi demo) and the
-  **EvilTwin** authorized-test build for classic ESP32, custom `.bin`, offset
-  preview, chip-mismatch guard, live progress and log.
+  **Suite build** and **Open-Wi-Fi demo** for classic ESP32, the **EvilTwin**
+  authorized-test build, prebuilt ESP32-S3 / ESP32-C5 images, custom `.bin`,
+  offset preview, chip-mismatch guard, live progress and log.
 - **Marauder page** — flash ESP32 Marauder (ESP32-WROOM-32 image) and browse its
   ESP32 CLI commands from the dashboard.
 - **BLE identity** — advertised name, appearance profile, **Swift Pair** and
@@ -54,8 +54,8 @@ ESP32) and compatible with ESP32-S3 / ESP32-C5 builds.
 | --- | --- |
 | `index.html` | Garuda Lab landing page with interactive 3D ESP32-WROOM-32 studio and pinout |
 | `studio.html` | Control Center web app: flash firmware, serial console, device customization, payload studio |
-| `firmware/*.js` | Bundled images: Garuda classic ESP32, the Garuda Suite family (Suite, Wi-Fi Analyzer, GPIO tester, Open-Wi-Fi demo) and EvilTwin |
-| `firmware/src/*.cpp` | PlatformIO sketches for the Garuda, Suite family, Open-Wi-Fi demo and EvilTwin builds |
+| `firmware/*.js` | Bundled images: Garuda classic ESP32 (same image as Suite), Open-Wi-Fi demo, EvilTwin, Maricha and prebuilt ESP32-S3 / ESP32-C5 images |
+| `firmware/src/*.cpp` | PlatformIO sketches for the Garuda Suite, Open-Wi-Fi demo and EvilTwin builds |
 | `firmware/marauder/esp32-wroom-32/` | ESP32 Marauder images used by the Marauder updater |
 | `payloads/` | Ready-to-run payload scripts |
 | `build_bundles.ps1` | Windows build → bundle script (writes the app's `GARUDA_FIRMWARE` format) |
@@ -108,14 +108,15 @@ serial port and speaks the firmware's JSON CLI:
 | `json wifi` | `JSON_WIFI:{networks:[…],channels:[…]}` | 2.4 GHz channel chart + AP table |
 | `json ble` | `JSON_BLE:{devices:[…]}` | passive BLE device table |
 | `led off` / `on` / `slow` / `fast` / `pulse` | `OK: …` | blue LED |
+| `led blink [ms]` / `blink [ms]` | `OK: …` | custom LED blink interval (30–10000 ms) |
+| `pin <gpio>` | `OK: LED pin -> GPIO n` | set active LED pin (safe pins, saved) |
 | `gpio <pin> read` / `high` / `low` | `GPIO n = v` / `GPIO n -> HIGH` | safe GPIO lab |
 
 JSON replies are intercepted and kept out of the console log, then rendered in
 the Live panels. Telemetry is requested automatically when the console connects.
 The Live tab is built around the Garuda Suite JSON protocol; builds without it
-simply leave the panels empty. The bundled **Wi-Fi Analyzer** and **GPIO
-tester** are standalone builds with their own `192.168.4.1` dashboards and
-simpler serial commands.
+simply leave the panels empty. Wi-Fi scanning, channel congestion, LED control
+and safe GPIO are all part of the Suite build.
 
 ## Open-Wi-Fi demo
 
@@ -238,8 +239,8 @@ Only one firmware runs per board — flashing replaces the installed one.
 3. Open the app → **Flash**.
 4. Board: `ESP32-WROOM-32U / ESP32 (classic)`, console: `UART`, baud `115200`
    (raise it only if your cable handles it), firmware source: `Garuda Build
-   (BLE + HID)`, a `Garuda Suite` build (Suite / Wi-Fi Analyzer / GPIO tester /
-   Open-Wi-Fi demo), or `EvilTwin` (authorized lab only).
+   (BLE + HID)`, `Garuda Suite`, `Open-Wi-Fi demo`, or `EvilTwin` (authorized
+   lab only).
 5. Pick the port in the top bar, then click **Connect & flash** and confirm.
 
 CLI alternative:
