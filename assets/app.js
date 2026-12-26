@@ -17,10 +17,80 @@ function toast(msg) {
   toast._t = setTimeout(() => el.classList.remove('show'), 2600);
 }
 
+const GAUGE_TICKS = 60;
+const GAUGE_CIRC = 2 * Math.PI * 65;
+const GAUGE_CARDINAL_INDICES = new Set([0, 15, 30, 45]);
+
+function initTickGauge(groupId) {
+  const group = byId(groupId);
+  if (!group || group.childNodes.length) return;
+  const cx = 70, cy = 70;
+  for (let i = 0; i < GAUGE_TICKS; i++) {
+    const angle = ((i / GAUGE_TICKS) * 360 - 90) * (Math.PI / 180);
+    const isMajor = i % 5 === 0;
+    const r1 = isMajor ? 49 : 52;
+    const r2 = isMajor ? 60 : 59;
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', (cx + Math.cos(angle) * r1).toFixed(2));
+    line.setAttribute('y1', (cy + Math.sin(angle) * r1).toFixed(2));
+    line.setAttribute('x2', (cx + Math.cos(angle) * r2).toFixed(2));
+    line.setAttribute('y2', (cy + Math.sin(angle) * r2).toFixed(2));
+    line.setAttribute('data-tick', String(i));
+    line.setAttribute('class', 'tg-tick');
+    if (GAUGE_CARDINAL_INDICES.has(i)) {
+      line.setAttribute('visibility', 'hidden');
+    }
+    group.appendChild(line);
+  }
+}
+
+function updateTickGauge(prefix, pct, status) {
+  const clamped = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+  const gauge = byId(prefix + 'Gauge');
+  const arc = byId(prefix + 'GaugeArc');
+  const ticks = byId(prefix + 'GaugeTicks');
+  const val = byId(prefix + 'GaugeVal');
+  const state = byId(prefix + 'GaugeState');
+  if (val) val.textContent = clamped + '%';
+  if (arc) arc.style.strokeDashoffset = String(GAUGE_CIRC * (1 - clamped / 100));
+  if (ticks) {
+    const lit = Math.round((clamped / 100) * GAUGE_TICKS);
+    const nodes = ticks.children;
+    for (let i = 0; i < nodes.length; i++) {
+      const node = nodes[i];
+      if (GAUGE_CARDINAL_INDICES.has(i)) continue;
+      const on = i < lit;
+      node.classList.toggle('is-on', on);
+      node.classList.toggle('is-head', on && i >= lit - 3 && clamped < 100);
+    }
+  }
+  for (const mark of [0, 25, 50, 75]) {
+    const numEl = byId(prefix + 'Num' + mark);
+    if (numEl) numEl.classList.toggle('is-on', clamped > 0 && clamped >= mark);
+  }
+  const s = String(status || '').toLowerCase();
+  const flashing = clamped > 0 && clamped < 100;
+  const done = clamped >= 100 || s.includes('done') || s.includes('complete');
+  if (gauge) {
+    gauge.classList.toggle('is-flashing', flashing);
+    gauge.classList.toggle('is-done', done);
+  }
+  if (state) {
+    if (done) state.textContent = 'DONE';
+    else if (s.includes('error') || s.includes('fail')) state.textContent = 'ERROR';
+    else if (s.includes('erase')) state.textContent = 'ERASING';
+    else if (s.includes('connect')) state.textContent = 'LINKING';
+    else if (flashing) state.textContent = 'FLASHING';
+    else state.textContent = 'READY';
+  }
+}
+
 function setProgress(pct, status) {
-  byId('progressBar').style.width = pct + '%';
-  byId('progressPercent').textContent = pct + '%';
+  const p = Math.max(0, Math.min(100, pct));
+  byId('progressBar').style.width = p + '%';
+  byId('progressPercent').textContent = p + '%';
   if (status) byId('progressStatus').textContent = status;
+  updateTickGauge('flash', p, status || byId('progressStatus').textContent);
 }
 
 function setConn(text, cls) {
@@ -1159,7 +1229,7 @@ STRING powershell -c "Get-ComputerInfo | Out-File $env:USERPROFILE\\Desktop\\sys
 ENTER`,
   },
   {
-    id: 'rick', name: 'Rickroll browser', cat: 'Fun',
+    id: 'rick', name: 'Rickroll browser', cat: 'Quick test',
     body: `GUI r
 DELAY 700
 STRING https://www.youtube.com/watch?v=dQw4w9WgXcQ
@@ -1241,7 +1311,7 @@ REM then pick your AP and run:
 attack -t deauth`,
   },
   {
-    id: 'infinite-notepad', name: 'Infinite Notepad Hell', cat: 'Chaos',
+    id: 'infinite-notepad', name: 'Infinite Notepad Hell', cat: 'Malicious',
     body: `REM Infinite Notepad Hell - Fills Screen with Windows
 DELAY 1000
 GUI r
@@ -1272,7 +1342,7 @@ ALT F4
 ALT F4`,
   },
   {
-    id: 'fake-admin-takeover', name: 'Fake macOS Admin Takeover', cat: 'Social Engineering',
+    id: 'fake-admin-takeover', name: 'Fake macOS Admin Takeover', cat: 'Malicious',
     body: `REM Fake macOS Drive Wipe Simulation
 DELAY 1000
 GUI SPACE
@@ -1332,7 +1402,7 @@ STRING P@ssw0rd!
 ENTER`,
   },
   {
-    id: 'mouse-madness', name: 'Mouse Madness & Calculator Spam', cat: 'Chaos',
+    id: 'mouse-madness', name: 'Mouse Madness & Calculator Spam', cat: 'Malicious',
     body: `REM Mouse Madness & Calculator Spam
 DELAY 1000
 GUI r
@@ -1376,7 +1446,7 @@ DELAY 500
 WIN m`,
   },
   {
-    id: 'nuclear-wipe', name: 'Nuclear Data Wipe', cat: 'Serious',
+    id: 'nuclear-wipe', name: 'Nuclear Data Wipe', cat: 'Malicious',
     body: `REM Nuclear Data Wipe - Deletes User Folders
 DELAY 1000
 GUI r
@@ -1414,7 +1484,7 @@ DELAY 2000
 ALT F4`,
   },
   {
-    id: 'fake-update-mac', name: 'Fake macOS Update Panic', cat: 'Social Engineering',
+    id: 'fake-update-mac', name: 'Fake macOS Update Panic', cat: 'Malicious',
     body: `REM Fake macOS System Update Panic
 DELAY 1000
 GUI SPACE
@@ -1429,7 +1499,7 @@ STRING Restart Now
 ENTER`,
   },
   {
-    id: 'browser-hijack', name: 'Browser Phishing Simulation', cat: 'Social Engineering',
+    id: 'browser-hijack', name: 'Browser Phishing Simulation', cat: 'Malicious',
     body: `REM Browser Phishing Simulation
 DELAY 1000
 CTRL ESC
@@ -1454,7 +1524,7 @@ STRING P@ssw0rd!
 ENTER`,
   },
   {
-    id: 'resource-hog', name: 'CPU/RAM Resource Hog', cat: 'Chaos',
+    id: 'resource-hog', name: 'CPU/RAM Resource Hog', cat: 'Malicious',
     body: `REM CPU/RAM Resource Hog
 DELAY 1000
 GUI r
@@ -1477,7 +1547,7 @@ DELAY 500
 WIN m`,
   },
   {
-    id: 'data-wiper', name: 'Safe Data Wiper', cat: 'Serious',
+    id: 'data-wiper', name: 'Safe Data Wiper', cat: 'Malicious',
     body: `REM Safe Data Wipe - Deletes Desktop & Docs
 DELAY 1000
 GUI r
@@ -1502,11 +1572,21 @@ ENTER`,
 let payloads = [];
 let activePayloadId = null;
 
+const PAYLOAD_CAT_MIGRATE = {
+  'Fun': 'Quick test',
+  'Serious': 'Malicious',
+  'Chaos': 'Malicious',
+  'Social Engineering': 'Malicious',
+};
+
 function loadPayloads() {
   try {
     const raw = localStorage.getItem(STORE_KEY);
     payloads = raw ? JSON.parse(raw) : [];
     if (!Array.isArray(payloads)) throw new Error('invalid payload store');
+    for (const p of payloads) {
+      if (p && PAYLOAD_CAT_MIGRATE[p.cat]) p.cat = PAYLOAD_CAT_MIGRATE[p.cat];
+    }
     for (const def of DEFAULT_PAYLOADS) {
       if (!payloads.some((p) => p && p.id === def.id)) payloads.push({ ...def });
     }
@@ -1520,25 +1600,206 @@ function persistPayloads() {
   try { localStorage.setItem(STORE_KEY, JSON.stringify(payloads)); } catch (e) { /* private mode */ }
 }
 
+const PAYLOAD_CAT_ORDER = [
+  'Quick test', 'Garuda CLI', 'Windows', 'Recon (own PC)', 'Authorized lab',
+  'Malicious', 'Custom', 'Imported'
+];
+const PAYLOAD_RISK_CATS = new Set(['Malicious']);
+const PAYLOAD_SAFE_CATS = new Set(['Quick test', 'Custom', 'Imported']);
+const PAYLOAD_CLI_CATS = new Set(['Garuda CLI', 'Authorized lab', 'Recon (own PC)']);
+const openPayloadCats = new Set();
+let seededPayloadCat = false;
+
+function payloadCatTone(cat) {
+  if (PAYLOAD_RISK_CATS.has(cat)) return 'risk';
+  if (PAYLOAD_SAFE_CATS.has(cat)) return 'safe';
+  if (PAYLOAD_CLI_CATS.has(cat)) return 'cli';
+  return '';
+}
+
+function makePayloadChev() {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('class', 'payload-cat-chev');
+  svg.setAttribute('aria-hidden', 'true');
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('d', 'm6 9 6 6 6-6');
+  p.setAttribute('fill', 'none');
+  p.setAttribute('stroke', 'currentColor');
+  p.setAttribute('stroke-width', '2.2');
+  p.setAttribute('stroke-linecap', 'round');
+  p.setAttribute('stroke-linejoin', 'round');
+  svg.appendChild(p);
+  return svg;
+}
+
+function sortPayloadCats(names) {
+  return names.sort((a, b) => {
+    const ia = PAYLOAD_CAT_ORDER.indexOf(a);
+    const ib = PAYLOAD_CAT_ORDER.indexOf(b);
+    if (ia !== -1 && ib !== -1) return ia - ib;
+    if (ia !== -1) return -1;
+    if (ib !== -1) return 1;
+    return a.localeCompare(b);
+  });
+}
+
+function syncPayloadCatFilter() {
+  const sel = byId('payloadCatFilter');
+  if (!sel) return;
+  const prev = sel.value;
+  const counts = new Map();
+  for (const p of payloads) {
+    const cat = p.cat || 'Custom';
+    counts.set(cat, (counts.get(cat) || 0) + 1);
+  }
+  const frag = document.createDocumentFragment();
+  const allOpt = document.createElement('option');
+  allOpt.value = '';
+  allOpt.textContent = `All categories (${payloads.length})`;
+  frag.appendChild(allOpt);
+  for (const cat of sortPayloadCats(Array.from(counts.keys()))) {
+    const opt = document.createElement('option');
+    opt.value = cat;
+    opt.textContent = `${cat} (${counts.get(cat)})`;
+    frag.appendChild(opt);
+  }
+  sel.replaceChildren(frag);
+  sel.value = counts.has(prev) ? prev : '';
+}
+
+function onPayloadCatChange() {
+  const sel = byId('payloadCatFilter');
+  if (sel && sel.value) openPayloadCats.add(sel.value);
+  renderPayloadList();
+}
+
 function renderPayloadList() {
-  const q = (byId('payloadSearch').value || '').toLowerCase();
+  const searchEl = byId('payloadSearch');
+  const catEl = byId('payloadCatFilter');
   const list = byId('payloadList');
-  list.innerHTML = '';
-  payloads
-    .filter((p) => !q || p.name.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q))
-    .forEach((p) => {
+  if (!list) return;
+
+  syncPayloadCatFilter();
+
+  if (!seededPayloadCat && payloads.length) {
+    const active = payloads.find((p) => p.id === activePayloadId) || payloads[0];
+    if (active && active.cat) openPayloadCats.add(active.cat);
+    seededPayloadCat = true;
+  }
+
+  const q = (searchEl && searchEl.value ? searchEl.value : '').trim().toLowerCase();
+  const activeCat = catEl ? catEl.value : '';
+  const filtered = payloads.filter((p) => {
+    const cat = p.cat || 'Custom';
+    if (activeCat && cat !== activeCat) return false;
+    return !q || (p.name || '').toLowerCase().includes(q) || cat.toLowerCase().includes(q);
+  });
+
+  if (!filtered.length) {
+    const empty = document.createElement('div');
+    empty.className = 'payload-empty';
+    empty.textContent = 'No payloads match this filter.';
+    list.replaceChildren(empty);
+    return;
+  }
+
+  const groups = new Map();
+  for (const p of filtered) {
+    const cat = p.cat || 'Custom';
+    if (!groups.has(cat)) groups.set(cat, []);
+    groups.get(cat).push(p);
+  }
+
+  const sortedCats = sortPayloadCats(Array.from(groups.keys()));
+
+  const frag = document.createDocumentFragment();
+  for (const cat of sortedCats) {
+    const items = groups.get(cat);
+    const isOpen = Boolean(q) || Boolean(activeCat) || openPayloadCats.has(cat);
+
+    const wrap = document.createElement('div');
+    wrap.className = 'payload-cat-group' + (isOpen ? ' is-open' : '');
+
+    const head = document.createElement('button');
+    head.type = 'button';
+    head.className = 'payload-cat-head';
+    head.setAttribute('aria-expanded', String(isOpen));
+
+    const left = document.createElement('span');
+    left.className = 'payload-cat-head-left';
+    const dot = document.createElement('span');
+    const tone = payloadCatTone(cat);
+    dot.className = 'payload-cat-dot' + (tone ? ' ' + tone : '');
+    const title = document.createElement('span');
+    title.textContent = cat;
+    left.appendChild(dot);
+    left.appendChild(title);
+
+    const right = document.createElement('span');
+    right.className = 'payload-cat-right';
+    const count = document.createElement('span');
+    count.className = 'payload-cat-count';
+    count.textContent = String(items.length);
+    right.appendChild(count);
+    right.appendChild(makePayloadChev());
+
+    head.appendChild(left);
+    head.appendChild(right);
+
+    const collapse = document.createElement('div');
+    collapse.className = 'payload-cat-collapse';
+    const inner = document.createElement('div');
+    inner.className = 'payload-cat-inner';
+    const body = document.createElement('div');
+    body.className = 'payload-cat-body';
+
+    for (const p of items) {
       const b = document.createElement('button');
+      b.type = 'button';
       b.className = 'payload-item' + (p.id === activePayloadId ? ' active' : '');
-      b.innerHTML = `<b>${escapeHtml(p.name)}</b><span>${escapeHtml(p.cat)}</span>`;
-      b.onclick = () => selectPayload(p.id);
-      list.appendChild(b);
-    });
+      const nameEl = document.createElement('b');
+      nameEl.textContent = p.name;
+      const lines = (p.body || '').split('\n').filter((l) => l.trim() && !l.trim().startsWith('REM')).length;
+      const metaEl = document.createElement('span');
+      metaEl.textContent = lines + ' cmd line' + (lines === 1 ? '' : 's');
+      b.appendChild(nameEl);
+      b.appendChild(metaEl);
+      b.onclick = () => {
+        openPayloadCats.add(cat);
+        selectPayload(p.id);
+      };
+      body.appendChild(b);
+    }
+
+    head.onclick = () => {
+      if (q || activeCat) return;
+      const nowOpen = !wrap.classList.contains('is-open');
+      if (nowOpen) openPayloadCats.add(cat);
+      else openPayloadCats.delete(cat);
+      wrap.classList.toggle('is-open', nowOpen);
+      head.setAttribute('aria-expanded', String(nowOpen));
+    };
+
+    inner.appendChild(body);
+    collapse.appendChild(inner);
+    wrap.appendChild(head);
+    wrap.appendChild(collapse);
+    frag.appendChild(wrap);
+  }
+
+  list.replaceChildren(frag);
 }
 
 function selectPayload(id) {
   const p = payloads.find((x) => x.id === id);
   if (!p) return;
   activePayloadId = id;
+  if (p.cat) {
+    openPayloadCats.add(p.cat);
+    const catEl = byId('payloadCatFilter');
+    if (catEl && catEl.value && catEl.value !== p.cat) catEl.value = '';
+  }
   byId('payloadTitle').textContent = p.name;
   byId('payloadTag').textContent = p.cat;
   byId('payloadEditor').value = p.body;
@@ -1679,6 +1940,10 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
   // marauder page
+  initTickGauge('flashGaugeTicks');
+  initTickGauge('marGaugeTicks');
+  updateTickGauge('flash', 0, 'Idle');
+  updateTickGauge('mar', 0, 'Idle');
   renderMarauderCommands();
   updateMarauderOffsets();
   if (!navigator.serial) {
@@ -1717,12 +1982,14 @@ function clearMarLog() {
 }
 
 function marSetProgress(pct, msg) {
+  const p = Math.max(0, Math.min(100, pct));
   const bar = byId('marProgressBar');
   const pctEl = byId('marProgressPercent');
   const st = byId('marProgressStatus');
-  if (bar) bar.style.width = Math.max(0, Math.min(100, pct)) + '%';
-  if (pctEl) pctEl.textContent = Math.max(0, Math.min(100, pct)) + '%';
+  if (bar) bar.style.width = p + '%';
+  if (pctEl) pctEl.textContent = p + '%';
   if (st && msg) st.textContent = msg;
+  updateTickGauge('mar', p, msg || (st ? st.textContent : ''));
 }
 
 function updateMarauderOffsets() {

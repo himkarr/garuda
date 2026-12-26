@@ -43,7 +43,7 @@
 <link rel="shortcut icon" href="favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="assets/icon-180.png" sizes="180x180">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" href="assets/style.css" as="style">
+<link rel="preload" href="assets/style.css?v=8" as="style">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -133,7 +133,7 @@
     if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
   } catch (e) { /* private mode */ }
 </script>
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=8">
 </head>
 <body>
 
@@ -161,6 +161,69 @@
   <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l2.5-7 4 14 2.5-7H21"/></symbol>
   <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
 </svg>
+
+<!-- ============ SUBTLE BACKGROUND SCHEMATIC DECOR ============ -->
+<div class="bg-decor" aria-hidden="true">
+  <!-- Subtle ESP32-WROOM-32 wireframe watermark (top-right) -->
+  <svg class="bg-esp-wire" viewBox="0 0 260 440" fill="none" stroke="currentColor" stroke-width="1">
+    <rect x="44" y="20" width="172" height="392" rx="18"/>
+    <circle cx="66" cy="44" r="10"/>
+    <circle cx="194" cy="44" r="10"/>
+    <circle cx="66" cy="390" r="10"/>
+    <circle cx="194" cy="390" r="10"/>
+    <!-- USB port & BOOT/EN buttons -->
+    <rect x="104" y="14" width="52" height="30" rx="4"/>
+    <rect x="74" y="28" width="22" height="22" rx="3"/>
+    <circle cx="85" cy="39" r="5"/>
+    <rect x="164" y="28" width="22" height="22" rx="3"/>
+    <circle cx="175" cy="39" r="5"/>
+    <!-- Bridge IC & regulator -->
+    <rect x="78" y="84" width="38" height="38" rx="2"/>
+    <rect x="148" y="84" width="34" height="44" rx="2"/>
+    <line x1="78" y1="150" x2="182" y2="150"/>
+    <rect x="86" y="160" width="14" height="26" rx="1"/>
+    <rect x="106" y="160" width="14" height="26" rx="1"/>
+    <rect x="126" y="160" width="14" height="26" rx="1"/>
+    <rect x="146" y="160" width="14" height="26" rx="1"/>
+    <rect x="166" y="160" width="14" height="26" rx="1"/>
+    <!-- RF shield -->
+    <rect x="72" y="218" width="116" height="122" rx="4"/>
+    <circle cx="166" cy="240" r="6"/>
+    <circle cx="130" cy="279" r="16" stroke-dasharray="3 3"/>
+    <!-- PCB meander antenna -->
+    <path d="M90 398V358h14v32h16v-32h16v32h16v-32h16v32h16"/>
+    <!-- Left & right pin pad columns -->
+    <g stroke-width="0.9">
+      <circle cx="54" cy="78" r="4"/><circle cx="54" cy="96" r="4"/><circle cx="54" cy="114" r="4"/><circle cx="54" cy="132" r="4"/>
+      <circle cx="54" cy="150" r="4"/><circle cx="54" cy="168" r="4"/><circle cx="54" cy="186" r="4"/><circle cx="54" cy="204" r="4"/>
+      <circle cx="54" cy="222" r="4"/><circle cx="54" cy="240" r="4"/><circle cx="54" cy="258" r="4"/><circle cx="54" cy="276" r="4"/>
+      <circle cx="54" cy="294" r="4"/><circle cx="54" cy="312" r="4"/><circle cx="54" cy="330" r="4"/><circle cx="54" cy="348" r="4"/>
+      <circle cx="206" cy="78" r="4"/><circle cx="206" cy="96" r="4"/><circle cx="206" cy="114" r="4"/><circle cx="206" cy="132" r="4"/>
+      <circle cx="206" cy="150" r="4"/><circle cx="206" cy="168" r="4"/><circle cx="206" cy="186" r="4"/><circle cx="206" cy="204" r="4"/>
+      <circle cx="206" cy="222" r="4"/><circle cx="206" cy="240" r="4"/><circle cx="206" cy="258" r="4"/><circle cx="206" cy="276" r="4"/>
+      <circle cx="206" cy="294" r="4"/><circle cx="206" cy="312" r="4"/><circle cx="206" cy="330" r="4"/><circle cx="206" cy="348" r="4"/>
+    </g>
+  </svg>
+
+  <!-- Technical hairline reticle arc (bottom-left) -->
+  <svg class="bg-reticle" viewBox="0 0 220 220" fill="none" stroke="currentColor" stroke-width="0.9">
+    <circle cx="110" cy="110" r="96" stroke-dasharray="2 6"/>
+    <circle cx="110" cy="110" r="72" stroke-opacity="0.65"/>
+    <path d="M110 2v16M110 202v16M2 110h16M202 110h16"/>
+    <circle cx="110" cy="14" r="2.4" fill="#ff5a1f" stroke="none"/>
+  </svg>
+
+  <!-- Subtle coordinates -->
+  <span class="bg-coord bg-c1">ESP32-WROOM-32 · 240MHZ</span>
+  <span class="bg-coord bg-c2">0x10C4 // CP210X · 3.3V</span>
+  <span class="bg-coord bg-c3">0x1000 · 0x8000 · 0x10000</span>
+
+  <!-- Bottom-right Japanese Garuda mark -->
+  <div class="bg-garuda-jp">
+    <span class="bg-garuda-kanji">迦楼羅</span>
+    <span class="bg-garuda-sub"><i class="bg-dot"></i>GARUDA LAB</span>
+  </div>
+</div>
 
 <div class="app">
 
@@ -297,16 +360,36 @@
               <div>Web Serial is unavailable here. Use Chrome, Edge or Brave, and serve the site over HTTPS or localhost.</div>
             </div>
 
-            <div class="btn-row">
-              <button class="btn btn-primary btn-lg" id="flashBtn" onclick="startFlashing()">
-                <svg class="ico"><use href="#i-bolt"/></svg> Connect &amp; flash
-              </button>
-              <button class="btn btn-ghost" id="disconnectBtn" onclick="disconnectDevice()" disabled>Disconnect</button>
-            </div>
+            <div class="flash-loader-wrap">
+              <div class="tick-gauge" id="flashGauge" aria-hidden="true">
+                <svg class="tick-gauge-svg" viewBox="0 0 140 140">
+                  <circle class="tick-gauge-track" cx="70" cy="70" r="65"/>
+                  <circle class="tick-gauge-arc" id="flashGaugeArc" cx="70" cy="70" r="65"/>
+                  <g class="tick-gauge-ticks" id="flashGaugeTicks"></g>
+                  <text class="tick-gauge-num" id="flashNum0" x="70" y="15.5">00</text>
+                  <text class="tick-gauge-num" id="flashNum25" x="124.5" y="70">25</text>
+                  <text class="tick-gauge-num" id="flashNum50" x="70" y="124.5">50</text>
+                  <text class="tick-gauge-num" id="flashNum75" x="15.5" y="70">75</text>
+                </svg>
+                <div class="tick-gauge-center">
+                  <b id="flashGaugeVal">0%</b>
+                  <span id="flashGaugeState">READY</span>
+                </div>
+              </div>
 
-            <div class="progress-card">
-              <div class="progress-top"><span id="progressStatus">Idle</span><span id="progressPercent">0%</span></div>
-              <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+              <div class="flash-loader-side">
+                <div class="btn-row" style="margin-top:0">
+                  <button class="btn btn-primary btn-lg" id="flashBtn" onclick="startFlashing()">
+                    <svg class="ico"><use href="#i-bolt"/></svg> Connect &amp; flash
+                  </button>
+                  <button class="btn btn-ghost" id="disconnectBtn" onclick="disconnectDevice()" disabled>Disconnect</button>
+                </div>
+
+                <div class="progress-card">
+                  <div class="progress-top"><span id="progressStatus">Idle</span><span id="progressPercent">0%</span></div>
+                  <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+                </div>
+              </div>
             </div>
 
             <p class="mini-note">Stuck? Hold <b>BOOT</b>, tap <b>RESET</b>, release BOOT, then flash again.</p>
@@ -586,7 +669,7 @@
         <span class="step"><span class="step-n">03</span><b>Operate</b></span>
       </div>
 
-      <div class="grid-2">
+      <div class="grid-2 grid-customize">
         <div class="card">
           <div class="card-head"><h2>Target</h2><span class="tag">ESP32-WROOM-32</span></div>
 
@@ -614,27 +697,54 @@
           </p>
         </div>
 
-        <div class="card">
-          <div class="card-head"><h2>Flash Marauder</h2><span class="tag tag-accent">USB</span></div>
+        <div class="customize-col">
+          <div class="card">
+            <div class="card-head"><h2>Flash Marauder</h2><span class="tag tag-accent">USB</span></div>
 
-          <div class="notice" id="marUnsupportedWarning" style="display:none">
-            <svg class="ico"><use href="#i-alert"/></svg>
-            <div>Web Serial is unavailable here. Use Chrome, Edge or Brave, and serve the site over HTTPS or localhost.</div>
+            <div class="notice" id="marUnsupportedWarning" style="display:none">
+              <svg class="ico"><use href="#i-alert"/></svg>
+              <div>Web Serial is unavailable here. Use Chrome, Edge or Brave, and serve the site over HTTPS or localhost.</div>
+            </div>
+
+            <div class="flash-loader-wrap">
+              <div class="tick-gauge" id="marGauge" aria-hidden="true">
+                <svg class="tick-gauge-svg" viewBox="0 0 140 140">
+                  <circle class="tick-gauge-track" cx="70" cy="70" r="65"/>
+                  <circle class="tick-gauge-arc" id="marGaugeArc" cx="70" cy="70" r="65"/>
+                  <g class="tick-gauge-ticks" id="marGaugeTicks"></g>
+                  <text class="tick-gauge-num" id="marNum0" x="70" y="15.5">00</text>
+                  <text class="tick-gauge-num" id="marNum25" x="124.5" y="70">25</text>
+                  <text class="tick-gauge-num" id="marNum50" x="70" y="124.5">50</text>
+                  <text class="tick-gauge-num" id="marNum75" x="15.5" y="70">75</text>
+                </svg>
+                <div class="tick-gauge-center">
+                  <b id="marGaugeVal">0%</b>
+                  <span id="marGaugeState">READY</span>
+                </div>
+              </div>
+
+              <div class="flash-loader-side">
+                <div class="btn-row" style="margin-top:0">
+                  <button class="btn btn-primary btn-lg" id="marFlashBtn" onclick="startMarauderFlash()">
+                    <svg class="ico"><use href="#i-bolt"/></svg> Connect &amp; flash
+                  </button>
+                  <button class="btn btn-ghost" id="marDisconnectBtn" onclick="disconnectMarauder()" disabled>Disconnect</button>
+                </div>
+
+                <div class="progress-card">
+                  <div class="progress-top"><span id="marProgressStatus">Idle</span><span id="marProgressPercent">0%</span></div>
+                  <div class="progress-track"><div class="progress-bar" id="marProgressBar"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <p class="mini-note">Stuck? Hold <b>BOOT</b>, tap <b>RESET</b>, release BOOT, then flash again.</p>
           </div>
 
-          <div class="btn-row">
-            <button class="btn btn-primary btn-lg" id="marFlashBtn" onclick="startMarauderFlash()">
-              <svg class="ico"><use href="#i-bolt"/></svg> Connect &amp; flash
-            </button>
-            <button class="btn btn-ghost" id="marDisconnectBtn" onclick="disconnectMarauder()" disabled>Disconnect</button>
+          <div class="card card-fill">
+            <div class="card-head"><h2>Log</h2><button class="link-btn" onclick="clearMarLog()">clear</button></div>
+            <pre class="terminal small" id="marLog">Ready.</pre>
           </div>
-
-          <div class="progress-card">
-            <div class="progress-top"><span id="marProgressStatus">Idle</span><span id="marProgressPercent">0%</span></div>
-            <div class="progress-track"><div class="progress-bar" id="marProgressBar"></div></div>
-          </div>
-
-          <p class="mini-note">Stuck? Hold <b>BOOT</b>, tap <b>RESET</b>, release BOOT, then flash again.</p>
         </div>
       </div>
 
@@ -650,55 +760,61 @@
           device for the live list.
         </p>
       </div>
-
-      <div class="card">
-        <div class="card-head"><h2>Log</h2><button class="link-btn" onclick="clearMarLog()">clear</button></div>
-        <pre class="terminal small" id="marLog">Ready.</pre>
-      </div>
     </section>
 
     <!-- ---------- CUSTOMIZE ---------- -->
     <section class="view" id="view-customize">
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-head"><h2>BLE identity</h2><span class="tag tag-accent">runtime</span></div>
+      <div class="grid-2 grid-customize">
+        <div class="customize-col">
+          <div class="card">
+            <div class="card-head"><h2>BLE identity</h2><span class="tag tag-accent">runtime</span></div>
 
-          <label class="field">
-            <span>Advertised name</span>
-            <input id="cfgName" type="text" maxlength="25" value="Garuda" placeholder="Garuda">
-          </label>
+            <label class="field">
+              <span>Advertised name</span>
+              <input id="cfgName" type="text" maxlength="25" value="Garuda" placeholder="Garuda">
+            </label>
 
-          <label class="field">
-            <span>Appearance profile</span>
-            <select id="cfgAppearance">
-              <option value="">Firmware default</option>
-              <option value="0x03C1">Keyboard · 0x03C1</option>
-              <option value="0x03C2">Mouse · 0x03C2</option>
-              <option value="0x03C3">Joystick · 0x03C3</option>
-              <option value="0x03C4">Gamepad · 0x03C4</option>
-              <option value="0x03C7">Digital pen · 0x03C7</option>
-              <option value="0x0200">Tracker · 0x0200</option>
-              <option value="0x0140">Android TV · 0x0140</option>
-              <option value="0x0280">Apple TV · 0x0280</option>
-              <option value="0x0340">Heart rate · 0x0340</option>
-              <option value="custom">Custom hex…</option>
-            </select>
-          </label>
-          <input id="cfgAppearanceCustom" class="sub-input" placeholder="0x0140" style="display:none">
+            <label class="field">
+              <span>Appearance profile</span>
+              <select id="cfgAppearance">
+                <option value="">Firmware default</option>
+                <option value="0x03C1">Keyboard · 0x03C1</option>
+                <option value="0x03C2">Mouse · 0x03C2</option>
+                <option value="0x03C3">Joystick · 0x03C3</option>
+                <option value="0x03C4">Gamepad · 0x03C4</option>
+                <option value="0x03C7">Digital pen · 0x03C7</option>
+                <option value="0x0200">Tracker · 0x0200</option>
+                <option value="0x0140">Android TV · 0x0140</option>
+                <option value="0x0280">Apple TV · 0x0280</option>
+                <option value="0x0340">Heart rate · 0x0340</option>
+                <option value="custom">Custom hex…</option>
+              </select>
+            </label>
+            <input id="cfgAppearanceCustom" class="sub-input" placeholder="0x0140" style="display:none">
 
-          <label class="field">
-            <span>Broadcast mode</span>
-            <select id="cfgMode">
-              <option value="">Firmware default</option>
-              <option value="swift">Microsoft Swift Pair</option>
-              <option value="beacon">Standard BLE beacon</option>
-            </select>
-          </label>
+            <label class="field">
+              <span>Broadcast mode</span>
+              <select id="cfgMode">
+                <option value="">Firmware default</option>
+                <option value="swift">Microsoft Swift Pair</option>
+                <option value="beacon">Standard BLE beacon</option>
+              </select>
+            </label>
 
-          <label class="field">
-            <span>Discovery window · <b id="cfgDurationVal">30</b> s</span>
-            <input id="cfgDuration" type="range" min="5" max="60" step="5" value="30" oninput="document.getElementById('cfgDurationVal').textContent=this.value">
-          </label>
+            <label class="field">
+              <span>Discovery window · <b id="cfgDurationVal">30</b> s</span>
+              <input id="cfgDuration" type="range" min="5" max="60" step="5" value="30" oninput="document.getElementById('cfgDurationVal').textContent=this.value">
+            </label>
+          </div>
+
+          <div class="card card-fill">
+            <div class="card-head"><h2>Command queue</h2></div>
+            <pre class="terminal small" id="cmdPreview">name Garuda</pre>
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="sendCustomization()"><svg class="ico"><use href="#i-play"/></svg> Send to device</button>
+              <button class="btn btn-ghost" onclick="copyCustomization()"><svg class="ico"><use href="#i-copy"/></svg> Copy</button>
+            </div>
+          </div>
         </div>
 
         <div class="card">
@@ -748,15 +864,6 @@
           </p>
         </div>
       </div>
-
-      <div class="card">
-        <div class="card-head"><h2>Command queue</h2></div>
-        <pre class="terminal small" id="cmdPreview">name Garuda</pre>
-        <div class="btn-row">
-          <button class="btn btn-primary" onclick="sendCustomization()"><svg class="ico"><use href="#i-play"/></svg> Send to device</button>
-          <button class="btn btn-ghost" onclick="copyCustomization()"><svg class="ico"><use href="#i-copy"/></svg> Copy</button>
-        </div>
-      </div>
     </section>
 
     <!-- ---------- PAYLOADS ---------- -->
@@ -764,7 +871,12 @@
       <div class="grid-payload">
         <div class="card">
           <div class="card-head"><h2>Library</h2><button class="link-btn" onclick="newPayload()">+ new</button></div>
-          <input class="search" id="payloadSearch" placeholder="Search payloads…" oninput="renderPayloadList()">
+          <div class="payload-controls">
+            <select id="payloadCatFilter" class="payload-cat-select" aria-label="Filter payloads by category" onchange="onPayloadCatChange()">
+              <option value="">All categories</option>
+            </select>
+            <input class="search" id="payloadSearch" placeholder="Search payloads…" oninput="renderPayloadList()">
+          </div>
           <div class="payload-list" id="payloadList"></div>
         </div>
 
@@ -938,10 +1050,6 @@
       </div>
     </section>
 
-    <footer class="foot">
-      <span>Garuda &middot; Built by Himkar &middot; educational and authorized testing only</span>
-      <span id="footVer">v2.0</span>
-    </footer>
   </main>
 </div>
 
@@ -973,6 +1081,6 @@
 <div class="toast" id="toast"></div>
 
 <script src="esptool-bundle.js"></script>
-<script src="assets/app.js"></script>
+<script src="assets/app.js?v=5"></script>
 </body>
 </html>
