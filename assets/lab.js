@@ -13,6 +13,7 @@
   const nav = byId('matteNav');
   const slider = byId('navSlider');
   const navLinks = nav ? Array.from(nav.querySelectorAll('.nav-link')) : [];
+  let navLockUntil = 0;
 
   function moveSliderTo(linkEl) {
     if (!slider || !linkEl) return;
@@ -21,6 +22,7 @@
   }
 
   function setActiveNav(sectionId) {
+    if (!sectionId) return;
     let target = null;
     for (const link of navLinks) {
       const match = link.dataset.section === sectionId;
@@ -38,8 +40,16 @@
       moveSliderTo(nav.querySelector('.nav-link.is-active') || navLinks[0]);
     });
     navLinks.forEach((link) => {
-      link.addEventListener('click', () => setActiveNav(link.dataset.section));
+      link.addEventListener('click', () => {
+        if (link.dataset.section) {
+          navLockUntil = performance.now() + 750;
+          setActiveNav(link.dataset.section);
+        }
+      });
     });
+    const releaseNavLock = () => { navLockUntil = 0; };
+    window.addEventListener('wheel', releaseNavLock, { passive: true });
+    window.addEventListener('touchstart', releaseNavLock, { passive: true });
   }
 
   const mobileBtn = byId('mobileMenuBtn');
@@ -62,7 +72,7 @@
   /* ---------------- 2. Scroll Progress & 3D Scroll Link ---------------- */
   const scrollFill = byId('scrollProgress');
   const heroSection = byId('overview');
-  const trackedSections = ['overview', 'hardware', 'capabilities', 'flashing', 'preview']
+  const trackedSections = ['overview', 'capabilities', 'flashing', 'preview']
     .map((id) => byId(id))
     .filter(Boolean);
 
@@ -74,12 +84,14 @@
     const pct = Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100));
     if (scrollFill) scrollFill.style.width = pct.toFixed(2) + '%';
 
-    const probeY = window.scrollY + window.innerHeight * 0.34;
-    let currentId = trackedSections[0] ? trackedSections[0].id : 'overview';
-    for (const sec of trackedSections) {
-      if (sec.offsetTop <= probeY) currentId = sec.id;
+    if (performance.now() >= navLockUntil) {
+      const probeY = window.scrollY + window.innerHeight * 0.34;
+      let currentId = trackedSections[0] ? trackedSections[0].id : 'overview';
+      for (const sec of trackedSections) {
+        if (sec.offsetTop <= probeY) currentId = sec.id;
+      }
+      setActiveNav(currentId);
     }
-    setActiveNav(currentId);
 
     if (hero3d && heroSection) {
       const span = Math.max(300, heroSection.offsetHeight);

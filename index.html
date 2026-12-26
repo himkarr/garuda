@@ -6,9 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy"
     content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
-  <title>GARUDA LAB · ESP32-WROOM-32 Hardware Studio &amp; Web Serial Flasher</title>
+  <title>Garuda Lab · ESP32-WROOM-32 Studio &amp; Web Serial Flasher</title>
   <meta name="description"
-    content="Garuda Lab by Himkar — Interactive 3D ESP32-WROOM-32 hardware studio, readable 38-pin GPIO pinout, browser Web Serial firmware flasher, BLE HID payloads, ESP32 Marauder updater, and live 2.4 GHz telemetry.">
+    content="Garuda Lab by Himkar — 3D ESP32-WROOM-32 studio, 38-pin GPIO pinout, browser Web Serial flasher, BLE HID payloads, Marauder updater, and live RF telemetry.">
   <meta name="keywords"
     content="Garuda Lab, Garuda, Himkar, garudalab.cv, ESP32-WROOM-32, ESP32-WROOM-32U, ESP32 Web Serial Flasher, esptool-js, ESP32 Pinout, CP210x UART, BLE HID, ESP32 Marauder, Web Serial API">
   <meta name="author" content="Himkar">
@@ -50,8 +50,8 @@
   <link rel="shortcut icon" href="favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="assets/icon-180.png" sizes="180x180">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="preload" href="assets/lab.css" as="style">
-  <link rel="stylesheet" href="assets/lab.css">
+  <link rel="preload" href="assets/lab.css?v=2" as="style">
+  <link rel="stylesheet" href="assets/lab.css?v=2">
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -94,7 +94,7 @@
           "primaryImageOfPage": { "@id": "https://garudalab.cv/#og-image" },
           "inLanguage": "en-US",
           "datePublished": "2026-12-07",
-          "dateModified": "2026-12-25"
+          "dateModified": "2026-12-26"
         },
         {
           "@type": "SoftwareApplication",
@@ -291,10 +291,10 @@
         <nav class="matte-pill nav-pill" id="matteNav" aria-label="Primary sections">
           <span class="nav-slider" id="navSlider" aria-hidden="true"></span>
           <a href="#overview" class="nav-link is-active" data-section="overview">Overview</a>
-          <a href="#hardware" class="nav-link" data-section="hardware">Anatomy</a>
           <a href="#capabilities" class="nav-link" data-section="capabilities">Build</a>
           <a href="#flashing" class="nav-link" data-section="flashing">Flashing</a>
           <a href="#preview" class="nav-link" data-section="preview">Studio</a>
+          <a href="blog.html" class="nav-link">Blog</a>
         </nav>
       </div>
 
@@ -324,6 +324,7 @@
       <a href="#capabilities" class="drawer-link">What You Can Build</a>
       <a href="#flashing" class="drawer-link">How It Flashes</a>
       <a href="#preview" class="drawer-link">Browser Flasher</a>
+      <a href="blog.html" class="drawer-link">Blog</a>
       <a href="#faq" class="drawer-link">FAQ</a>
       <a href="https://github.com/himkarr/garuda" target="_blank" rel="noopener noreferrer" class="drawer-link">GitHub · Star</a>
       <a href="studio.html" class="drawer-link drawer-cta">Launch Flasher</a>
@@ -1051,6 +1052,7 @@
               <a href="#hardware">Anatomy</a>
               <a href="#capabilities">Build</a>
               <a href="#flashing">Flashing</a>
+              <a href="blog.html">Blog</a>
               <a href="#faq">FAQ</a>
               <a href="studio.html">Control Center</a>
             </nav>
@@ -1083,7 +1085,7 @@
   </main>
 
   <script defer src="assets/esp32-3d.js"></script>
-  <script defer src="assets/lab.js"></script>
+  <script defer src="assets/lab.js?v=2"></script>
 </body>
 
 </html>

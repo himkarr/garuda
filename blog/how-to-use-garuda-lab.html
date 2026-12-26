@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <title>How to Use Garuda Lab: ESP32 Guide | Garuda Lab</title>
+  <meta name="description" content="Step-by-step guide to Garuda Lab: connect an ESP32-WROOM-32, flash firmware via Web Serial, open the console, and use Live Wi-Fi, BLE, and GPIO tools.">
+  <meta name="keywords" content="How to Use Garuda Lab: Flash and Control Your ESP32 in the Browser, Getting started, Garuda Lab, ESP32, Web Serial, Garuda Lab, ESP32, Web Serial, Firmware">
+  <meta name="author" content="Himkar">
+  <meta name="creator" content="Himkar">
+  <meta name="publisher" content="Himkar">
+  <meta name="application-name" content="Garuda Lab">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="https://garudalab.cv/blog/how-to-use-garuda-lab">
+  <link rel="alternate" hreflang="en" href="https://garudalab.cv/blog/how-to-use-garuda-lab">
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
+  <meta property="og:title" content="How to Use Garuda Lab: Flash and Control Your ESP32 in the Browser | Garuda Lab Blog">
+  <meta property="og:description" content="Learn how to use Garuda Lab step by step. Connect an ESP32-WROOM-32, flash firmware over Web Serial, open the serial console, and use Live Wi-Fi, BLE, LED and GPIO controls.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://garudalab.cv/blog/how-to-use-garuda-lab">
+  <meta property="og:site_name" content="Garuda Lab">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://garudalab.cv/assets/og-card.png">
+  <meta property="og:image:secure_url" content="https://garudalab.cv/assets/og-card.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Garuda Lab — ESP32 guides and browser flashing">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How to Use Garuda Lab: Flash and Control Your ESP32 in the Browser | Garuda Lab Blog">
+  <meta name="twitter:description" content="Learn how to use Garuda Lab step by step. Connect an ESP32-WROOM-32, flash firmware over Web Serial, open the serial console, and use Live Wi-Fi, BLE, LED and GPIO controls.">
+  <meta name="twitter:image" content="https://garudalab.cv/assets/og-card.png">
+  <meta name="twitter:image:alt" content="Garuda Lab — ESP32 guides and browser flashing">
+  <meta property="article:published_time" content="2026-12-26">
+  <meta property="article:modified_time" content="2026-12-26">
+  <meta property="article:author" content="Himkar">
+  <meta property="article:section" content="Getting started">
+  <meta property="article:tag" content="Garuda Lab">
+  <meta property="article:tag" content="ESP32">
+  <meta property="article:tag" content="Web Serial">
+  <meta property="article:tag" content="Firmware">
+  <meta name="theme-color" content="#0b0b0d">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Garuda Lab">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" type="image/png" sizes="32x32">
+  <link rel="shortcut icon" href="../favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../assets/icon-180.png" sizes="180x180">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="preload" href="../assets/lab.css?v=2" as="style">
+  <link rel="preload" href="../assets/blog.css?v=2" as="style">
+  <link rel="stylesheet" href="../assets/lab.css?v=2">
+  <link rel="stylesheet" href="../assets/blog.css?v=2">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://garudalab.cv/#website",
+      "name": "Garuda Lab",
+      "url": "https://garudalab.cv/",
+      "publisher": {
+        "@id": "https://garudalab.cv/#author"
+      },
+      "inLanguage": "en-US"
+    },
+    {
+      "@type": "Person",
+      "@id": "https://garudalab.cv/#author",
+      "name": "Himkar",
+      "url": "https://github.com/himkarr",
+      "sameAs": [
+        "https://github.com/himkarr",
+        "https://github.com/himkarr/garuda"
+      ],
+      "knowsAbout": [
+        "ESP32",
+        "Web Serial API",
+        "BLE HID",
+        "Embedded Systems",
+        "Firmware Engineering"
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://garudalab.cv/blog/how-to-use-garuda-lab#webpage",
+      "url": "https://garudalab.cv/blog/how-to-use-garuda-lab",
+      "name": "How to Use Garuda Lab: Flash and Control Your ESP32 in the Browser | Garuda Lab Blog",
+      "description": "Learn how to use Garuda Lab step by step. Connect an ESP32-WROOM-32, flash firmware over Web Serial, open the serial console, and use Live Wi-Fi, BLE, LED and GPIO controls.",
+      "isPartOf": {
+        "@id": "https://garudalab.cv/#website"
+      },
+      "breadcrumb": {
+        "@id": "https://garudalab.cv/blog/how-to-use-garuda-lab#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://garudalab.cv/blog/how-to-use-garuda-lab#article"
+      },
+      "inLanguage": "en-US",
+      "datePublished": "2026-12-26",
+      "dateModified": "2026-12-26"
+    },
+    {
+      "@type": "BlogPosting",
+      "@id": "https://garudalab.cv/blog/how-to-use-garuda-lab#article",
+      "headline": "How to Use Garuda Lab: Flash and Control Your ESP32 in the Browser",
+      "description": "Learn how to use Garuda Lab step by step. Connect an ESP32-WROOM-32, flash firmware over Web Serial, open the serial console, and use Live Wi-Fi, BLE, LED and GPIO controls.",
+      "url": "https://garudalab.cv/blog/how-to-use-garuda-lab",
+      "mainEntityOfPage": {
+        "@id": "https://garudalab.cv/blog/how-to-use-garuda-lab#webpage"
+      },
+      "datePublished": "2026-12-26",
+      "dateModified": "2026-12-26",
+      "author": {
+        "@id": "https://garudalab.cv/#author"
+      },
+      "publisher": {
+        "@id": "https://garudalab.cv/#author"
+      },
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://garudalab.cv/assets/og-card.png",
+        "width": 1200,
+        "height": 630
+      },
+      "articleSection": "Getting started",
+      "keywords": "Garuda Lab, ESP32, Web Serial, Firmware",
+      "wordCount": 1764,
+      "timeRequired": "PT9M",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://garudalab.cv/blog#blog"
+      },
+      "breadcrumb": {
+        "@id": "https://garudalab.cv/blog/how-to-use-garuda-lab#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://garudalab.cv/blog/how-to-use-garuda-lab#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Garuda Lab",
+          "item": "https://garudalab.cv/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Blog",
+          "item": "https://garudalab.cv/blog"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "How to Use Garuda Lab: Flash and Control Your ESP32 in the Browser",
+          "item": "https://garudalab.cv/blog/how-to-use-garuda-lab"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body class="blog-page blog-post-page">
+<a class="skip-link" href="#mainContent">Skip to main content</a>
+<div class="matte-noise" aria-hidden="true"></div>
+<svg width="0" height="0" class="sr-sprite" aria-hidden="true">
+  <symbol id="i-garuda" viewBox="0 0 64 64">
+    <circle cx="32" cy="32" r="24" fill="none" stroke="currentColor" stroke-width="4.5" />
+    <path d="M32 16v32M16 32h32" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" />
+    <circle cx="32" cy="32" r="6" fill="#e8501a" />
+  </symbol>
+  <symbol id="i-arrow-tr" viewBox="0 0 24 24">
+    <path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  </symbol>
+  <symbol id="i-arrow-r" viewBox="0 0 24 24">
+    <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  </symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24">
+    <path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  </symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24">
+    <path d="M13 2 4.5 13.5H11l-1 8.5L19.5 10H13l1-8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+  </symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24">
+    <path d="M4 8h16M4 16h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+  </symbol>
+  <symbol id="i-github" viewBox="0 0 24 24">
+    <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65S8.93 17.38 9 18v4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M9 18c-4.51 2-5-2-7-2" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+  </symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7" />
+    <path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+  </symbol>
+  <symbol id="i-book" viewBox="0 0 24 24">
+    <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+    <path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+  </symbol>
+</svg>
+<div class="scroll-rail" aria-hidden="true">
+  <div class="scroll-rail-fill" id="readingProgress"></div>
+</div>
+
+<header class="matte-header-wrap" role="banner">
+  <div class="matte-header">
+    <div class="header-left">
+      <a href="../index.html#overview" class="matte-pill brand-pill" aria-label="Garuda Lab Home">
+        <svg class="brand-glyph" aria-hidden="true"><use href="#i-garuda" /></svg>
+        <span class="brand-word">GARUDA</span>
+        <span class="brand-tag">LAB</span>
+      </a>
+
+      <span class="pill-divider" aria-hidden="true"></span>
+
+      <nav class="matte-pill nav-pill blog-nav" aria-label="Primary sections">
+        <a href="../index.html#overview" class="nav-link">Overview</a>
+        <a href="../index.html#capabilities" class="nav-link">Build</a>
+        <a href="../index.html#flashing" class="nav-link">Flashing</a>
+        <a href="../index.html#preview" class="nav-link">Studio</a>
+        <a href="../blog.html" class="nav-link is-active" aria-current="page">Blog</a>
+      </nav>
+    </div>
+
+    <div class="header-right">
+      <div class="matte-pill action-pill">
+        <a href="https://github.com/himkarr/garuda" target="_blank" rel="noopener noreferrer" class="action-link action-gh" aria-label="Garuda on GitHub" title="Star Garuda on GitHub">
+          <svg class="ico-sm ico-gh" aria-hidden="true"><use href="#i-github" /></svg>
+          <span>GitHub</span>
+        </a>
+        <a href="../studio.html" class="action-link action-accent">Flasher <svg class="ico-sm" aria-hidden="true"><use href="#i-arrow-tr" /></svg></a>
+      </div>
+
+      <button class="matte-pill mobile-menu-btn" id="mobileMenuBtn" type="button" aria-expanded="false" aria-controls="mobileDrawer" aria-label="Toggle navigation menu">
+        <svg class="ico" aria-hidden="true"><use href="#i-menu" /></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-drawer" id="mobileDrawer" hidden>
+    <a href="../index.html#overview" class="drawer-link">Overview</a>
+    <a href="../index.html#hardware" class="drawer-link">Board Anatomy &amp; Pinout</a>
+    <a href="../index.html#capabilities" class="drawer-link">What You Can Build</a>
+    <a href="../index.html#flashing" class="drawer-link">How It Flashes</a>
+    <a href="../blog.html" class="drawer-link">Blog</a>
+    <a href="../index.html#faq" class="drawer-link">FAQ</a>
+    <a href="https://github.com/himkarr/garuda" target="_blank" rel="noopener noreferrer" class="drawer-link">GitHub · Star</a>
+    <a href="../studio.html" class="drawer-link drawer-cta">Launch Flasher</a>
+  </div>
+</header>
+
+<main id="mainContent">
+  <article class="post">
+    <header class="post-hero">
+      <div class="hero-bg-elements" aria-hidden="true">
+        <span class="bg-mark bg-mono bg-m2">0x10000 // APP</span>
+        <span class="bg-mark bg-kanji bg-k1">迦楼羅</span>
+        <span class="bg-mark bg-mono bg-p3">UART 115200</span>
+        <span class="bg-mark bg-sq bg-m12"></span>
+      </div>
+
+      <div class="container post-hero-inner">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../index.html">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="../blog.html">Blog</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">Getting started</span>
+        </nav>
+
+        <div class="post-hero-grid">
+          <div class="post-hero-copy">
+            <div class="post-kicker"><span class="pulse-dot"></span>Getting started · 9 min read</div>
+            <h1 class="post-title">How to Use Garuda Lab: Flash and Control Your ESP32 in the Browser</h1>
+            <p class="post-deck">A first-time walkthrough for Garuda Lab. Plug in an ESP32, flash the firmware from your browser, send serial commands, and use the Live tab to check what the board is doing.</p>
+
+            <div class="post-meta">
+              <div class="author-chip">
+                <img src="../assets/icon-32.png" alt="" width="32" height="32">
+                <div>
+                  <span>Written by</span>
+                  <a href="https://github.com/himkarr" target="_blank" rel="noopener noreferrer">Himkar</a>
+                </div>
+              </div>
+              <div class="meta-item">
+                <span>Published</span>
+                <time datetime="2026-12-26">December 26, 2026</time>
+              </div>
+              
+            </div>
+          </div>
+
+          <aside class="post-hero-card" aria-label="Quick start overview">
+            <div class="hero-card-head">
+              <span>QUICK START</span>
+              <span class="hero-card-badge">FIRST FLASH</span>
+            </div>
+            <ol class="hero-steps">
+              <li>
+                <span class="step-n">01</span>
+                <div><b>Connect the board</b><span>USB data cable, then open the Control Center.</span></div>
+              </li>
+              <li>
+                <span class="step-n">02</span>
+                <div><b>Pick Garuda Suite</b><span>Classic ESP32, UART bridge, 115200 baud.</span></div>
+              </li>
+              <li>
+                <span class="step-n">03</span>
+                <div><b>Flash over USB</b><span>Click Connect &amp; flash and wait for the restart.</span></div>
+              </li>
+              <li>
+                <span class="step-n">04</span>
+                <div><b>Open Console and Live</b><span>Send <code>status</code>, then scan Wi-Fi and BLE.</span></div>
+              </li>
+            </ol>
+            <div class="hero-card-foot">
+              <span>Chrome · Edge · Brave</span>
+              <span>No Python needed</span>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </header>
+
+    <section class="post-body-section" aria-label="Article content">
+      <div class="container post-layout">
+        <aside class="post-toc" aria-label="On this page">
+        <details class="toc-details" open>
+          <summary>On this page</summary>
+          <nav class="toc-nav" aria-label="Article sections"><a class="toc-link" href="#what-garuda-lab-does">What Garuda Lab does</a><a class="toc-link" href="#what-you-need-before-you-start">What you need before you start</a><a class="toc-link" href="#step-1-connect-the-board-and-open-the-studio">Step 1: Connect the board and open the Studio</a><a class="toc-link" href="#step-2-select-the-board-and-firmware">Step 2: Select the board and firmware</a><a class="toc-link" href="#step-3-flash-the-firmware">Step 3: Flash the firmware</a><a class="toc-link" href="#step-4-open-the-serial-console">Step 4: Open the Serial Console</a><a class="toc-link" href="#step-5-use-the-live-tab">Step 5: Use the Live tab</a><a class="toc-link" href="#step-6-try-the-garuda-configuration-tools">Step 6: Try the Garuda configuration tools</a><a class="toc-link" href="#common-problems-and-fixes">Common problems and fixes</a><a class="toc-link" href="#safety-and-legal-note">Safety and legal note</a><a class="toc-link" href="#a-few-common-questions">A few common questions</a></nav>
+        </details>
+      </aside>
+
+        <div class="post-main">
+          <div class="prose">
+<p>Garuda Lab lets you flash and control an ESP32 board from a web browser. You do not need Python, PlatformIO or the Arduino IDE to get started. You plug in the board, choose a firmware build, and write it over USB.</p>
+
+<p>This guide walks through the full first-time setup. It covers flashing, the serial console, the Live tab, and the most common problems people run into.</p>
+
+<h2 id="what-garuda-lab-does">What Garuda Lab does<a class="heading-anchor" href="#what-garuda-lab-does" aria-label="Link to What Garuda Lab does">#</a></h2>
+
+<p>Garuda Lab has one landing page and one browser studio. The studio does three main jobs:</p>
+
+<ul class="prose-list"><li><strong>Flashes firmware</strong> over USB using the Web Serial API.</li><li><strong>Opens a serial console</strong> so you can send commands to the board.</li><li><strong>Shows live data</strong> from the firmware, such as nearby Wi-Fi networks, BLE devices, LED state and GPIO pins.</li></ul>
+
+<p>Everything runs locally in your browser. There is no account and no server-side build step.</p>
+
+<div class="callout callout-note" role="note"><p class="callout-title">Note</p><p>Web Serial works in Chrome, Edge and Brave on desktop. Firefox and Safari do not support it yet.</p></div>
+
+<h2 id="what-you-need-before-you-start">What you need before you start<a class="heading-anchor" href="#what-you-need-before-you-start" aria-label="Link to What you need before you start">#</a></h2>
+
+<p>Keep these things ready:</p>
+
+<ul class="prose-list"><li>An <strong>ESP32-WROOM-32</strong> or <strong>ESP32-WROOM-32U</strong> board. ESP32-S3 and ESP32-C5 are also supported when you pick the matching board and image.</li><li>A <strong>USB data cable</strong>. Some cables only carry power and will not show a serial port.</li><li>A desktop browser: <strong>Chrome, Edge or Brave</strong>.</li><li>An external <strong>U.FL antenna</strong> if you use the WROOM-32U variant. Connect it before flashing.</li><li>The <strong>CP210x USB driver</strong> on Windows, if the board does not show up automatically.</li></ul>
+
+<h2 id="step-1-connect-the-board-and-open-the-studio">Step 1: Connect the board and open the Studio<a class="heading-anchor" href="#step-1-connect-the-board-and-open-the-studio" aria-label="Link to Step 1: Connect the board and open the Studio">#</a></h2>
+
+<ol class="prose-list"><li>Plug the ESP32 into your computer with the USB data cable.</li><li>Open the <a href="../studio.html">Garuda Control Center</a>. On the live site that is <code>garudalab.cv/studio</code>.</li><li>Look at the <strong>Port</strong> selector in the top bar. Click <strong>+</strong> to open the browser&#x27;s port chooser.</li><li>Pick your board&#x27;s port. It usually shows up as a <strong>CP210x</strong> device, <code>COM3</code> on Windows or <code>/dev/ttyUSB0</code> on Linux.</li></ol>
+
+<p>If the list is empty, try another USB cable first. Then check the driver. On Linux, make sure your user is in the <code>dialout</code> group.</p>
+
+<h2 id="step-2-select-the-board-and-firmware">Step 2: Select the board and firmware<a class="heading-anchor" href="#step-2-select-the-board-and-firmware" aria-label="Link to Step 2: Select the board and firmware">#</a></h2>
+
+<p>On the <strong>Flash firmware</strong> page, check the <strong>Target</strong> card on the left.</p>
+
+<p>Use these settings for a classic ESP32 board:</p>
+
+<div class="table-wrap"><table><thead><tr><th scope="col">Setting</th><th scope="col">Value</th></tr></thead><tbody><tr><td>Board / chip</td><td>ESP32-WROOM-32U / ESP32 (classic)</td></tr><tr><td>Console variant</td><td>UART bridge (CH340 / CP2102)</td></tr><tr><td>Baud rate</td><td>115200</td></tr><tr><td>Firmware source</td><td>Garuda Suite · web dashboard + Live</td></tr></tbody></table></div>
+
+<p>The <strong>Firmware source</strong> list has a few options. Pick the one that matches what you want to do.</p>
+
+<div class="table-wrap"><table><thead><tr><th scope="col">Firmware source</th><th scope="col">What it does</th><th scope="col">Who it is for</th></tr></thead><tbody><tr><td><strong>Garuda Suite · web dashboard + Live</strong></td><td>Full build with BLE HID, BLE identity, Wi-Fi access point, LED/GPIO control and JSON telemetry.</td><td>First-time setup and the Live tab.</td></tr><tr><td><strong>Garuda Build (BLE + HID)</strong></td><td>The same full Garuda image, listed for BLE keyboard and HID work.</td><td>Typing payloads over Bluetooth.</td></tr><tr><td><strong>Garuda Open-Wi-Fi demo (safe)</strong></td><td>Creates an open Wi-Fi access point with a small guestbook stored on the board.</td><td>Learning how a captive page works.</td></tr><tr><td><strong>EvilTwin (authorized lab)</strong></td><td>Clones a Wi-Fi network and runs a captive audit portal.</td><td>Your own lab or an authorized test.</td></tr><tr><td><strong>Custom .bin</strong></td><td>Lets you upload a bootloader, partition table and app file at their offsets.</td><td>Your own ESP-IDF build or another compatible image.</td></tr></tbody></table></div>
+
+<p>First time here? Choose <strong>Garuda Suite · web dashboard + Live</strong>. It includes the serial commands, BLE tools, LED/GPIO controls and telemetry used in the rest of this guide.</p>
+
+<div class="callout callout-tip" role="note"><p class="callout-title">Tip</p><p>One board runs one firmware image at a time. Flashing a new build replaces the old one. Turn on <strong>Full flash erase</strong> only when you want a clean install and do not mind losing saved settings.</p></div>
+
+<h2 id="step-3-flash-the-firmware">Step 3: Flash the firmware<a class="heading-anchor" href="#step-3-flash-the-firmware" aria-label="Link to Step 3: Flash the firmware">#</a></h2>
+
+<ol class="prose-list"><li>Click <strong>Connect &amp; flash</strong>.</li><li>The browser asks which serial port to use. Pick the CP210x port and confirm.</li><li>Watch the log card and the progress bar. Garuda writes the bootloader, partition table and app over USB. It takes a little while, so leave the cable plugged in.</li><li>When the log shows the flash is complete, the board restarts on its own.</li></ol>
+
+<p>If the board does not start or the flash stalls, put it into download mode manually:</p>
+
+<ol class="prose-list"><li>Hold the <strong>BOOT</strong> button.</li><li>Tap <strong>RESET</strong> once.</li><li>Release <strong>BOOT</strong>.</li><li>Click <strong>Connect &amp; flash</strong> again.</li></ol>
+
+<h2 id="step-4-open-the-serial-console">Step 4: Open the Serial Console<a class="heading-anchor" href="#step-4-open-the-serial-console" aria-label="Link to Step 4: Open the Serial Console">#</a></h2>
+
+<ol class="prose-list"><li>Click <strong>Console</strong> in the left sidebar.</li><li>Keep the baud rate at <strong>115200</strong> and click <strong>Connect</strong>.</li><li>Type <code>status</code> in the command box and press Enter. You can also click one of the quick command chips.</li></ol>
+
+<p>With the Garuda Suite build flashed, these commands are useful:</p>
+
+<div class="table-wrap"><table><thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>status</code></td><td>Shows the current firmware state and connection info.</td></tr><tr><td><code>json status</code></td><td>Returns chip, memory, uptime, access point and LED data for the Live tab.</td></tr><tr><td><code>json wifi</code></td><td>Scans 2.4 GHz Wi-Fi networks and returns the result as JSON.</td></tr><tr><td><code>json ble</code></td><td>Runs a short passive BLE scan.</td></tr><tr><td><code>led pulse</code></td><td>Sets the blue LED to its heartbeat mode.</td></tr><tr><td><code>gpio 2 high</code></td><td>Sets GPIO2 high. Use only on safe pins.</td></tr><tr><td><code>help</code></td><td>Prints the command list for the firmware that is running.</td></tr></tbody></table></div>
+
+<p>The commands depend on the firmware. The Open-Wi-Fi demo and EvilTwin builds have their own command sets, so run <code>help</code> if a command does nothing.</p>
+
+<h2 id="step-5-use-the-live-tab">Step 5: Use the Live tab<a class="heading-anchor" href="#step-5-use-the-live-tab" aria-label="Link to Step 5: Use the Live tab">#</a></h2>
+
+<p>Click <strong>Live</strong> in the sidebar while the console is connected. The Live tab reads the JSON lines from the firmware and shows them as cards.</p>
+
+<p>With <strong>Garuda Suite</strong> you can:</p>
+
+<ul class="prose-list"><li>See <strong>chip, free heap, uptime, Wi-Fi AP, clients and LED mode</strong>.</li><li>Use the <strong>Blue LED &amp; GPIO lab</strong> to change the LED mode and test safe GPIO pins.</li><li>Open the <strong>2.4 GHz Wi-Fi analyzer</strong> and click <strong>Scan Wi-Fi</strong> to see nearby access points, channels and signal strength.</li><li>Open the <strong>Passive BLE scanner</strong> and click <strong>Scan BLE</strong> to list nearby Bluetooth devices.</li><li>Check the <strong>Telemetry feed</strong> for the raw JSON replies.</li></ul>
+
+<div class="callout callout-note" role="note"><p class="callout-title">Note</p><p>The BLE scanner pauses 2.4 GHz Wi-Fi for about three seconds while it scans. The classic ESP32 shares one radio between Wi-Fi and Bluetooth, so both cannot run at full speed at the same time.</p></div>
+
+<p>If you flash a build that does not send JSON replies, the Live panels will stay empty. That is normal. Use the Serial Console for those builds.</p>
+
+<h2 id="step-6-try-the-garuda-configuration-tools">Step 6: Try the Garuda configuration tools<a class="heading-anchor" href="#step-6-try-the-garuda-configuration-tools" aria-label="Link to Step 6: Try the Garuda configuration tools">#</a></h2>
+
+<h3 id="change-the-ble-identity">Change the BLE identity<a class="heading-anchor" href="#change-the-ble-identity" aria-label="Link to Change the BLE identity">#</a></h3>
+
+<p>Open <strong>Customize</strong> in the sidebar. In <strong>BLE identity</strong> you can change the advertised name, appearance value, broadcast mode and discovery window. The modes are:</p>
+
+<ul class="prose-list"><li><strong>HID</strong>: shows up as a Bluetooth keyboard.</li><li><strong>Swift</strong>: sends a Microsoft Swift Pair beacon.</li><li><strong>Beacon</strong>: sends an iBeacon frame with a MAC-based UUID.</li></ul>
+
+<p>To type text from the board, pair it with your computer as a Bluetooth keyboard first. Then open <strong>Payloads</strong>, load a script and run it. Payloads are sent at runtime over BLE HID. They are not flashed into the firmware.</p>
+
+<h3 id="change-the-wi-fi-access-point">Change the Wi-Fi access point<a class="heading-anchor" href="#change-the-wi-fi-access-point" aria-label="Link to Change the Wi-Fi access point">#</a></h3>
+
+<p>Open <strong>Customize</strong> and find <strong>Wi-Fi access point</strong>. Press <strong>read from device</strong> to load the current SSID and password, edit them, and press <strong>Apply access point</strong>.</p>
+
+<p>The board also serves its own dashboard at <code>http://192.168.4.1</code> when you are connected to its access point. The SSID can be up to 32 characters and the password must be 8 to 63 characters.</p>
+
+<h3 id="try-the-open-wi-fi-demo">Try the Open-Wi-Fi demo<a class="heading-anchor" href="#try-the-open-wi-fi-demo" aria-label="Link to Try the Open-Wi-Fi demo">#</a></h3>
+
+<p>Flash <strong>Garuda Open-Wi-Fi demo (safe)</strong> and reconnect the console. The board creates an open access point called <code>Free-WiFi-Setup</code> by default. Connect to it and open <code>http://192.168.4.1</code> or <code>http://192.168.4.1/dash</code>.</p>
+
+<p>The page is an honest demo guestbook. It says it is a Garuda demo device, and whatever you type is stored on the board only. It keeps the last 16 entries in memory and does not send them anywhere.</p>
+
+<h3 id="flash-esp32-marauder">Flash ESP32 Marauder<a class="heading-anchor" href="#flash-esp32-marauder" aria-label="Link to Flash ESP32 Marauder">#</a></h3>
+
+<p>ESP32 Marauder lives on its own page. Open <strong>Marauder</strong> in the sidebar to flash the bundled image and browse its commands. The bundled build is for the classic <strong>ESP32-WROOM-32</strong>. SD-card features such as pcap saving and file lists are not available without an SD card.</p>
+
+<h2 id="common-problems-and-fixes">Common problems and fixes<a class="heading-anchor" href="#common-problems-and-fixes" aria-label="Link to Common problems and fixes">#</a></h2>
+
+<h3 id="no-serial-port-appears">No serial port appears<a class="heading-anchor" href="#no-serial-port-appears" aria-label="Link to No serial port appears">#</a></h3>
+
+<p>Use a different USB cable and make sure it is a data cable. On Windows, install the Silicon Labs CP210x driver. On Linux, add your user to the <code>dialout</code> group and sign in again.</p>
+
+<h3 id="the-port-is-busy-or-will-not-open">The port is busy or will not open<a class="heading-anchor" href="#the-port-is-busy-or-will-not-open" aria-label="Link to The port is busy or will not open">#</a></h3>
+
+<p>Close other serial monitors, Arduino IDE windows or terminal programs that may already be using the port. Then disconnect and reconnect the board.</p>
+
+<h3 id="the-board-will-not-flash">The board will not flash<a class="heading-anchor" href="#the-board-will-not-flash" aria-label="Link to The board will not flash">#</a></h3>
+
+<p>Hold <strong>BOOT</strong>, tap <strong>RESET</strong>, release <strong>BOOT</strong>, and try again. Check that you picked the correct board and console variant.</p>
+
+<h3 id="flashing-finishes-but-the-board-seems-dead">Flashing finishes but the board seems dead<a class="heading-anchor" href="#flashing-finishes-but-the-board-seems-dead" aria-label="Link to Flashing finishes but the board seems dead">#</a></h3>
+
+<p>Press <strong>RESET</strong> once. If you flashed a build for another chip, flash the correct image for your board. You can also enable <strong>Full flash erase</strong> before flashing again.</p>
+
+<h3 id="the-live-tab-is-empty">The Live tab is empty<a class="heading-anchor" href="#the-live-tab-is-empty" aria-label="Link to The Live tab is empty">#</a></h3>
+
+<p>Make sure the <strong>Garuda Suite</strong> build is flashed and the console is connected. Press <strong>Refresh</strong> in the Live tab. Other builds do not use the same JSON telemetry.</p>
+
+<h3 id="i-cannot-see-the-board-s-wi-fi-network">I cannot see the board&#x27;s Wi-Fi network<a class="heading-anchor" href="#i-cannot-see-the-board-s-wi-fi-network" aria-label="Link to I cannot see the board&#x27;s Wi-Fi network">#</a></h3>
+
+<p>The access point starts after the board boots. Wait a few seconds, then refresh the Wi-Fi list on your computer. Remember that the board runs one access point at a time.</p>
+
+<h3 id="ble-hid-does-not-type-anything">BLE HID does not type anything<a class="heading-anchor" href="#ble-hid-does-not-type-anything" aria-label="Link to BLE HID does not type anything">#</a></h3>
+
+<p>Pair the board as a Bluetooth keyboard first. Keep the Serial Console disconnected while you test HID typing if the board is resetting, and check that the firmware is the Garuda build with HID support.</p>
+
+<h2 id="safety-and-legal-note">Safety and legal note<a class="heading-anchor" href="#safety-and-legal-note" aria-label="Link to Safety and legal note">#</a></h2>
+
+<div class="callout callout-warning" role="note"><p class="callout-title">Warning</p><p>Only flash and test devices you own. Only use network testing features, including EvilTwin and Marauder, on networks you own or have written permission to test. Do not capture credentials or traffic from other people.</p></div>
+
+<h2 id="a-few-common-questions">A few common questions<a class="heading-anchor" href="#a-few-common-questions" aria-label="Link to A few common questions">#</a></h2>
+
+<h3 id="do-i-need-to-install-python-or-platformio">Do I need to install Python or PlatformIO?<a class="heading-anchor" href="#do-i-need-to-install-python-or-platformio" aria-label="Link to Do I need to install Python or PlatformIO?">#</a></h3>
+
+<p>No. The browser talks to the ESP32 over Web Serial. Python and PlatformIO are only needed if you want to compile your own firmware from source.</p>
+
+<h3 id="can-i-switch-firmware-later">Can I switch firmware later?<a class="heading-anchor" href="#can-i-switch-firmware-later" aria-label="Link to Can I switch firmware later?">#</a></h3>
+
+<p>Yes. Flash another firmware source from the <strong>Flash firmware</strong> page. The new image replaces the old one. Only one firmware runs on the board at a time.</p>
+
+<h3 id="does-garuda-lab-store-my-data">Does Garuda Lab store my data?<a class="heading-anchor" href="#does-garuda-lab-store-my-data" aria-label="Link to Does Garuda Lab store my data?">#</a></h3>
+
+<p>Flashing and serial communication happen in your browser. Demo guestbook entries and EvilTwin lab captures are stored on the board itself. There is no Garuda account or cloud dashboard.</p>
+
+<h3 id="what-can-i-do-next">What can I do next?<a class="heading-anchor" href="#what-can-i-do-next" aria-label="Link to What can I do next?">#</a></h3>
+
+<p>Start with the <a href="../studio.html">Control Center</a> and flash your board. If you want to inspect the board layout and pinout first, go back to the <a href="../index.html">Garuda Lab home page</a>. The source code and build notes are on <a href="https://github.com/himkarr/garuda" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
+
+<p>More guides on the firmware builds and lab demos will be added to this blog next.</p>
+          </div>
+
+          <div class="post-tags-row">
+            <span class="post-tags-label">Filed under</span>
+            <div class="post-tags"><span class="tag-chip">Garuda Lab</span><span class="tag-chip">ESP32</span><span class="tag-chip">Web Serial</span><span class="tag-chip">Firmware</span></div>
+          </div>
+
+          <aside class="author-box" aria-label="About the author">
+            <img class="author-box-avatar" src="../assets/icon-180.png" alt="" width="72" height="72">
+            <div>
+              <span class="author-box-label">WRITTEN BY</span>
+              <h2 class="author-box-name">Himkar</h2>
+              <p>Builder of Garuda Lab. I write about ESP32 boards, browser flashing and firmware that is easy to test in a lab.</p>
+              <div class="author-box-links">
+                <a href="https://github.com/himkarr" target="_blank" rel="noopener noreferrer">
+                  <svg class="ico-sm" aria-hidden="true"><use href="#i-github" /></svg>
+                  github.com/himkarr
+                </a>
+                <a href="../blog.html">
+                  <svg class="ico-sm" aria-hidden="true"><use href="#i-book" /></svg>
+                  All guides
+                </a>
+              </div>
+            </div>
+          </aside>
+
+          <div class="post-cta">
+            <div>
+              <span class="post-cta-kicker">READY TO TRY IT?</span>
+              <h2>Flash your ESP32 from the browser.</h2>
+              <p>Plug in a board and open the Control Center. Chrome, Edge or Brave is all you need.</p>
+            </div>
+            <div class="post-cta-actions">
+              <a href="../studio.html" class="btn-solid">
+                <span>Launch Flasher</span>
+                <svg class="ico" aria-hidden="true"><use href="#i-bolt" /></svg>
+              </a>
+              <a href="../blog.html" class="btn-secondary">
+                <span>Back to blog</span>
+                <svg class="ico" aria-hidden="true"><use href="#i-arrow-left" /></svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="post-disclaimer">
+            <strong>Test responsibly.</strong> Only flash devices you own. Only use network testing features on networks you own or have written permission to test.
+          </div>
+        </div>
+      </div>
+    </section>
+  </article>
+</main>
+
+<footer class="lab-footer blog-footer" id="footer">
+  <div class="footer-container">
+    <div class="footer-main">
+      <div class="footer-left-cluster">
+        <div class="footer-lead-col">
+          <h2 class="footer-title">Learn how it works, then <span class="text-orange">flash it.</span></h2>
+        </div>
+
+        <nav class="footer-nav-vertical" aria-label="Footer navigation">
+          <a href="../index.html">Home</a>
+          <a href="../index.html#hardware">Board Anatomy</a>
+          <a href="../index.html#capabilities">Firmware Builds</a>
+          <a href="../index.html#flashing">How Flashing Works</a>
+          <a href="../blog.html">Blog</a>
+          <a href="../studio.html">Control Center</a>
+        </nav>
+      </div>
+
+      <div class="footer-cta-col">
+        <a href="../studio.html" class="btn-solid footer-cta-btn">
+          <span>Launch Flasher</span>
+          <svg class="ico" aria-hidden="true"><use href="#i-arrow-tr" /></svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; 2026 Garuda Lab &middot; Built by <a href="https://github.com/himkarr" target="_blank" rel="noopener noreferrer" class="footer-credit-link">Himkar</a></span>
+    </div>
+  </div>
+
+  <div class="footer-wordmark-wrap" aria-hidden="true">
+    <div class="footer-wordmark">
+      <span class="wordmark-char" data-char-i="0">G</span><span class="wordmark-char" data-char-i="1">A</span><span class="wordmark-char" data-char-i="2">R</span><span class="wordmark-char" data-char-i="3">U</span><span class="wordmark-char" data-char-i="4">D</span><span class="wordmark-char" data-char-i="5">A</span>
+    </div>
+  </div>
+</footer>
+<script defer src="../assets/blog.js?v=2"></script>
+</body>
+</html>

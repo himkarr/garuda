@@ -54,6 +54,10 @@ ESP32) and compatible with ESP32-S3 / ESP32-C5 builds.
 | --- | --- |
 | `index.html` | Garuda Lab landing page with interactive 3D ESP32-WROOM-32 studio and pinout |
 | `studio.html` | Control Center web app: flash firmware, serial console, device customization, payload studio |
+| `blog.html`, `blog/*.html` | Static blog pages generated from the Markdown sources in `content/blog/` |
+| `content/blog/*.md` | Blog post sources (front matter + Markdown) |
+| `tools/build_blog.py` | Standard-library Python script that builds `blog.html`, `blog/<slug>.html` and updates `sitemap.xml` |
+| `assets/blog.css`, `assets/blog.js` | Blog theme styles and interactions (mobile menu, reading progress, copy buttons, TOC) |
 | `firmware/*.js` | Bundled images: Garuda classic ESP32 (same image as Suite), Open-Wi-Fi demo, EvilTwin, Maricha and prebuilt ESP32-S3 / ESP32-C5 images |
 | `firmware/src/*.cpp` | PlatformIO sketches for the Garuda Suite, Open-Wi-Fi demo and EvilTwin builds |
 | `firmware/marauder/esp32-wroom-32/` | ESP32 Marauder images used by the Marauder updater |
@@ -198,6 +202,33 @@ SD card the SD-dependent Marauder features (pcap saving, Evil Portal pages, file
 lists) are unavailable. Clicking a command sends it to the Serial Console, or
 copies it when the console is not connected. Use it only on devices and
 networks you own or are authorized to test.
+
+## Write a blog post
+
+The blog uses plain Markdown files and a small build script. Do not edit the
+generated HTML in `blog.html` or `blog/` by hand.
+
+1. Copy `content/blog/how-to-use-garuda-lab.md` to a new file in `content/blog/`
+   and change the front matter (`title`, `slug`, `description`, `excerpt`,
+   `date`, `updated`, `category`, `tags`, `cover`, `featured`).
+2. Write the post body in Markdown. Supported blocks: `##` / `###` headings,
+   paragraphs, lists, tables, blockquotes, fenced code blocks, and callouts such
+   as `> [!NOTE]`, `> [!TIP]` and `> [!WARNING]`.
+3. Build the site:
+
+```bash
+python3 tools/build_blog.py
+```
+
+The script writes `blog.html` and `blog/<slug>.html`, updates the blog URLs in
+`sitemap.xml` between `<!-- BLOG_URLS:START -->` and `<!-- BLOG_URLS:END -->`,
+and removes stale generated post pages. It uses only the Python standard
+library. Commit the Markdown file, `blog.html`, the new page in `blog/`, and
+`sitemap.xml`.
+
+Internal links inside a post should use paths relative to the post, for example
+`[Control Center](../studio.html)` and `[Blog](../blog.html)`. On Vercel,
+`cleanUrls` serves `/blog` and `/blog/<slug>` from those files.
 
 ## Build a firmware bundle
 

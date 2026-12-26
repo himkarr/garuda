@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <title>Garuda Lab Blog — ESP32, Firmware &amp; Web Serial Guides</title>
+  <meta name="description" content="Practical ESP32 guides for Garuda Lab: browser Web Serial flashing, serial console basics, live Wi-Fi &amp; BLE scans, and firmware walkthroughs.">
+  <meta name="keywords" content="Garuda Lab blog, how to use Garuda Lab, ESP32 Web Serial flasher, ESP32 firmware guide, ESP32-WROOM-32 tutorial, BLE HID payload, ESP32 Marauder guide, Garuda Suite">
+  <meta name="author" content="Himkar">
+  <meta name="creator" content="Himkar">
+  <meta name="publisher" content="Himkar">
+  <meta name="application-name" content="Garuda Lab">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="https://garudalab.cv/blog">
+  <link rel="alternate" hreflang="en" href="https://garudalab.cv/blog">
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
+  <meta property="og:title" content="Garuda Lab Blog — ESP32, Firmware &amp; Web Serial Guides">
+  <meta property="og:description" content="Simple guides for Garuda Lab and ESP32 boards. Learn how to flash firmware from your browser, use the serial console, run live Wi-Fi and BLE scans, and understand each firmware build.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://garudalab.cv/blog">
+  <meta property="og:site_name" content="Garuda Lab">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://garudalab.cv/assets/og-card.png">
+  <meta property="og:image:secure_url" content="https://garudalab.cv/assets/og-card.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Garuda Lab — ESP32 guides and browser flashing">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Garuda Lab Blog — ESP32, Firmware &amp; Web Serial Guides">
+  <meta name="twitter:description" content="Simple guides for Garuda Lab and ESP32 boards. Learn how to flash firmware from your browser, use the serial console, run live Wi-Fi and BLE scans, and understand each firmware build.">
+  <meta name="twitter:image" content="https://garudalab.cv/assets/og-card.png">
+  <meta name="twitter:image:alt" content="Garuda Lab — ESP32 guides and browser flashing">
+  <meta name="theme-color" content="#0b0b0d">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Garuda Lab">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" type="image/png" sizes="32x32">
+  <link rel="shortcut icon" href="favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="assets/icon-180.png" sizes="180x180">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="assets/lab.css?v=2" as="style">
+  <link rel="preload" href="assets/blog.css?v=2" as="style">
+  <link rel="stylesheet" href="assets/lab.css?v=2">
+  <link rel="stylesheet" href="assets/blog.css?v=2">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://garudalab.cv/#website",
+      "name": "Garuda Lab",
+      "url": "https://garudalab.cv/",
+      "publisher": {
+        "@id": "https://garudalab.cv/#author"
+      },
+      "inLanguage": "en-US"
+    },
+    {
+      "@type": "Person",
+      "@id": "https://garudalab.cv/#author",
+      "name": "Himkar",
+      "url": "https://github.com/himkarr",
+      "sameAs": [
+        "https://github.com/himkarr",
+        "https://github.com/himkarr/garuda"
+      ],
+      "knowsAbout": [
+        "ESP32",
+        "Web Serial API",
+        "BLE HID",
+        "Embedded Systems",
+        "Firmware Engineering"
+      ]
+    },
+    {
+      "@type": "CollectionPage",
+      "@id": "https://garudalab.cv/blog#webpage",
+      "url": "https://garudalab.cv/blog",
+      "name": "Garuda Lab Blog — ESP32, Firmware & Web Serial Guides",
+      "description": "Simple guides for Garuda Lab and ESP32 boards. Learn how to flash firmware from your browser, use the serial console, run live Wi-Fi and BLE scans, and understand each firmware build.",
+      "isPartOf": {
+        "@id": "https://garudalab.cv/#website"
+      },
+      "breadcrumb": {
+        "@id": "https://garudalab.cv/blog#breadcrumb"
+      },
+      "inLanguage": "en-US",
+      "dateModified": "2026-12-26"
+    },
+    {
+      "@type": "Blog",
+      "@id": "https://garudalab.cv/blog#blog",
+      "url": "https://garudalab.cv/blog",
+      "name": "Garuda Lab Blog",
+      "description": "Simple guides for Garuda Lab and ESP32 boards. Learn how to flash firmware from your browser, use the serial console, run live Wi-Fi and BLE scans, and understand each firmware build.",
+      "inLanguage": "en-US",
+      "publisher": {
+        "@id": "https://garudalab.cv/#author"
+      },
+      "blogPost": [
+        {
+          "@type": "BlogPosting",
+          "headline": "How to Use Garuda Lab: Flash and Control Your ESP32 in the Browser",
+          "description": "Learn how to use Garuda Lab step by step. Connect an ESP32-WROOM-32, flash firmware over Web Serial, open the serial console, and use Live Wi-Fi, BLE, LED and GPIO controls.",
+          "url": "https://garudalab.cv/blog/how-to-use-garuda-lab",
+          "datePublished": "2026-12-26",
+          "dateModified": "2026-12-26",
+          "author": {
+            "@id": "https://garudalab.cv/#author"
+          },
+          "image": "https://garudalab.cv/assets/og-card.png"
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://garudalab.cv/blog#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Garuda Lab",
+          "item": "https://garudalab.cv/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Blog",
+          "item": "https://garudalab.cv/blog"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body class="blog-page blog-index-page">
+<a class="skip-link" href="#mainContent">Skip to main content</a>
+<div class="matte-noise" aria-hidden="true"></div>
+<svg width="0" height="0" class="sr-sprite" aria-hidden="true">
+  <symbol id="i-garuda" viewBox="0 0 64 64">
+    <circle cx="32" cy="32" r="24" fill="none" stroke="currentColor" stroke-width="4.5" />
+    <path d="M32 16v32M16 32h32" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" />
+    <circle cx="32" cy="32" r="6" fill="#e8501a" />
+  </symbol>
+  <symbol id="i-arrow-tr" viewBox="0 0 24 24">
+    <path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  </symbol>
+  <symbol id="i-arrow-r" viewBox="0 0 24 24">
+    <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  </symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24">
+    <path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  </symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24">
+    <path d="M13 2 4.5 13.5H11l-1 8.5L19.5 10H13l1-8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+  </symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24">
+    <path d="M4 8h16M4 16h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+  </symbol>
+  <symbol id="i-github" viewBox="0 0 24 24">
+    <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65S8.93 17.38 9 18v4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M9 18c-4.51 2-5-2-7-2" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+  </symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7" />
+    <path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+  </symbol>
+  <symbol id="i-book" viewBox="0 0 24 24">
+    <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+    <path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+  </symbol>
+</svg>
+<div class="scroll-rail" aria-hidden="true">
+  <div class="scroll-rail-fill" id="readingProgress"></div>
+</div>
+
+<header class="matte-header-wrap" role="banner">
+  <div class="matte-header">
+    <div class="header-left">
+      <a href="index.html#overview" class="matte-pill brand-pill" aria-label="Garuda Lab Home">
+        <svg class="brand-glyph" aria-hidden="true"><use href="#i-garuda" /></svg>
+        <span class="brand-word">GARUDA</span>
+        <span class="brand-tag">LAB</span>
+      </a>
+
+      <span class="pill-divider" aria-hidden="true"></span>
+
+      <nav class="matte-pill nav-pill blog-nav" aria-label="Primary sections">
+        <a href="index.html#overview" class="nav-link">Overview</a>
+        <a href="index.html#capabilities" class="nav-link">Build</a>
+        <a href="index.html#flashing" class="nav-link">Flashing</a>
+        <a href="index.html#preview" class="nav-link">Studio</a>
+        <a href="blog.html" class="nav-link is-active" aria-current="page">Blog</a>
+      </nav>
+    </div>
+
+    <div class="header-right">
+      <div class="matte-pill action-pill">
+        <a href="https://github.com/himkarr/garuda" target="_blank" rel="noopener noreferrer" class="action-link action-gh" aria-label="Garuda on GitHub" title="Star Garuda on GitHub">
+          <svg class="ico-sm ico-gh" aria-hidden="true"><use href="#i-github" /></svg>
+          <span>GitHub</span>
+        </a>
+        <a href="studio.html" class="action-link action-accent">Flasher <svg class="ico-sm" aria-hidden="true"><use href="#i-arrow-tr" /></svg></a>
+      </div>
+
+      <button class="matte-pill mobile-menu-btn" id="mobileMenuBtn" type="button" aria-expanded="false" aria-controls="mobileDrawer" aria-label="Toggle navigation menu">
+        <svg class="ico" aria-hidden="true"><use href="#i-menu" /></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-drawer" id="mobileDrawer" hidden>
+    <a href="index.html#overview" class="drawer-link">Overview</a>
+    <a href="index.html#hardware" class="drawer-link">Board Anatomy &amp; Pinout</a>
+    <a href="index.html#capabilities" class="drawer-link">What You Can Build</a>
+    <a href="index.html#flashing" class="drawer-link">How It Flashes</a>
+    <a href="blog.html" class="drawer-link">Blog</a>
+    <a href="index.html#faq" class="drawer-link">FAQ</a>
+    <a href="https://github.com/himkarr/garuda" target="_blank" rel="noopener noreferrer" class="drawer-link">GitHub · Star</a>
+    <a href="studio.html" class="drawer-link drawer-cta">Launch Flasher</a>
+  </div>
+</header>
+
+<main id="mainContent">
+  <section class="blog-hero" aria-labelledby="blogHeroTitle">
+    <div class="hero-bg-elements" aria-hidden="true">
+      <span class="bg-mark bg-mono bg-m2">ESP32 // 240MHz</span>
+      <span class="bg-mark bg-kanji bg-k1">迦楼羅</span>
+      <span class="bg-mark bg-mono bg-p3">WEB_SERIAL</span>
+      <span class="bg-mark bg-sq bg-m12"></span>
+    </div>
+
+    <div class="container blog-hero-grid">
+      <div class="blog-hero-copy">
+        <div class="section-index">GARUDA LAB · BLOG</div>
+        <h1 class="blog-hero-title" id="blogHeroTitle">ESP32 guides from the <span class="text-orange">Garuda lab.</span></h1>
+        <p class="blog-hero-lead">Short, clear tutorials for flashing, testing and understanding ESP32 firmware with Garuda Lab. Start with the basics, then move on to the firmware builds and lab demos.</p>
+        <div class="blog-hero-actions">
+          <a href="blog/how-to-use-garuda-lab.html" class="btn-solid">
+            <span>Start with the first guide</span>
+            <svg class="ico" aria-hidden="true"><use href="#i-arrow-r" /></svg>
+          </a>
+          <a href="studio.html" class="btn-secondary">
+            <span>Open Control Center</span>
+            <svg class="ico" aria-hidden="true"><use href="#i-bolt" /></svg>
+          </a>
+        </div>
+        <ul class="blog-hero-points">
+          <li>Beginner-friendly steps</li>
+          <li>Real firmware commands</li>
+          <li>Built for ESP32-WROOM-32</li>
+        </ul>
+      </div>
+
+      <div class="blog-hero-terminal" aria-hidden="true">
+        <div class="hero-term-bar">
+          <span>GARUDA / NOTES</span>
+          <span class="term-live"><i></i>LIVE</span>
+        </div>
+        <div class="hero-term-body">
+          <div class="term-line"><span class="term-prompt">$</span> flash --browser</div>
+          <div class="term-line term-ok">Web Serial connected</div>
+          <div class="term-line term-ok">Garuda Suite written at 0x10000</div>
+          <div class="term-line term-gap"><span class="term-prompt">$</span> status</div>
+          <div class="term-line term-muted">BLE HID · Wi-Fi AP · 2.4 GHz scan</div>
+          <div class="term-line term-muted">GPIO lab · serial console · JSON telemetry</div>
+          <div class="term-line term-gap"><span class="term-prompt">$</span> help</div>
+          <div class="term-line term-cursor">Read the blog<span class="term-caret"></span></div>
+        </div>
+        <div class="hero-term-foot">
+          <span>garudalab.cv/blog</span>
+          <span>NO TOOLCHAIN</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="blog-list-section" id="latest" aria-labelledby="latestTitle">
+    <div class="container">
+      <div class="blog-section-head">
+        <div>
+          <div class="section-index dark-ink">LATEST GUIDES</div>
+          <h2 class="display-xl dark-ink blog-heading" id="latestTitle">Start <span class="text-orange">here.</span></h2>
+        </div>
+        <p class="tan-lead">New to Garuda Lab? The first guide takes you from a blank ESP32 board to a flashed, connected device in one sitting.</p>
+      </div>
+
+      <div class="blog-cards">
+        <article class="post-card post-card-featured blog-card">
+        <a class="post-card-media" href="blog/how-to-use-garuda-lab.html" tabindex="-1" aria-hidden="true">
+          <img src="assets/og-card.png" alt="" width="1200" height="630" loading="eager" decoding="async">
+          <span class="post-card-badge">Start here</span>
+        </a>
+        <div class="post-card-body">
+          <div class="post-card-meta"><span class="post-card-cat">Getting started</span><span class="post-card-read"><svg class="ico-sm" aria-hidden="true"><use href="#i-clock" /></svg>9 min read</span></div>
+          <h2 class="post-card-title post-card-title-lg" id="post-title-how-to-use-garuda-lab">
+            <a href="blog/how-to-use-garuda-lab.html">How to Use Garuda Lab: Flash and Control Your ESP32 in the Browser</a>
+          </h2>
+          <p class="post-card-excerpt">A first-time walkthrough for Garuda Lab. Plug in an ESP32, flash the firmware from your browser, send serial commands, and use the Live tab to check what the board is doing.</p>
+          <div class="post-card-foot">
+            <div class="post-card-tags"><span class="tag-chip">Garuda Lab</span><span class="tag-chip">ESP32</span><span class="tag-chip">Web Serial</span></div>
+            <a class="post-read-link" href="blog/how-to-use-garuda-lab.html" aria-label="Read How to Use Garuda Lab: Flash and Control Your ESP32 in the Browser">
+              <span>Read guide</span>
+              <svg class="ico-sm" aria-hidden="true"><use href="#i-arrow-r" /></svg>
+            </a>
+          </div>
+        </div>
+      </article>
+      </div>
+
+      <p class="blog-more-note">More firmware guides and lab demos are on the way. Follow updates on <a href="https://github.com/himkarr/garuda" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
+    </div>
+  </section>
+
+  <section class="section-tan blog-topics-section" aria-labelledby="topicsTitle">
+      <div class="container">
+        <div class="blog-section-head">
+          <div>
+            <div class="section-index dark-ink">WHAT YOU WILL FIND</div>
+            <h2 class="display-xl dark-ink blog-heading" id="topicsTitle">Guides that stay <span class="text-orange">practical.</span></h2>
+          </div>
+          <p class="tan-lead">Every post is written to be followed on a real board. No filler, no vague tips, and no steps that skip the parts that usually go wrong.</p>
+        </div>
+
+        <div class="topic-grid">
+          <article class="topic-card">
+            <span class="topic-number">01</span>
+            <h3>How to use Garuda Lab</h3>
+            <p>Step-by-step setup: plug in the board, pick the right firmware, flash it, and find your way around the console and Live tab.</p>
+            <span class="topic-status topic-status-live">Guide published</span>
+          </article>
+          <article class="topic-card">
+            <span class="topic-number">02</span>
+            <h3>How the firmware works</h3>
+            <p>Plain-English explainers for Garuda Suite, BLE HID, the Open-Wi-Fi demo, EvilTwin and ESP32 Marauder. What each build does and when to use it.</p>
+            <span class="topic-status">Coming next</span>
+          </article>
+          <article class="topic-card">
+            <span class="topic-number">03</span>
+            <h3>Lab demos and commands</h3>
+            <p>Short demos with the exact commands, serial output and a note on what to expect from the board before you try it yourself.</p>
+            <span class="topic-status">Coming next</span>
+          </article>
+        </div>
+      </div>
+    </section>
+</main>
+
+<footer class="lab-footer blog-footer" id="footer">
+  <div class="footer-container">
+    <div class="footer-main">
+      <div class="footer-left-cluster">
+        <div class="footer-lead-col">
+          <h2 class="footer-title">Learn how it works, then <span class="text-orange">flash it.</span></h2>
+        </div>
+
+        <nav class="footer-nav-vertical" aria-label="Footer navigation">
+          <a href="index.html">Home</a>
+          <a href="index.html#hardware">Board Anatomy</a>
+          <a href="index.html#capabilities">Firmware Builds</a>
+          <a href="index.html#flashing">How Flashing Works</a>
+          <a href="blog.html">Blog</a>
+          <a href="studio.html">Control Center</a>
+        </nav>
+      </div>
+
+      <div class="footer-cta-col">
+        <a href="studio.html" class="btn-solid footer-cta-btn">
+          <span>Launch Flasher</span>
+          <svg class="ico" aria-hidden="true"><use href="#i-arrow-tr" /></svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; 2026 Garuda Lab &middot; Built by <a href="https://github.com/himkarr" target="_blank" rel="noopener noreferrer" class="footer-credit-link">Himkar</a></span>
+    </div>
+  </div>
+
+  <div class="footer-wordmark-wrap" aria-hidden="true">
+    <div class="footer-wordmark">
+      <span class="wordmark-char" data-char-i="0">G</span><span class="wordmark-char" data-char-i="1">A</span><span class="wordmark-char" data-char-i="2">R</span><span class="wordmark-char" data-char-i="3">U</span><span class="wordmark-char" data-char-i="4">D</span><span class="wordmark-char" data-char-i="5">A</span>
+    </div>
+  </div>
+</footer>
+<script defer src="assets/blog.js?v=2"></script>
+</body>
+</html>
