@@ -1944,6 +1944,7 @@ window.addEventListener('DOMContentLoaded', () => {
   initTickGauge('marGaugeTicks');
   updateTickGauge('flash', 0, 'Idle');
   updateTickGauge('mar', 0, 'Idle');
+  initGuidePanel();
   renderMarauderCommands();
   updateMarauderOffsets();
   if (!navigator.serial) {
@@ -2165,6 +2166,61 @@ const MARAUDER_COMMANDS = [
     ['reboot', 'Restart the ESP32'],
   ] },
 ];
+
+function selectGuideOs(os) {
+  document.querySelectorAll('.os-tab').forEach((btn) => {
+    const active = btn.dataset.os === os;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', String(active));
+  });
+  document.querySelectorAll('.os-panel').forEach((panel) => {
+    panel.classList.toggle('active', panel.id === 'guideOs-' + os);
+  });
+}
+
+function copyGuideCmd(text, btn) {
+  navigator.clipboard.writeText(text).then(() => {
+    toast('Copied command');
+    if (btn) {
+      const prev = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    }
+  }).catch(() => toast('Clipboard unavailable'));
+}
+
+function resetGuideChecks() {
+  document.querySelectorAll('#guideChecks input[type="checkbox"]').forEach((cb) => {
+    cb.checked = false;
+  });
+}
+
+function initGuidePanel() {
+  const serialEl = byId('gtSerial');
+  const secureEl = byId('gtSecure');
+  const hostEl = byId('gtHost');
+
+  if (serialEl) {
+    const ok = Boolean(navigator.serial);
+    serialEl.textContent = ok ? 'SUPPORTED' : 'UNAVAILABLE';
+    serialEl.classList.toggle('is-ok', ok);
+    serialEl.classList.toggle('is-err', !ok);
+  }
+  if (secureEl) {
+    const ok = Boolean(window.isSecureContext);
+    secureEl.textContent = ok ? 'HTTPS / LOCAL' : 'INSECURE';
+    secureEl.classList.toggle('is-ok', ok);
+    secureEl.classList.toggle('is-err', !ok);
+  }
+
+  const ua = (navigator.userAgent || '').toLowerCase();
+  let os = 'win';
+  let label = 'WINDOWS';
+  if (ua.includes('mac')) { os = 'mac'; label = 'MACOS'; }
+  else if (ua.includes('linux') && !ua.includes('android')) { os = 'linux'; label = 'LINUX'; }
+  if (hostEl) hostEl.textContent = label;
+  selectGuideOs(os);
+}
 
 function renderMarauderCommands() {
   const wrap = byId('marCmdList');

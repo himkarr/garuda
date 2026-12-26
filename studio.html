@@ -43,7 +43,7 @@
 <link rel="shortcut icon" href="favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="assets/icon-180.png" sizes="180x180">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" href="assets/style.css?v=8" as="style">
+<link rel="preload" href="assets/style.css?v=9" as="style">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -133,7 +133,7 @@
     if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
   } catch (e) { /* private mode */ }
 </script>
-<link rel="stylesheet" href="assets/style.css?v=8">
+<link rel="stylesheet" href="assets/style.css?v=9">
 </head>
 <body>
 
@@ -964,89 +964,204 @@
 
     <!-- ---------- GUIDE ---------- -->
     <section class="view" id="view-ideas">
-      <div class="card">
-        <div class="card-head"><h2>What this board can do</h2></div>
-        <div class="idea-grid">
-          <div class="idea"><h3>BLE HID</h3><p>Pair as a keyboard or gamepad and the board types whatever script you send it.</p></div>
-          <div class="idea"><h3>Wi-Fi dashboard</h3><p>The flashed firmware hosts its own AP at 192.168.4.1 — drive it from a phone, no cable.</p></div>
-          <div class="idea"><h3>BLE identity</h3><p>Advertise as a TV, tracker or sensor. Handy for seeing what a host actually trusts.</p></div>
-          <div class="idea"><h3>Wireless auditing</h3><p>Marauder and similar builds scan and test networks you own.</p></div>
-          <div class="idea"><h3>Home automation</h3><p>Works as a Home Assistant sensor, BLE proxy or MQTT relay.</p></div>
-          <div class="idea"><h3>Gadgets</h3><p>OLED display, DAC audio, LED matrix, or LoRa with an external module.</p></div>
-          <div class="idea"><h3>Live control</h3><p>Flash Garuda Suite to read telemetry, drive the LED/GPIO, and scan Wi-Fi and BLE from the Live tab.</p></div>
+
+      <!-- Live Bench Status Strip -->
+      <div class="guide-telemetry">
+        <div class="gt-cell">
+          <span class="gt-label">Web Serial</span>
+          <b class="gt-val" id="gtSerial">Checking…</b>
+        </div>
+        <div class="gt-cell">
+          <span class="gt-label">Origin context</span>
+          <b class="gt-val" id="gtSecure">Checking…</b>
+        </div>
+        <div class="gt-cell">
+          <span class="gt-label">USB-UART bridge</span>
+          <b class="gt-val">CP210x · 0x10C4</b>
+        </div>
+        <div class="gt-cell">
+          <span class="gt-label">Detected host</span>
+          <b class="gt-val" id="gtHost">—</b>
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-head"><h2>Access points: what one board can do</h2></div>
-        <p class="prose">
-          The firmware runs <em>one</em> softAP, because the ESP32 exposes a single AP interface. Its SSID
-          and password can be changed at any time, and Garuda stores several presets — but only one network
-          is on air per board. Showing six networks with the same name needs six boards (a normal roaming
-          setup) or beacon-frame injection, which is network spoofing and is not included.
-        </p>
+      <!-- Field Manual Header + Capability Deck -->
+      <div class="card guide-hero-card">
+        <div class="guide-hero-top">
+          <div>
+            <span class="guide-kicker"><i class="bg-dot"></i>FIELD MANUAL · ESP32-WROOM-32</span>
+            <h2 class="guide-display">One board. <span>Seven modes.</span></h2>
+            <p class="guide-lead">Garuda is the browser control plane. Capabilities come straight from the firmware you flash over USB.</p>
+          </div>
+          <div class="guide-spec-badge" aria-hidden="true">
+            <span>240 MHz</span>
+            <small>XTENSA LX6 · 4 MB</small>
+          </div>
+        </div>
+
+        <div class="cap-grid">
+          <button type="button" class="cap-card" onclick="nav('payloads')">
+            <div class="cap-top"><span class="cap-num">01</span><span class="cap-bus">BLE</span></div>
+            <div class="cap-icon"><svg class="ico"><use href="#i-script"/></svg></div>
+            <h3>BLE HID</h3>
+            <p>Pair as a keyboard or gamepad and execute DuckyScript payloads wirelessly.</p>
+            <span class="cap-cta">Open Payloads →</span>
+          </button>
+
+          <button type="button" class="cap-card" onclick="nav('customize')">
+            <div class="cap-top"><span class="cap-num">02</span><span class="cap-bus">2.4G AP</span></div>
+            <div class="cap-icon"><svg class="ico"><use href="#i-wifi"/></svg></div>
+            <h3>Wi-Fi dashboard</h3>
+            <p>Hosts a local SoftAP at <code>192.168.4.1</code> — drive the board from any phone, cable-free.</p>
+            <span class="cap-cta">Open Customize →</span>
+          </button>
+
+          <button type="button" class="cap-card" onclick="nav('customize')">
+            <div class="cap-top"><span class="cap-num">03</span><span class="cap-bus">GAP</span></div>
+            <div class="cap-icon"><svg class="ico"><use href="#i-bt"/></svg></div>
+            <h3>BLE identity</h3>
+            <p>Advertise as a keyboard, TV, tracker, or beacon to test host discovery prompts.</p>
+            <span class="cap-cta">Configure ID →</span>
+          </button>
+
+          <button type="button" class="cap-card" onclick="nav('marauder')">
+            <div class="cap-top"><span class="cap-num">04</span><span class="cap-bus">RF LAB</span></div>
+            <div class="cap-icon"><svg class="ico"><use href="#i-chip"/></svg></div>
+            <h3>Wireless auditing</h3>
+            <p>Flash Marauder or Ghost builds to inspect and test authorized networks you own.</p>
+            <span class="cap-cta">Open Marauder →</span>
+          </button>
+
+          <button type="button" class="cap-card" onclick="nav('live')">
+            <div class="cap-top"><span class="cap-num">05</span><span class="cap-bus">UART</span></div>
+            <div class="cap-icon"><svg class="ico"><use href="#i-activity"/></svg></div>
+            <h3>Live control</h3>
+            <p>Garuda Suite streams heap, uptime, LED/GPIO tiles, Wi-Fi bars, and BLE scans.</p>
+            <span class="cap-cta">Open Live →</span>
+          </button>
+
+          <button type="button" class="cap-card" onclick="nav('flash')">
+            <div class="cap-top"><span class="cap-num">06</span><span class="cap-bus">MQTT</span></div>
+            <div class="cap-icon"><svg class="ico"><use href="#i-sliders"/></svg></div>
+            <h3>Home automation</h3>
+            <p>Repurpose anytime as a Home Assistant sensor, BLE proxy, or MQTT relay node.</p>
+            <span class="cap-cta">Flash Custom →</span>
+          </button>
+
+          <button type="button" class="cap-card cap-card-wide" onclick="nav('library')">
+            <div class="cap-top"><span class="cap-num">07</span><span class="cap-bus">I2C / SPI</span></div>
+            <div class="cap-icon"><svg class="ico"><use href="#i-layers"/></svg></div>
+            <h3>External gadgets</h3>
+            <p>Wire up an OLED screen, I2S DAC audio, LED matrix, or LoRa transceiver using the exposed 38-pin headers — flash any ESP-IDF image straight from Library.</p>
+            <span class="cap-cta">Browse Firmware →</span>
+          </button>
+        </div>
       </div>
 
-      <div class="card">
-        <div class="card-head"><h2>Where capabilities come from</h2><span class="tag">read this</span></div>
-        <p class="prose">
-          Garuda is the control plane. What the board can <em>do</em> comes from the firmware on it — the bundled
-          Garuda image does BLE HID and a Wi-Fi dashboard, while the separate <b>EvilTwin</b> build (authorized
-          testing only) adds target cloning, deauth and a captive portal. Deauth, jamming and connection flooding
-          disrupt everyone in range, are restricted on most hardware, and belong only in a lab or on networks you
-          own or have written permission to test. If a build you flash implements a command, the console will run it.
-        </p>
+      <!-- Architecture Split -->
+      <div class="grid-2 guide-split">
+        <div class="card guide-arch-card">
+          <div class="card-head"><h2>Single SoftAP radio</h2><span class="tag">1 AP / board</span></div>
+          <div class="ap-meter" aria-hidden="true">
+            <span class="ap-slot on">AP 01 · ACTIVE</span>
+            <span class="ap-slot">PRESET</span>
+            <span class="ap-slot">PRESET</span>
+          </div>
+          <p class="prose">
+            The ESP32 exposes <em>one</em> SoftAP interface, so one network broadcasts per board at a time.
+            Store multiple SSID/password presets in <b>Customize</b> and switch cleanly without retyping.
+          </p>
+        </div>
+
+        <div class="card guide-arch-card">
+          <div class="card-head"><h2>Control plane vs. firmware</h2><span class="tag tag-accent">authorized only</span></div>
+          <div class="signal-path" aria-hidden="true">
+            <span>BROWSER</span>
+            <i class="sp-wire"></i>
+            <span class="sp-mid">WEB SERIAL</span>
+            <i class="sp-wire"></i>
+            <span class="sp-chip">ESP32</span>
+          </div>
+          <p class="prose">
+            What the board can do comes from the flashed image. Bundled <b>Garuda</b> runs BLE HID &amp; dashboard;
+            <b>EvilTwin</b> and <b>Marauder</b> belong strictly in a lab or on networks you own with written permission.
+          </p>
+        </div>
       </div>
 
+      <!-- Interactive OS Driver Plate (CP210x) -->
       <div class="card">
-        <div class="card-head"><h2>Hosting &amp; hardware</h2></div>
-        <ul class="bullets">
-          <li>Static site — deploy to Vercel, Netlify, GitHub Pages or Cloudflare. Web Serial needs HTTPS or localhost.</li>
-          <li><b>WROOM-32U has no PCB antenna.</b> Attach the U.FL antenna or range collapses.</li>
-          <li>Chrome lists only ports you have allowed, plus the system chooser. That is a browser rule.</li>
-          <li>Use a <b>data</b> USB cable. Charge-only cables are the usual cause of “no port”.</li>
-        </ul>
+        <div class="card-head">
+          <h2>USB driver · Silicon Labs CP210x</h2>
+          <div class="os-tabs" role="tablist" aria-label="Operating system setup">
+            <button type="button" class="os-tab active" data-os="win" role="tab" aria-selected="true" onclick="selectGuideOs('win')">Windows</button>
+            <button type="button" class="os-tab" data-os="mac" role="tab" aria-selected="false" onclick="selectGuideOs('mac')">macOS</button>
+            <button type="button" class="os-tab" data-os="linux" role="tab" aria-selected="false" onclick="selectGuideOs('linux')">Linux</button>
+          </div>
+        </div>
+
+        <div class="os-panel active" id="guideOs-win">
+          <div class="os-meta">
+            <span>Port format</span><code>COM3 / COM4 …</code>
+            <span>USB VID</span><code>0x10C4</code>
+          </div>
+          <p class="prose">Windows 10/11 usually installs CP210x automatically. If Device Manager shows a yellow mark under <em>Ports (COM &amp; LPT)</em>, download the Universal Windows Driver, right-click → Update driver → select the unzipped folder.</p>
+          <div class="btn-row">
+            <a class="btn btn-primary btn-sm" href="https://www.silabs.com/developer-tools/usb-to-uart-bridge-vcp-drivers" target="_blank" rel="noopener">Download CP210x driver ↗</a>
+          </div>
+        </div>
+
+        <div class="os-panel" id="guideOs-mac">
+          <div class="os-meta">
+            <span>Port format</span><code>/dev/cu.SLAB_USBtoUART</code>
+            <span>Built-in</span><code>macOS 10.15+</code>
+          </div>
+          <p class="prose">Built in on macOS 10.15 Catalina and newer. Older releases need the Silicon Labs VCP driver package. Verify detection in Terminal right after plugging in:</p>
+          <div class="cmd-copy-row">
+            <code>ls /dev/cu.*</code>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="copyGuideCmd('ls /dev/cu.*', this)">Copy</button>
+          </div>
+        </div>
+
+        <div class="os-panel" id="guideOs-linux">
+          <div class="os-meta">
+            <span>Port format</span><code>/dev/ttyUSB0</code>
+            <span>Kernel module</span><code>cp210x</code>
+          </div>
+          <p class="prose">The driver ships with the Linux kernel. Add your user to <code>dialout</code> once, then log out and back in to allow Web Serial access:</p>
+          <div class="cmd-copy-row">
+            <code>sudo usermod -aG dialout $USER</code>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="copyGuideCmd('sudo usermod -aG dialout $USER', this)">Copy</button>
+          </div>
+        </div>
       </div>
 
+      <!-- Interactive Pre-flight Troubleshooting Checklist -->
       <div class="card">
-        <div class="card-head"><h2>USB driver · CP210x</h2><span class="tag tag-accent">required to connect</span></div>
-        <p class="prose">
-          The ESP32 dev board talks over a <b>Silicon Labs CP210x</b> USB-to-UART bridge
-          (shown as <code>CP2102 USB to UART Bridge</code>, USB vendor ID <code>0x10C4</code>).
-          Without its driver the board never appears as a serial port, so neither the
-          flasher nor the console can connect. Install it first, before flashing anything.
-        </p>
-        <ul class="bullets">
-          <li><b>Windows 10/11</b> — Windows usually installs it automatically. If it does not,
-            get the <b>CP210x Universal Windows Driver</b> from
-            <a href="https://www.silabs.com/developer-tools/usb-to-uart-bridge-vcp-drivers" target="_blank" rel="noopener">silabs.com</a>,
-            then in Device Manager right-click the device with the yellow mark under
-            <em>Ports (COM &amp; LPT)</em> → Update driver → search your PC for the unzipped folder.</li>
-          <li><b>macOS</b> — built in since macOS 10.15 (Catalina); older versions need the
-            Silicon Labs CP210x driver from the same page. The port appears as
-            <code>/dev/cu.SLAB_USBtoUART</code> or <code>/dev/cu.usbserial-*</code>.</li>
-          <li><b>Linux</b> — the <code>cp210x</code> module ships with the kernel. Grant yourself
-            access once: <code>sudo usermod -aG dialout $USER</code>, then log out and back in.
-            The port appears as <code>/dev/ttyUSB0</code>.</li>
-        </ul>
-        <p class="mini-note">
-          Check it worked: on Windows the board shows a COM port in Device Manager; on
-          macOS/Linux it appears in <code>ls /dev/cu.*</code> / <code>ls /dev/ttyUSB*</code>
-          as soon as it is plugged in.
-        </p>
-      </div>
+        <div class="card-head">
+          <h2>Pre-flight &amp; troubleshooting</h2>
+          <button type="button" class="link-btn" onclick="resetGuideChecks()">reset checks</button>
+        </div>
 
-      <div class="card">
-        <div class="card-head"><h2>If no port appears</h2><span class="tag">troubleshooting</span></div>
-        <ul class="bullets">
-          <li><b>Use a data USB cable.</b> Charge-only cables power the board but carry no serial data.</li>
-          <li>Try another USB port and another cable, then reconnect the board.</li>
-          <li>Close anything else using the port: Arduino IDE monitor, PlatformIO monitor, PuTTY.</li>
-          <li>Use <b>Chrome, Edge or Brave</b> over <b>HTTPS or localhost</b> — Firefox and Safari have no Web Serial.</li>
-          <li>Device Manager shows the board under “Other devices” with a yellow mark → install the CP210x driver above.</li>
-          <li>Flashing fails with packet errors → hold <b>BOOT</b>, tap <b>RESET</b>, release <b>BOOT</b>, then retry at <b>115200</b> baud.</li>
-          <li>Linux says <code>Permission denied</code> → the <code>dialout</code> step above was missed (or you have not logged in again).</li>
-        </ul>
+        <div class="recovery-strip">
+          <span class="rec-label">Download mode</span>
+          <span class="rec-step"><kbd>HOLD</kbd> BOOT</span>
+          <span class="rec-arrow">→</span>
+          <span class="rec-step"><kbd>TAP</kbd> RESET</span>
+          <span class="rec-arrow">→</span>
+          <span class="rec-step"><kbd>RELEASE</kbd> BOOT</span>
+          <span class="rec-arrow">→</span>
+          <span class="rec-step">Retry at <b>115200</b></span>
+        </div>
+
+        <div class="check-grid" id="guideChecks">
+          <label class="pf-item"><input type="checkbox"><span><b>Data USB cable</b><small>Charge-only cables carry power with zero serial lines.</small></span></label>
+          <label class="pf-item"><input type="checkbox"><span><b>U.FL antenna attached</b><small>WROOM-32U has no PCB antenna — RF range collapses without one.</small></span></label>
+          <label class="pf-item"><input type="checkbox"><span><b>Port is free</b><small>Close Arduino IDE, PlatformIO monitor, or PuTTY holding the port.</small></span></label>
+          <label class="pf-item"><input type="checkbox"><span><b>Supported browser</b><small>Use Chrome, Edge, or Brave over HTTPS or localhost.</small></span></label>
+          <label class="pf-item"><input type="checkbox"><span><b>CP210x driver present</b><small>Check Device Manager, <code>/dev/cu.*</code>, or <code>/dev/ttyUSB0</code>.</small></span></label>
+          <label class="pf-item"><input type="checkbox"><span><b>Static hosting ready</b><small>Deploy to Vercel, Netlify, GitHub Pages, or Cloudflare.</small></span></label>
+        </div>
       </div>
     </section>
 
@@ -1081,6 +1196,6 @@
 <div class="toast" id="toast"></div>
 
 <script src="esptool-bundle.js"></script>
-<script src="assets/app.js?v=5"></script>
+<script src="assets/app.js?v=6"></script>
 </body>
 </html>
