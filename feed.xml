@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Garuda Lab Blog</title>
+    <link>https://www.garudalab.cv/blog</link>
+    <atom:link href="https://www.garudalab.cv/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>Simple guides for Garuda Lab and ESP32 boards: Web Serial firmware flashing, serial console basics, live Wi-Fi and BLE scans, and firmware walkthroughs.</description>
+    <language>en-US</language>
+    <lastBuildDate>Fri, 01 Jan 2027 00:00:00 +0000</lastBuildDate>
+    <item>
+      <title>How to Use Garuda Lab: Flash and Control Your ESP32 in the Browser</title>
+      <link>https://www.garudalab.cv/blog/how-to-use-garuda-lab</link>
+      <guid isPermaLink="true">https://www.garudalab.cv/blog/how-to-use-garuda-lab</guid>
+      <pubDate>Sat, 26 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Learn how to use Garuda Lab step by step. Connect an ESP32-WROOM-32, flash firmware over Web Serial, open the serial console, and use Live Wi-Fi, BLE, LED and GPIO controls.</description>
+      <category>Garuda Lab</category>
+      <category>ESP32</category>
+      <category>Web Serial</category>
+      <category>Firmware</category>
+    </item>
+  </channel>
+</rss>

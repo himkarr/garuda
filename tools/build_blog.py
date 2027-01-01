@@ -5,7 +5,7 @@ Usage:
     python3 tools/build_blog.py
 
 Sources:  content/blog/*.md
-Outputs:  blog.html, blog/<slug>.html, and the blog block in sitemap.xml
+Outputs:  blog.html, blog/<slug>.html, feed.xml, and the blog block in sitemap.xml
 
 The build uses only the Python standard library, so it works on Linux, macOS
 and Windows without installing anything.
@@ -18,14 +18,15 @@ import json
 import re
 import sys
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, datetime, time, timezone
+from email.utils import format_datetime
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE_DIR = ROOT / "content" / "blog"
 POST_DIR = ROOT / "blog"
-SITE_URL = "https://garudalab.cv"
+SITE_URL = "https://www.garudalab.cv"
 DEFAULT_OG_IMAGE = "assets/og-card.png"
 DEFAULT_AUTHOR_URL = "https://github.com/himkarr"
 SITE_NAME = "Garuda Lab"
@@ -577,7 +578,7 @@ def footer_html(prefix: str) -> str:
     </div>
 
     <div class="footer-bottom">
-      <span>&copy; 2026 Garuda Lab &middot; Built by <a href="https://github.com/himkarr" target="_blank" rel="noopener noreferrer" class="footer-credit-link">Himkar</a></span>
+      <span>&copy; 2027 Garuda Lab &middot; Built by <a href="https://github.com/himkarr" target="_blank" rel="noopener noreferrer" class="footer-credit-link">Himkar</a></span>
     </div>
   </div>
 
@@ -628,6 +629,7 @@ def head_meta(
   <link rel="canonical" href="{esc(canonical)}">
   <link rel="alternate" hreflang="en" href="{esc(canonical)}">
   <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
+  <link rel="alternate" type="application/rss+xml" title="Garuda Lab Blog RSS" href="{SITE_URL}/feed.xml">
   <meta property="og:title" content="{esc(title)}">
   <meta property="og:description" content="{esc(description)}">
   <meta property="og:type" content="{esc(og_type)}">
@@ -964,7 +966,7 @@ def build_post(post: Post) -> str:
     title = f"{post.title} | Garuda Lab Blog"
     canonical = post.canonical
     keywords = ", ".join(
-        [post.title, post.category, "Garuda Lab", "ESP32", "Web Serial", *post.tags]
+        dict.fromkeys([post.title, post.category, "Garuda Lab", "ESP32", "Web Serial", *post.tags])
     )
     og_image = cover_url(post)
 
@@ -1214,6 +1216,47 @@ def build_post(post: Post) -> str:
 # Sitemap and main
 # ---------------------------------------------------------------------------
 
+def rfc822_date(date_str: str) -> str:
+    day = date.fromisoformat(date_str)
+    return format_datetime(datetime.combine(day, time.min, tzinfo=timezone.utc))
+
+
+def build_feed(posts: list[Post]) -> str:
+    description = (
+        "Simple guides for Garuda Lab and ESP32 boards: Web Serial firmware flashing, "
+        "serial console basics, live Wi-Fi and BLE scans, and firmware walkthroughs."
+    )
+    latest_date = max(post.updated for post in posts)
+    items = []
+    for post in sorted(posts, key=lambda item: (item.date, item.slug), reverse=True):
+        categories = "".join(
+            f"\n      <category>{esc(tag)}</category>" for tag in post.tags
+        )
+        items.append(
+            "    <item>\n"
+            f"      <title>{esc(post.title)}</title>\n"
+            f"      <link>{esc(post.canonical)}</link>\n"
+            f'      <guid isPermaLink="true">{esc(post.canonical)}</guid>\n'
+            f"      <pubDate>{esc(rfc822_date(post.date))}</pubDate>\n"
+            f"      <description>{esc(post.description)}</description>"
+            f"{categories}\n"
+            "    </item>"
+        )
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n'
+        "  <channel>\n"
+        "    <title>Garuda Lab Blog</title>\n"
+        f"    <link>{SITE_URL}/blog</link>\n"
+        f'    <atom:link href="{SITE_URL}/feed.xml" rel="self" type="application/rss+xml"/>\n'
+        f"    <description>{esc(description)}</description>\n"
+        "    <language>en-US</language>\n"
+        f"    <lastBuildDate>{esc(rfc822_date(latest_date))}</lastBuildDate>\n"
+        + "\n".join(items)
+        + "\n  </channel>\n</rss>\n"
+    )
+
+
 def update_sitemap(posts: list[Post]) -> None:
     sitemap_path = ROOT / "sitemap.xml"
     text = sitemap_path.read_text(encoding="utf-8")
@@ -1292,7 +1335,8 @@ def main() -> int:
             print(f"Removed stale blog/{existing.name}")
 
     update_sitemap(posts)
-    print(f"Built blog.html ({len(posts)} post{'s' if len(posts) != 1 else ''}) and updated sitemap.xml")
+    (ROOT / "feed.xml").write_text(build_feed(posts), encoding="utf-8", newline="\n")
+    print(f"Built blog.html ({len(posts)} post{'s' if len(posts) != 1 else ''}), feed.xml, and updated sitemap.xml")
     return 0
 
 

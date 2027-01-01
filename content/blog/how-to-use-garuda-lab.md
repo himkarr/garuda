@@ -4,7 +4,7 @@ slug: "how-to-use-garuda-lab"
 description: "Learn how to use Garuda Lab step by step. Connect an ESP32-WROOM-32, flash firmware over Web Serial, open the serial console, and use Live Wi-Fi, BLE, LED and GPIO controls."
 excerpt: "A first-time walkthrough for Garuda Lab. Plug in an ESP32, flash the firmware from your browser, send serial commands, and use the Live tab to check what the board is doing."
 date: "2026-12-26"
-updated: "2026-12-26"
+updated: "2027-01-01"
 author: "Himkar"
 category: "Getting started"
 tags: ["Garuda Lab", "ESP32", "Web Serial", "Firmware"]

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://garudalab.cv/sitemap.xml
+Sitemap: https://www.garudalab.cv/sitemap.xml

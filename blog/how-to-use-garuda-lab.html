@@ -4,26 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
-  <title>How to Use Garuda Lab: ESP32 Guide | Garuda Lab</title>
-  <meta name="description" content="Step-by-step guide to Garuda Lab: connect an ESP32-WROOM-32, flash firmware via Web Serial, open the console, and use Live Wi-Fi, BLE, and GPIO tools.">
-  <meta name="keywords" content="How to Use Garuda Lab: Flash and Control Your ESP32 in the Browser, Getting started, Garuda Lab, ESP32, Web Serial, Garuda Lab, ESP32, Web Serial, Firmware">
+  <title>How to Use Garuda Lab: Flash and Control Your ESP32 in the Browser | Garuda Lab Blog</title>
+  <meta name="description" content="Learn how to use Garuda Lab step by step. Connect an ESP32-WROOM-32, flash firmware over Web Serial, open the serial console, and use Live Wi-Fi, BLE, LED and GPIO controls.">
+  <meta name="keywords" content="How to Use Garuda Lab: Flash and Control Your ESP32 in the Browser, Getting started, Garuda Lab, ESP32, Web Serial, Firmware">
   <meta name="author" content="Himkar">
   <meta name="creator" content="Himkar">
   <meta name="publisher" content="Himkar">
   <meta name="application-name" content="Garuda Lab">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-  <link rel="canonical" href="https://garudalab.cv/blog/how-to-use-garuda-lab">
-  <link rel="alternate" hreflang="en" href="https://garudalab.cv/blog/how-to-use-garuda-lab">
+  <link rel="canonical" href="https://www.garudalab.cv/blog/how-to-use-garuda-lab">
+  <link rel="alternate" hreflang="en" href="https://www.garudalab.cv/blog/how-to-use-garuda-lab">
   <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
+  <link rel="alternate" type="application/rss+xml" title="Garuda Lab Blog RSS" href="https://www.garudalab.cv/feed.xml">
   <meta property="og:title" content="How to Use Garuda Lab: Flash and Control Your ESP32 in the Browser | Garuda Lab Blog">
   <meta property="og:description" content="Learn how to use Garuda Lab step by step. Connect an ESP32-WROOM-32, flash firmware over Web Serial, open the serial console, and use Live Wi-Fi, BLE, LED and GPIO controls.">
   <meta property="og:type" content="article">
-  <meta property="og:url" content="https://garudalab.cv/blog/how-to-use-garuda-lab">
+  <meta property="og:url" content="https://www.garudalab.cv/blog/how-to-use-garuda-lab">
   <meta property="og:site_name" content="Garuda Lab">
   <meta property="og:locale" content="en_US">
-  <meta property="og:image" content="https://garudalab.cv/assets/og-card.png">
-  <meta property="og:image:secure_url" content="https://garudalab.cv/assets/og-card.png">
+  <meta property="og:image" content="https://www.garudalab.cv/assets/og-card.png">
+  <meta property="og:image:secure_url" content="https://www.garudalab.cv/assets/og-card.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -31,10 +32,10 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="How to Use Garuda Lab: Flash and Control Your ESP32 in the Browser | Garuda Lab Blog">
   <meta name="twitter:description" content="Learn how to use Garuda Lab step by step. Connect an ESP32-WROOM-32, flash firmware over Web Serial, open the serial console, and use Live Wi-Fi, BLE, LED and GPIO controls.">
-  <meta name="twitter:image" content="https://garudalab.cv/assets/og-card.png">
+  <meta name="twitter:image" content="https://www.garudalab.cv/assets/og-card.png">
   <meta name="twitter:image:alt" content="Garuda Lab — ESP32 guides and browser flashing">
   <meta property="article:published_time" content="2026-12-26">
-  <meta property="article:modified_time" content="2026-12-26">
+  <meta property="article:modified_time" content="2027-01-01">
   <meta property="article:author" content="Himkar">
   <meta property="article:section" content="Getting started">
   <meta property="article:tag" content="Garuda Lab">
@@ -62,17 +63,17 @@
   "@graph": [
     {
       "@type": "WebSite",
-      "@id": "https://garudalab.cv/#website",
+      "@id": "https://www.garudalab.cv/#website",
       "name": "Garuda Lab",
-      "url": "https://garudalab.cv/",
+      "url": "https://www.garudalab.cv/",
       "publisher": {
-        "@id": "https://garudalab.cv/#author"
+        "@id": "https://www.garudalab.cv/#author"
       },
       "inLanguage": "en-US"
     },
     {
       "@type": "Person",
-      "@id": "https://garudalab.cv/#author",
+      "@id": "https://www.garudalab.cv/#author",
       "name": "Himkar",
       "url": "https://github.com/himkarr",
       "sameAs": [
@@ -89,43 +90,43 @@
     },
     {
       "@type": "WebPage",
-      "@id": "https://garudalab.cv/blog/how-to-use-garuda-lab#webpage",
-      "url": "https://garudalab.cv/blog/how-to-use-garuda-lab",
+      "@id": "https://www.garudalab.cv/blog/how-to-use-garuda-lab#webpage",
+      "url": "https://www.garudalab.cv/blog/how-to-use-garuda-lab",
       "name": "How to Use Garuda Lab: Flash and Control Your ESP32 in the Browser | Garuda Lab Blog",
       "description": "Learn how to use Garuda Lab step by step. Connect an ESP32-WROOM-32, flash firmware over Web Serial, open the serial console, and use Live Wi-Fi, BLE, LED and GPIO controls.",
       "isPartOf": {
-        "@id": "https://garudalab.cv/#website"
+        "@id": "https://www.garudalab.cv/#website"
       },
       "breadcrumb": {
-        "@id": "https://garudalab.cv/blog/how-to-use-garuda-lab#breadcrumb"
+        "@id": "https://www.garudalab.cv/blog/how-to-use-garuda-lab#breadcrumb"
       },
       "primaryImageOfPage": {
-        "@id": "https://garudalab.cv/blog/how-to-use-garuda-lab#article"
+        "@id": "https://www.garudalab.cv/blog/how-to-use-garuda-lab#article"
       },
       "inLanguage": "en-US",
       "datePublished": "2026-12-26",
-      "dateModified": "2026-12-26"
+      "dateModified": "2027-01-01"
     },
     {
       "@type": "BlogPosting",
-      "@id": "https://garudalab.cv/blog/how-to-use-garuda-lab#article",
+      "@id": "https://www.garudalab.cv/blog/how-to-use-garuda-lab#article",
       "headline": "How to Use Garuda Lab: Flash and Control Your ESP32 in the Browser",
       "description": "Learn how to use Garuda Lab step by step. Connect an ESP32-WROOM-32, flash firmware over Web Serial, open the serial console, and use Live Wi-Fi, BLE, LED and GPIO controls.",
-      "url": "https://garudalab.cv/blog/how-to-use-garuda-lab",
+      "url": "https://www.garudalab.cv/blog/how-to-use-garuda-lab",
       "mainEntityOfPage": {
-        "@id": "https://garudalab.cv/blog/how-to-use-garuda-lab#webpage"
+        "@id": "https://www.garudalab.cv/blog/how-to-use-garuda-lab#webpage"
       },
       "datePublished": "2026-12-26",
-      "dateModified": "2026-12-26",
+      "dateModified": "2027-01-01",
       "author": {
-        "@id": "https://garudalab.cv/#author"
+        "@id": "https://www.garudalab.cv/#author"
       },
       "publisher": {
-        "@id": "https://garudalab.cv/#author"
+        "@id": "https://www.garudalab.cv/#author"
       },
       "image": {
         "@type": "ImageObject",
-        "url": "https://garudalab.cv/assets/og-card.png",
+        "url": "https://www.garudalab.cv/assets/og-card.png",
         "width": 1200,
         "height": 630
       },
@@ -135,33 +136,33 @@
       "timeRequired": "PT9M",
       "inLanguage": "en-US",
       "isPartOf": {
-        "@id": "https://garudalab.cv/blog#blog"
+        "@id": "https://www.garudalab.cv/blog#blog"
       },
       "breadcrumb": {
-        "@id": "https://garudalab.cv/blog/how-to-use-garuda-lab#breadcrumb"
+        "@id": "https://www.garudalab.cv/blog/how-to-use-garuda-lab#breadcrumb"
       }
     },
     {
       "@type": "BreadcrumbList",
-      "@id": "https://garudalab.cv/blog/how-to-use-garuda-lab#breadcrumb",
+      "@id": "https://www.garudalab.cv/blog/how-to-use-garuda-lab#breadcrumb",
       "itemListElement": [
         {
           "@type": "ListItem",
           "position": 1,
           "name": "Garuda Lab",
-          "item": "https://garudalab.cv/"
+          "item": "https://www.garudalab.cv/"
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": "Blog",
-          "item": "https://garudalab.cv/blog"
+          "item": "https://www.garudalab.cv/blog"
         },
         {
           "@type": "ListItem",
           "position": 3,
           "name": "How to Use Garuda Lab: Flash and Control Your ESP32 in the Browser",
-          "item": "https://garudalab.cv/blog/how-to-use-garuda-lab"
+          "item": "https://www.garudalab.cv/blog/how-to-use-garuda-lab"
         }
       ]
     }
@@ -294,7 +295,7 @@
                 <span>Published</span>
                 <time datetime="2026-12-26">December 26, 2026</time>
               </div>
-              
+              <div class="meta-item"><span>Updated</span><time datetime="2027-01-01">January 1, 2027</time></div>
             </div>
           </div>
 
@@ -572,7 +573,7 @@
     </div>
 
     <div class="footer-bottom">
-      <span>&copy; 2026 Garuda Lab &middot; Built by <a href="https://github.com/himkarr" target="_blank" rel="noopener noreferrer" class="footer-credit-link">Himkar</a></span>
+      <span>&copy; 2027 Garuda Lab &middot; Built by <a href="https://github.com/himkarr" target="_blank" rel="noopener noreferrer" class="footer-credit-link">Himkar</a></span>
     </div>
   </div>
 

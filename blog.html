@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
   <title>Garuda Lab Blog — ESP32, Firmware &amp; Web Serial Guides</title>
-  <meta name="description" content="Practical ESP32 guides for Garuda Lab: browser Web Serial flashing, serial console basics, live Wi-Fi &amp; BLE scans, and firmware walkthroughs.">
+  <meta name="description" content="Simple guides for Garuda Lab and ESP32 boards. Learn how to flash firmware from your browser, use the serial console, run live Wi-Fi and BLE scans, and understand each firmware build.">
   <meta name="keywords" content="Garuda Lab blog, how to use Garuda Lab, ESP32 Web Serial flasher, ESP32 firmware guide, ESP32-WROOM-32 tutorial, BLE HID payload, ESP32 Marauder guide, Garuda Suite">
   <meta name="author" content="Himkar">
   <meta name="creator" content="Himkar">
@@ -13,17 +13,18 @@
   <meta name="application-name" content="Garuda Lab">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-  <link rel="canonical" href="https://garudalab.cv/blog">
-  <link rel="alternate" hreflang="en" href="https://garudalab.cv/blog">
+  <link rel="canonical" href="https://www.garudalab.cv/blog">
+  <link rel="alternate" hreflang="en" href="https://www.garudalab.cv/blog">
   <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
+  <link rel="alternate" type="application/rss+xml" title="Garuda Lab Blog RSS" href="https://www.garudalab.cv/feed.xml">
   <meta property="og:title" content="Garuda Lab Blog — ESP32, Firmware &amp; Web Serial Guides">
   <meta property="og:description" content="Simple guides for Garuda Lab and ESP32 boards. Learn how to flash firmware from your browser, use the serial console, run live Wi-Fi and BLE scans, and understand each firmware build.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://garudalab.cv/blog">
+  <meta property="og:url" content="https://www.garudalab.cv/blog">
   <meta property="og:site_name" content="Garuda Lab">
   <meta property="og:locale" content="en_US">
-  <meta property="og:image" content="https://garudalab.cv/assets/og-card.png">
-  <meta property="og:image:secure_url" content="https://garudalab.cv/assets/og-card.png">
+  <meta property="og:image" content="https://www.garudalab.cv/assets/og-card.png">
+  <meta property="og:image:secure_url" content="https://www.garudalab.cv/assets/og-card.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -31,7 +32,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Garuda Lab Blog — ESP32, Firmware &amp; Web Serial Guides">
   <meta name="twitter:description" content="Simple guides for Garuda Lab and ESP32 boards. Learn how to flash firmware from your browser, use the serial console, run live Wi-Fi and BLE scans, and understand each firmware build.">
-  <meta name="twitter:image" content="https://garudalab.cv/assets/og-card.png">
+  <meta name="twitter:image" content="https://www.garudalab.cv/assets/og-card.png">
   <meta name="twitter:image:alt" content="Garuda Lab — ESP32 guides and browser flashing">
   <meta name="theme-color" content="#0b0b0d">
   <meta name="mobile-web-app-capable" content="yes">
@@ -54,17 +55,17 @@
   "@graph": [
     {
       "@type": "WebSite",
-      "@id": "https://garudalab.cv/#website",
+      "@id": "https://www.garudalab.cv/#website",
       "name": "Garuda Lab",
-      "url": "https://garudalab.cv/",
+      "url": "https://www.garudalab.cv/",
       "publisher": {
-        "@id": "https://garudalab.cv/#author"
+        "@id": "https://www.garudalab.cv/#author"
       },
       "inLanguage": "en-US"
     },
     {
       "@type": "Person",
-      "@id": "https://garudalab.cv/#author",
+      "@id": "https://www.garudalab.cv/#author",
       "name": "Himkar",
       "url": "https://github.com/himkarr",
       "sameAs": [
@@ -81,59 +82,59 @@
     },
     {
       "@type": "CollectionPage",
-      "@id": "https://garudalab.cv/blog#webpage",
-      "url": "https://garudalab.cv/blog",
+      "@id": "https://www.garudalab.cv/blog#webpage",
+      "url": "https://www.garudalab.cv/blog",
       "name": "Garuda Lab Blog — ESP32, Firmware & Web Serial Guides",
       "description": "Simple guides for Garuda Lab and ESP32 boards. Learn how to flash firmware from your browser, use the serial console, run live Wi-Fi and BLE scans, and understand each firmware build.",
       "isPartOf": {
-        "@id": "https://garudalab.cv/#website"
+        "@id": "https://www.garudalab.cv/#website"
       },
       "breadcrumb": {
-        "@id": "https://garudalab.cv/blog#breadcrumb"
+        "@id": "https://www.garudalab.cv/blog#breadcrumb"
       },
       "inLanguage": "en-US",
-      "dateModified": "2026-12-26"
+      "dateModified": "2027-01-01"
     },
     {
       "@type": "Blog",
-      "@id": "https://garudalab.cv/blog#blog",
-      "url": "https://garudalab.cv/blog",
+      "@id": "https://www.garudalab.cv/blog#blog",
+      "url": "https://www.garudalab.cv/blog",
       "name": "Garuda Lab Blog",
       "description": "Simple guides for Garuda Lab and ESP32 boards. Learn how to flash firmware from your browser, use the serial console, run live Wi-Fi and BLE scans, and understand each firmware build.",
       "inLanguage": "en-US",
       "publisher": {
-        "@id": "https://garudalab.cv/#author"
+        "@id": "https://www.garudalab.cv/#author"
       },
       "blogPost": [
         {
           "@type": "BlogPosting",
           "headline": "How to Use Garuda Lab: Flash and Control Your ESP32 in the Browser",
           "description": "Learn how to use Garuda Lab step by step. Connect an ESP32-WROOM-32, flash firmware over Web Serial, open the serial console, and use Live Wi-Fi, BLE, LED and GPIO controls.",
-          "url": "https://garudalab.cv/blog/how-to-use-garuda-lab",
+          "url": "https://www.garudalab.cv/blog/how-to-use-garuda-lab",
           "datePublished": "2026-12-26",
-          "dateModified": "2026-12-26",
+          "dateModified": "2027-01-01",
           "author": {
-            "@id": "https://garudalab.cv/#author"
+            "@id": "https://www.garudalab.cv/#author"
           },
-          "image": "https://garudalab.cv/assets/og-card.png"
+          "image": "https://www.garudalab.cv/assets/og-card.png"
         }
       ]
     },
     {
       "@type": "BreadcrumbList",
-      "@id": "https://garudalab.cv/blog#breadcrumb",
+      "@id": "https://www.garudalab.cv/blog#breadcrumb",
       "itemListElement": [
         {
           "@type": "ListItem",
           "position": 1,
           "name": "Garuda Lab",
-          "item": "https://garudalab.cv/"
+          "item": "https://www.garudalab.cv/"
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": "Blog",
-          "item": "https://garudalab.cv/blog"
+          "item": "https://www.garudalab.cv/blog"
         }
       ]
     }
@@ -381,7 +382,7 @@
     </div>
 
     <div class="footer-bottom">
-      <span>&copy; 2026 Garuda Lab &middot; Built by <a href="https://github.com/himkarr" target="_blank" rel="noopener noreferrer" class="footer-credit-link">Himkar</a></span>
+      <span>&copy; 2027 Garuda Lab &middot; Built by <a href="https://github.com/himkarr" target="_blank" rel="noopener noreferrer" class="footer-credit-link">Himkar</a></span>
     </div>
   </div>
 
